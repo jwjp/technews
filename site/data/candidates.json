@@ -1,211 +1,247 @@
 {
-  "generatedAt": "2026-11-22T23:35:16Z",
-  "week": "2026-W48",
+  "generatedAt": "2026-11-29T23:35:43Z",
+  "week": "2026-W49",
   "candidates": [
     {
-      "id": "672a85187cae6684",
-      "name": "AX Engineer Lukas",
-      "siteUrl": "https://brunch.co.kr/@cks210",
-      "feedUrl": "https://brunch.co.kr/rss/@@gpO",
+      "id": "72bb3c91a6dc2e7a",
+      "name": "Outsider's Dev Story",
+      "siteUrl": "https://blog.outsider.ne.kr/",
+      "feedUrl": "https://feeds.feedburner.com/rss_outsider_dev?format=xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "기술"
+      ],
+      "latestAt": "2026-11-29T08:46:03Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 15,
+      "overlapCount": 1,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[Side Project] PodTrans: 영어 팟캐스트를 한국어로 듣기",
+          "url": "https://blog.outsider.ne.kr/1820",
+          "publishedAt": "2026-11-29T08:46:03Z"
+        },
+        {
+          "title": "기술 뉴스 #306 : 2026-11-16",
+          "url": "https://blog.outsider.ne.kr/1819",
+          "publishedAt": "2026-11-15T18:01:38Z"
+        },
+        {
+          "title": "Mac GPU와 Kubernetes로 LLM 운영 기초 살펴보기",
+          "url": "https://blog.outsider.ne.kr/1818",
+          "publishedAt": "2026-11-15T08:51:11Z"
+        }
+      ],
+      "score": 63
+    },
+    {
+      "id": "681cb9bcb7cfe586",
+      "name": "ThingsPool",
+      "siteUrl": "https://thingspool.net/",
+      "feedUrl": "https://thingspool.net/feed.atom",
       "section": "tech",
       "kind": "blog",
       "topics": [
         "AI"
       ],
-      "latestAt": "2026-11-22T11:35:39Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 20,
+      "latestAt": "2026-11-29T00:00:00Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 18,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "AI가 도와준다는 말, 안심해도 되나? - 당근의 에이전트 소식이 마냥 반갑지 않은 이유",
-          "url": "https://brunch.co.kr/@@gpO/294",
-          "publishedAt": "2026-11-22T11:35:39Z"
+          "title": "Pets and their Social Life (11.29)",
+          "url": "https://thingspool.net/devlog-2026/page-11.html",
+          "publishedAt": "2026-11-29T00:00:00Z"
         },
         {
-          "title": "AI 탈중앙화 3편, AI 소유는 멀어진다. - 클로즈드 모델 성능은 좋지만 장기적으로 개인에게는 마이너스다.",
-          "url": "https://brunch.co.kr/@@gpO/292",
-          "publishedAt": "2026-11-21T16:06:09Z"
+          "title": "Post-AI Computer Science - Volume 6",
+          "url": "https://thingspool.net/shards-of-sanity/page-6.html",
+          "publishedAt": "2026-11-20T00:00:00Z"
         },
         {
-          "title": "지금은 AI 시대가 아니다. 아직 다리 위에 있다. - 아무도 살아본 적 없는 시대의 전문가가 어떻게 존재할 수 있을까?",
-          "url": "https://brunch.co.kr/@@gpO/291",
-          "publishedAt": "2026-11-21T01:52:27Z"
+          "title": "Robot Rooms",
+          "url": "https://thingspool.net/RobotRooms/page.html",
+          "publishedAt": "2026-11-18T00:00:00Z"
         }
       ],
       "score": 52
     },
     {
-      "id": "e047031433116d19",
-      "name": "Monologg Blog",
-      "siteUrl": "https://monologg.kr/",
-      "feedUrl": "https://monologg.kr/rss.xml",
+      "id": "655f79d6fc613255",
+      "name": "Stories by Giljae Joo (주길재) on Medium",
+      "siteUrl": "https://medium.com/@giljae",
+      "feedUrl": "https://medium.com/feed/@giljae",
       "section": "tech",
       "kind": "blog",
       "topics": [
         "AI",
         "개발",
-        "기술"
+        "소프트웨어"
       ],
-      "latestAt": "2026-11-18T00:00:00Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 19,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "Claude Code 운영기 6편: Perplexity MCP 붙였더니 리서치 답 88개 중 74개가 나아졌습니다",
-          "url": "https://monologg.kr/posts/2026/11/18/2026-11-18-claude-code-ops-search-mcp",
-          "publishedAt": "2026-11-18T00:00:00Z"
-        },
-        {
-          "title": "Claude Code 운영기 5편: Claude야, 영어로 쓰라니까 왜 한국어로 답한다고 해",
-          "url": "https://monologg.kr/posts/2026/10/25/2026-10-25-claude-code-ops-claude-p-settings",
-          "publishedAt": "2026-10-25T00:00:00Z"
-        },
-        {
-          "title": "Claude Code 운영기 4편: 뒷정리 안 하고 간 Claude, 프로세스 148개에 메모리 3GB",
-          "url": "https://monologg.kr/posts/2026/10/21/2026-10-21-claude-code-ops-scheduled-claude-p",
-          "publishedAt": "2026-10-21T00:00:00Z"
-        }
-      ],
-      "score": 43
-    },
-    {
-      "id": "28028a1d83f43a51",
-      "name": "케세라세라",
-      "siteUrl": "https://kangmyounghun.blogspot.kr/",
-      "feedUrl": "https://kangmyounghun.blogspot.com/feeds/posts/default",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [],
-      "latestAt": "2026-11-21T08:13:55Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 15,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "Splunk의 데이터 모델 가속",
-          "url": "https://kangmyounghun.blogspot.com/2026/11/splunk.html",
-          "publishedAt": "2026-11-21T08:13:55Z"
-        },
-        {
-          "title": "Splunk의 Join - 6th",
-          "url": "https://kangmyounghun.blogspot.com/2026/11/splunk-join-6th.html",
-          "publishedAt": "2026-11-19T11:37:15Z"
-        },
-        {
-          "title": "ingest pipeline - 7th",
-          "url": "https://kangmyounghun.blogspot.com/2026/11/ingest-pipeline-7th.html",
-          "publishedAt": "2026-11-05T13:17:04Z"
-        }
-      ],
-      "score": 39
-    },
-    {
-      "id": "b5a1eaf11b1f909a",
-      "name": "Kendrick's Blog - My Reflections and Stories",
-      "siteUrl": "https://sonim1.com/ko/blog",
-      "feedUrl": "https://sonim1.com/rss.xml",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI",
-        "개발"
-      ],
-      "latestAt": "2026-11-21T00:00:00Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
+      "latestAt": "2026-11-27T08:11:57Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
       "recentCount": 10,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "[Course Review] 10x Your Productivity with Claude Code: Learn from a Meta Analyst",
-          "url": "https://sonim1.com/en/blog/review-claude-code-productivity-course",
-          "publishedAt": "2026-11-21T00:00:00Z"
+          "title": "AI 에이전트는 모델이 아니라 시스템이다.",
+          "url": "https://giljae.medium.com/ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%8A%94-%EB%AA%A8%EB%8D%B8%EC%9D%B4-%EC%95%84%EB%8B%88%EB%9D%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%B4%EB%8B%A4-39324febc53e",
+          "publishedAt": "2026-11-27T08:11:57Z"
         },
         {
-          "title": "[강의 리뷰] Meta 현직자에게 배우는 Claude Code로 생산성 10배 만들기",
-          "url": "https://sonim1.com/ko/blog/review-claude-code-productivity-course",
-          "publishedAt": "2026-11-21T00:00:00Z"
+          "title": "AI시대, 개발자는 다시 고객의 현장으로 간다.",
+          "url": "https://giljae.medium.com/ai%EC%8B%9C%EB%8C%80-%EA%B0%9C%EB%B0%9C%EC%9E%90%EB%8A%94-%EB%8B%A4%EC%8B%9C-%EA%B3%A0%EA%B0%9D%EC%9D%98-%ED%98%84%EC%9E%A5%EC%9C%BC%EB%A1%9C-%EA%B0%84%EB%8B%A4-7b1e3ec3d1f0",
+          "publishedAt": "2026-11-25T08:58:47Z"
         },
         {
-          "title": "[Course Review] Claude Does It All",
-          "url": "https://sonim1.com/en/blog/review-claude-does-it-all-course",
-          "publishedAt": "2026-10-26T00:00:00Z"
+          "title": "기억하는 코끼리, 의심하는 금붕어",
+          "url": "https://giljae.medium.com/%EA%B8%B0%EC%96%B5%ED%95%98%EB%8A%94-%EC%BD%94%EB%81%BC%EB%A6%AC-%EC%9D%98%EC%8B%AC%ED%95%98%EB%8A%94-%EA%B8%88%EB%B6%95%EC%96%B4-ed411e4a146a",
+          "publishedAt": "2026-11-16T07:30:21Z"
         }
       ],
-      "score": 37
+      "score": 45
     },
     {
-      "id": "4a918624a144e5e3",
-      "name": "컴퓨터 vs 책",
-      "siteUrl": "https://jhrogue.blogspot.kr/",
-      "feedUrl": "https://feeds.feedburner.com/blogspot/ASpE",
+      "id": "931a3cf50cb5f621",
+      "name": "Pluu Dev",
+      "siteUrl": "https://pluu.github.io/",
+      "feedUrl": "https://pluu.github.io/feed.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-11-25T14:00:00Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 8,
+      "overlapCount": 2,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Blog: [메모] Compose Foundation Modifier.styleable() Deprecated 및 styleResolver 전환",
+          "url": "http://pluu.github.io/blog/android/2026/11/25/compose-styleable-deprecated",
+          "publishedAt": "2026-11-25T14:00:00Z"
+        },
+        {
+          "title": "Blog: [요약] Type safe keep rules and DEX optimization (Android Dev Summit '26)",
+          "url": "http://pluu.github.io/blog/android/androiddevsummit/2026/11/19/ads26-type-safe-keep-rules-and-dex-optimization",
+          "publishedAt": "2026-11-19T13:00:00Z"
+        },
+        {
+          "title": "Blog: [요약] Building reliable text editing experiences in Compose (Android Dev Summit '26)",
+          "url": "http://pluu.github.io/blog/android/androiddevsummit/2026/11/12/ads26-building-reliable-text-editing-experiences-in-compose",
+          "publishedAt": "2026-11-12T11:00:00Z"
+        }
+      ],
+      "score": 39
+    },
+    {
+      "id": "b41e8c124720d4b2",
+      "name": "PROINLAB",
+      "siteUrl": "https://proinlab.com/",
+      "feedUrl": "https://proinlab.com/feed",
       "section": "tech",
       "kind": "blog",
       "topics": [
         "AI",
-        "보안",
         "소프트웨어"
       ],
-      "latestAt": "2026-11-14T09:07:50Z",
-      "checkedAt": "2026-11-15T23:35:13Z",
-      "recentCount": 22,
+      "latestAt": "2026-11-22T15:19:06Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 8,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "[B급 프로그래머] 11월 2주 소식(개발 + 인공지능 통합)",
-          "url": "http://jhrogue.blogspot.com/2026/11/b-11-2.html",
-          "publishedAt": "2026-11-14T09:07:50Z"
+          "title": "세무사시험 수석 합격자가 사용한 AI, 업무 능력은 어떻게 평가할까?",
+          "url": "https://proinlab.com/archives/2482",
+          "publishedAt": "2026-11-22T15:19:06Z"
         },
         {
-          "title": "[B급 프로그래머] 11월 1주 소식(개발 + 인공지능 통합)",
-          "url": "http://jhrogue.blogspot.com/2026/11/b-11-1.html",
-          "publishedAt": "2026-11-07T12:43:21Z"
+          "title": "B2C·C2C에 A가 더해질 때: 에이전트가 사용하는 소프트웨어",
+          "url": "https://proinlab.com/archives/2473",
+          "publishedAt": "2026-11-15T05:39:16Z"
         },
         {
-          "title": "[B급 프로그래머] 10월 5주 소식(개발 + 인공지능 통합)",
-          "url": "http://jhrogue.blogspot.com/2026/10/b-10-5.html",
-          "publishedAt": "2026-10-31T11:31:34Z"
+          "title": "Codex 활용 방식에 따른 작업 성과 차이",
+          "url": "https://proinlab.com/archives/2421",
+          "publishedAt": "2026-11-13T07:41:42Z"
         }
       ],
-      "score": 71
+      "score": 28
     },
     {
-      "id": "0e70cecb456f8713",
-      "name": "AI 세상에서 살아남기",
-      "siteUrl": "https://wanglan.tistory.com/",
-      "feedUrl": "https://wanglan.tistory.com/rss",
+      "id": "6ebb5b060041fef6",
+      "name": "Zerohertz",
+      "siteUrl": "https://zerohertz.github.io/",
+      "feedUrl": "https://zerohertz.github.io/rss2.xml",
       "section": "tech",
       "kind": "blog",
       "topics": [
-        "AI",
-        "기술"
+        "AI"
       ],
-      "latestAt": "2026-11-08T01:19:02Z",
-      "checkedAt": "2026-11-08T23:35:31Z",
-      "recentCount": 50,
+      "latestAt": "2026-09-27T14:57:10Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 3,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "AI 에이전트 팀에게 블로그 글감까지 맡기면?",
-          "url": "https://wanglan.tistory.com/entry/AI-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%ED%8C%80%EC%97%90%EA%B2%8C-%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B8%80%EA%B0%90%EA%B9%8C%EC%A7%80-%EB%A7%A1%EA%B8%B0%EB%A9%B4",
-          "publishedAt": "2026-11-08T01:19:02Z"
+          "title": "AI Systems Performance Engineering (3)",
+          "url": "https://zerohertz.github.io/ai-sys-perf-eng-3",
+          "publishedAt": "2026-09-27T14:57:10Z"
         },
         {
-          "title": "코스피 한 주 11.7% 하락, AI 모의 장부 손실은 13만 5천 원",
-          "url": "https://wanglan.tistory.com/entry/%EC%BD%94%EC%8A%A4%ED%94%BC-%ED%95%9C-%EC%A3%BC-117-%ED%95%98%EB%9D%BD-AI-%EB%AA%A8%EC%9D%98-%EC%9E%A5%EB%B6%80-%EC%86%90%EC%8B%A4%EC%9D%80-13%EB%A7%8C-5%EC%B2%9C-%EC%9B%90",
-          "publishedAt": "2026-11-08T00:00:40Z"
+          "title": "AI Systems Performance Engineering (2)",
+          "url": "https://zerohertz.github.io/ai-sys-perf-eng-2",
+          "publishedAt": "2026-09-16T14:57:10Z"
         },
         {
-          "title": "미국 반도체 4% 반등과 12월 금리 인상 확률 77%",
-          "url": "https://wanglan.tistory.com/entry/%EB%AF%B8%EA%B5%AD-%EB%B0%98%EB%8F%84%EC%B2%B4-4-%EB%B0%98%EB%93%B1%EA%B3%BC-12%EC%9B%94-%EA%B8%88%EB%A6%AC-%EC%9D%B8%EC%83%81-%ED%99%95%EB%A5%A0-77",
-          "publishedAt": "2026-11-07T05:26:33Z"
+          "title": "AI Systems Performance Engineering (1)",
+          "url": "https://zerohertz.github.io/ai-sys-perf-eng-1",
+          "publishedAt": "2026-09-13T14:57:10Z"
+        }
+      ],
+      "score": 18
+    },
+    {
+      "id": "7a09506a3bd166a0",
+      "name": "경제쟁이의 블로그",
+      "siteUrl": "https://blog.naver.com/lklk4545",
+      "feedUrl": "https://rss.blog.naver.com/lklk4545.xml",
+      "section": "economy",
+      "kind": "blog",
+      "topics": [
+        "금융",
+        "부동산",
+        "주식"
+      ],
+      "latestAt": "2026-11-29T15:09:30Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 50,
+      "overlapCount": 0,
+      "foundVia": "경제 블로그 공개 목록",
+      "samples": [
+        {
+          "title": "채권은 이자만 받는 줄 알았는데, 파는 때에 따라 수익이 달라져요",
+          "url": "https://blog.naver.com/lklk4545/224497494856?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T15:09:30Z"
+        },
+        {
+          "title": "위켄드 나스닥은 주말에도 실제 지수가 거래되는 걸까요?",
+          "url": "https://blog.naver.com/lklk4545/224497470241?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T14:45:27Z"
+        },
+        {
+          "title": "두산그룹과 두산은 어떻게 다른지 계열사와 주식으로 살펴봐요",
+          "url": "https://blog.naver.com/lklk4545/224497450908?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T14:25:56Z"
         }
       ],
       "score": 60
@@ -245,38 +281,39 @@
       "score": 71
     },
     {
-      "id": "79d556e8ac4e7ce6",
-      "name": "포아시스 소상공인 지원사업 실무노트",
-      "siteUrl": "https://blog.naver.com/poasis53",
-      "feedUrl": "https://rss.blog.naver.com/poasis53.xml",
+      "id": "a74dd0667343bdce",
+      "name": "비즈워치 · 경제",
+      "siteUrl": "https://news.bizwatch.co.kr/category/finance",
+      "feedUrl": "https://news.bizwatch.co.kr/rss/service/finance",
       "section": "economy",
-      "kind": "blog",
+      "kind": "news",
       "topics": [
-        "금융"
+        "금융",
+        "주식"
       ],
-      "latestAt": "2026-11-22T11:00:00Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 50,
+      "latestAt": "2026-11-29T23:00:03Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 63,
       "overlapCount": 0,
-      "foundVia": "경제 블로그 공개 목록",
+      "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "아랫집 누수 배상 보험 청구 전 확인할 5가지, 2026년 기준",
-          "url": "https://blog.naver.com/poasis53/224487121114?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T11:00:00Z"
+          "title": "[원화 코인 판읽기]은행 vs 빅테크 주도권 누가 쥘까",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/26/0014",
+          "publishedAt": "2026-11-29T23:00:03Z"
         },
         {
-          "title": "2026 정년연장 논의 중, 정년 60세와 연금 개시 공백 확인법",
-          "url": "https://blog.naver.com/poasis53/224487118862?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T10:10:00Z"
+          "title": "반도체가 끌어올린 4.1% 성장…금리 부담도 커졌다",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/27/0039",
+          "publishedAt": "2026-11-29T05:00:02Z"
         },
         {
-          "title": "자원순환 사회적기업 인증, 2026년 공고에서 확인할 점",
-          "url": "https://blog.naver.com/poasis53/224487116883?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T09:00:00Z"
+          "title": "예금금리 3.6%대 제자리…변동형 주담대 7% 가나",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/27/0042",
+          "publishedAt": "2026-11-28T22:00:03Z"
         }
       ],
-      "score": 36
+      "score": 60
     },
     {
       "id": "edb8cbee16ae8bd4",
@@ -286,33 +323,32 @@
       "section": "economy",
       "kind": "news",
       "topics": [
-        "금융",
         "정책",
         "주식"
       ],
-      "latestAt": "2026-11-22T11:47:03Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 83,
+      "latestAt": "2026-11-29T22:00:03Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 86,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "'증안펀드' 가동 준비만 해도 코스피 반등?…과거 사례 보니",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/11/22/0003",
-          "publishedAt": "2026-11-22T11:47:03Z"
+          "title": "[주총 심판의 민낯]①영향력 커지는 의결권 자문사, 등록없이도 영업한다",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/11/27/0014",
+          "publishedAt": "2026-11-29T22:00:03Z"
         },
         {
-          "title": "'검은 월요일' 우려에 정부 긴급 대응…증안펀드 가동 준비",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/11/22/0002",
-          "publishedAt": "2026-11-22T10:57:03Z"
+          "title": "정부 증안펀드 가동 채비, 20조+α 거론…공매도 규제는 난색",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/11/29/0002",
+          "publishedAt": "2026-11-29T07:55:03Z"
         },
         {
-          "title": "나스닥 폭락에 또 검은 월요일?…\"증시 공포 이미 금융위기 수준\"",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/11/22/0001",
-          "publishedAt": "2026-11-22T03:10:03Z"
+          "title": "내년부터 '시총' 상폐 기준 → '시총+이익'으로 개정",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/11/29/0001",
+          "publishedAt": "2026-11-29T04:05:02Z"
         }
       ],
-      "score": 72
+      "score": 56
     },
     {
       "id": "f4e53755c27db3d7",
@@ -327,60 +363,26 @@
         "정책",
         "주식"
       ],
-      "latestAt": "2026-11-22T08:47:52Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
+      "latestAt": "2026-11-29T15:47:01Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
       "recentCount": 50,
       "overlapCount": 0,
       "foundVia": "경제 블로그 후보",
       "samples": [
         {
-          "title": "삼성전자 배당금 \"100주에 39만원 들어와요\" 12월 28일까지",
-          "url": "https://blog.naver.com/gjwlh/224487195619?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T08:47:52Z"
+          "title": "\"여보 그냥 사자....\" 주식 대신 4억 넣은 아파트 4부",
+          "url": "https://blog.naver.com/gjwlh/224497525723?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T15:47:01Z"
         },
         {
-          "title": "미국증시 \"6월에 넣은 1억이 1,000만원..\" SOXL 레버리지 ETF",
-          "url": "https://blog.naver.com/gjwlh/224487108972?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T07:08:28Z"
+          "title": "SK하이닉스 주가 \"미국에서 +7.8% 올랐다!\" 월요일 전망",
+          "url": "https://blog.naver.com/gjwlh/224497439075?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T14:14:43Z"
         },
         {
-          "title": "DSR 계산기 \"연봉 1억인데 4.5억...\" 수도권 주담대 한도",
-          "url": "https://blog.naver.com/gjwlh/224487004987?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-11-22T05:10:27Z"
-        }
-      ],
-      "score": 60
-    },
-    {
-      "id": "a74dd0667343bdce",
-      "name": "비즈워치 · 경제",
-      "siteUrl": "https://news.bizwatch.co.kr/category/finance",
-      "feedUrl": "https://news.bizwatch.co.kr/rss/service/finance",
-      "section": "economy",
-      "kind": "news",
-      "topics": [
-        "금융"
-      ],
-      "latestAt": "2026-11-22T00:00:10Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 55,
-      "overlapCount": 0,
-      "foundVia": "비즈워치 RSS 안내",
-      "samples": [
-        {
-          "title": "올해 마지막 금통위…금리인상 '마침표' 찍을까",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/20/0029",
-          "publishedAt": "2026-11-22T00:00:10Z"
-        },
-        {
-          "title": "[보푸라기]차보험료 줄이는 자기부담금…사고 땐 부담 커져",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/20/0027",
-          "publishedAt": "2026-11-21T03:00:03Z"
-        },
-        {
-          "title": "30년 'KB맨' 이재근호 출범…양종희 \"AI·전문성 강화\" 당부",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/11/20/0041",
-          "publishedAt": "2026-11-20T09:55:02Z"
+          "title": "\"휴머노이드 있나요?\" 기아차 주가, 보스턴다이내믹스 지분 17%",
+          "url": "https://blog.naver.com/gjwlh/224497023866?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-29T07:17:17Z"
         }
       ],
       "score": 56
@@ -393,31 +395,32 @@
       "section": "economy",
       "kind": "news",
       "topics": [
+        "금융",
         "부동산"
       ],
-      "latestAt": "2026-11-22T21:36:03Z",
-      "checkedAt": "2026-11-22T23:35:16Z",
-      "recentCount": 70,
+      "latestAt": "2026-11-29T07:50:03Z",
+      "checkedAt": "2026-11-29T23:35:43Z",
+      "recentCount": 61,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "문턱 낮아진 리모델링…건설업계 \"스피드 승부\"",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/20/0032",
-          "publishedAt": "2026-11-22T21:36:03Z"
+          "title": "입주도, 매매도…주택시장은 '휑'",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/27/0030",
+          "publishedAt": "2026-11-29T07:50:03Z"
         },
         {
-          "title": "유주택자 주택자산 양극화, 52배 차이",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/20/0034",
-          "publishedAt": "2026-11-22T07:00:02Z"
+          "title": "공공주택도, 종부세도 '폭탄' 투척",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/27/0043",
+          "publishedAt": "2026-11-29T00:00:03Z"
         },
         {
-          "title": "외국인 바글바글한 명동, 세계서 9번째로 비싼 상권",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/20/0028",
-          "publishedAt": "2026-11-22T00:00:02Z"
+          "title": "부산 반여동에 536가구 'e편한세상'",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/11/27/0037",
+          "publishedAt": "2026-11-28T23:30:02Z"
         }
       ],
-      "score": 44
+      "score": 52
     }
   ],
   "archive": [
@@ -1417,6 +1420,248 @@
           "title": "희망저축계좌 2026 신청조건과 지원금, 11월 모집 중단 지역까지 확인",
           "url": "https://blog.naver.com/ya_nt/224474496206?fromRss=true&trackingCode=rss",
           "publishedAt": "2026-11-12T21:00:00Z"
+        }
+      ],
+      "score": 36
+    },
+    {
+      "id": "672a85187cae6684",
+      "name": "AX Engineer Lukas",
+      "siteUrl": "https://brunch.co.kr/@cks210",
+      "feedUrl": "https://brunch.co.kr/rss/@@gpO",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-11-22T11:35:39Z",
+      "checkedAt": "2026-11-22T23:35:16Z",
+      "recentCount": 20,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "AI가 도와준다는 말, 안심해도 되나? - 당근의 에이전트 소식이 마냥 반갑지 않은 이유",
+          "url": "https://brunch.co.kr/@@gpO/294",
+          "publishedAt": "2026-11-22T11:35:39Z"
+        },
+        {
+          "title": "AI 탈중앙화 3편, AI 소유는 멀어진다. - 클로즈드 모델 성능은 좋지만 장기적으로 개인에게는 마이너스다.",
+          "url": "https://brunch.co.kr/@@gpO/292",
+          "publishedAt": "2026-11-21T16:06:09Z"
+        },
+        {
+          "title": "지금은 AI 시대가 아니다. 아직 다리 위에 있다. - 아무도 살아본 적 없는 시대의 전문가가 어떻게 존재할 수 있을까?",
+          "url": "https://brunch.co.kr/@@gpO/291",
+          "publishedAt": "2026-11-21T01:52:27Z"
+        }
+      ],
+      "score": 52
+    },
+    {
+      "id": "e047031433116d19",
+      "name": "Monologg Blog",
+      "siteUrl": "https://monologg.kr/",
+      "feedUrl": "https://monologg.kr/rss.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발",
+        "기술"
+      ],
+      "latestAt": "2026-11-18T00:00:00Z",
+      "checkedAt": "2026-11-22T23:35:16Z",
+      "recentCount": 19,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Claude Code 운영기 6편: Perplexity MCP 붙였더니 리서치 답 88개 중 74개가 나아졌습니다",
+          "url": "https://monologg.kr/posts/2026/11/18/2026-11-18-claude-code-ops-search-mcp",
+          "publishedAt": "2026-11-18T00:00:00Z"
+        },
+        {
+          "title": "Claude Code 운영기 5편: Claude야, 영어로 쓰라니까 왜 한국어로 답한다고 해",
+          "url": "https://monologg.kr/posts/2026/10/25/2026-10-25-claude-code-ops-claude-p-settings",
+          "publishedAt": "2026-10-25T00:00:00Z"
+        },
+        {
+          "title": "Claude Code 운영기 4편: 뒷정리 안 하고 간 Claude, 프로세스 148개에 메모리 3GB",
+          "url": "https://monologg.kr/posts/2026/10/21/2026-10-21-claude-code-ops-scheduled-claude-p",
+          "publishedAt": "2026-10-21T00:00:00Z"
+        }
+      ],
+      "score": 43
+    },
+    {
+      "id": "28028a1d83f43a51",
+      "name": "케세라세라",
+      "siteUrl": "https://kangmyounghun.blogspot.kr/",
+      "feedUrl": "https://kangmyounghun.blogspot.com/feeds/posts/default",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [],
+      "latestAt": "2026-11-21T08:13:55Z",
+      "checkedAt": "2026-11-22T23:35:16Z",
+      "recentCount": 15,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Splunk의 데이터 모델 가속",
+          "url": "https://kangmyounghun.blogspot.com/2026/11/splunk.html",
+          "publishedAt": "2026-11-21T08:13:55Z"
+        },
+        {
+          "title": "Splunk의 Join - 6th",
+          "url": "https://kangmyounghun.blogspot.com/2026/11/splunk-join-6th.html",
+          "publishedAt": "2026-11-19T11:37:15Z"
+        },
+        {
+          "title": "ingest pipeline - 7th",
+          "url": "https://kangmyounghun.blogspot.com/2026/11/ingest-pipeline-7th.html",
+          "publishedAt": "2026-11-05T13:17:04Z"
+        }
+      ],
+      "score": 39
+    },
+    {
+      "id": "b5a1eaf11b1f909a",
+      "name": "Kendrick's Blog - My Reflections and Stories",
+      "siteUrl": "https://sonim1.com/ko/blog",
+      "feedUrl": "https://sonim1.com/rss.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-11-21T00:00:00Z",
+      "checkedAt": "2026-11-22T23:35:16Z",
+      "recentCount": 10,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[Course Review] 10x Your Productivity with Claude Code: Learn from a Meta Analyst",
+          "url": "https://sonim1.com/en/blog/review-claude-code-productivity-course",
+          "publishedAt": "2026-11-21T00:00:00Z"
+        },
+        {
+          "title": "[강의 리뷰] Meta 현직자에게 배우는 Claude Code로 생산성 10배 만들기",
+          "url": "https://sonim1.com/ko/blog/review-claude-code-productivity-course",
+          "publishedAt": "2026-11-21T00:00:00Z"
+        },
+        {
+          "title": "[Course Review] Claude Does It All",
+          "url": "https://sonim1.com/en/blog/review-claude-does-it-all-course",
+          "publishedAt": "2026-10-26T00:00:00Z"
+        }
+      ],
+      "score": 37
+    },
+    {
+      "id": "4a918624a144e5e3",
+      "name": "컴퓨터 vs 책",
+      "siteUrl": "https://jhrogue.blogspot.kr/",
+      "feedUrl": "https://feeds.feedburner.com/blogspot/ASpE",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "보안",
+        "소프트웨어"
+      ],
+      "latestAt": "2026-11-14T09:07:50Z",
+      "checkedAt": "2026-11-15T23:35:13Z",
+      "recentCount": 22,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[B급 프로그래머] 11월 2주 소식(개발 + 인공지능 통합)",
+          "url": "http://jhrogue.blogspot.com/2026/11/b-11-2.html",
+          "publishedAt": "2026-11-14T09:07:50Z"
+        },
+        {
+          "title": "[B급 프로그래머] 11월 1주 소식(개발 + 인공지능 통합)",
+          "url": "http://jhrogue.blogspot.com/2026/11/b-11-1.html",
+          "publishedAt": "2026-11-07T12:43:21Z"
+        },
+        {
+          "title": "[B급 프로그래머] 10월 5주 소식(개발 + 인공지능 통합)",
+          "url": "http://jhrogue.blogspot.com/2026/10/b-10-5.html",
+          "publishedAt": "2026-10-31T11:31:34Z"
+        }
+      ],
+      "score": 71
+    },
+    {
+      "id": "0e70cecb456f8713",
+      "name": "AI 세상에서 살아남기",
+      "siteUrl": "https://wanglan.tistory.com/",
+      "feedUrl": "https://wanglan.tistory.com/rss",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "기술"
+      ],
+      "latestAt": "2026-11-08T01:19:02Z",
+      "checkedAt": "2026-11-08T23:35:31Z",
+      "recentCount": 50,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "AI 에이전트 팀에게 블로그 글감까지 맡기면?",
+          "url": "https://wanglan.tistory.com/entry/AI-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%ED%8C%80%EC%97%90%EA%B2%8C-%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B8%80%EA%B0%90%EA%B9%8C%EC%A7%80-%EB%A7%A1%EA%B8%B0%EB%A9%B4",
+          "publishedAt": "2026-11-08T01:19:02Z"
+        },
+        {
+          "title": "코스피 한 주 11.7% 하락, AI 모의 장부 손실은 13만 5천 원",
+          "url": "https://wanglan.tistory.com/entry/%EC%BD%94%EC%8A%A4%ED%94%BC-%ED%95%9C-%EC%A3%BC-117-%ED%95%98%EB%9D%BD-AI-%EB%AA%A8%EC%9D%98-%EC%9E%A5%EB%B6%80-%EC%86%90%EC%8B%A4%EC%9D%80-13%EB%A7%8C-5%EC%B2%9C-%EC%9B%90",
+          "publishedAt": "2026-11-08T00:00:40Z"
+        },
+        {
+          "title": "미국 반도체 4% 반등과 12월 금리 인상 확률 77%",
+          "url": "https://wanglan.tistory.com/entry/%EB%AF%B8%EA%B5%AD-%EB%B0%98%EB%8F%84%EC%B2%B4-4-%EB%B0%98%EB%93%B1%EA%B3%BC-12%EC%9B%94-%EA%B8%88%EB%A6%AC-%EC%9D%B8%EC%83%81-%ED%99%95%EB%A5%A0-77",
+          "publishedAt": "2026-11-07T05:26:33Z"
+        }
+      ],
+      "score": 60
+    },
+    {
+      "id": "79d556e8ac4e7ce6",
+      "name": "포아시스 소상공인 지원사업 실무노트",
+      "siteUrl": "https://blog.naver.com/poasis53",
+      "feedUrl": "https://rss.blog.naver.com/poasis53.xml",
+      "section": "economy",
+      "kind": "blog",
+      "topics": [
+        "금융"
+      ],
+      "latestAt": "2026-11-22T11:00:00Z",
+      "checkedAt": "2026-11-22T23:35:16Z",
+      "recentCount": 50,
+      "overlapCount": 0,
+      "foundVia": "경제 블로그 공개 목록",
+      "samples": [
+        {
+          "title": "아랫집 누수 배상 보험 청구 전 확인할 5가지, 2026년 기준",
+          "url": "https://blog.naver.com/poasis53/224487121114?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-22T11:00:00Z"
+        },
+        {
+          "title": "2026 정년연장 논의 중, 정년 60세와 연금 개시 공백 확인법",
+          "url": "https://blog.naver.com/poasis53/224487118862?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-22T10:10:00Z"
+        },
+        {
+          "title": "자원순환 사회적기업 인증, 2026년 공고에서 확인할 점",
+          "url": "https://blog.naver.com/poasis53/224487116883?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-11-22T09:00:00Z"
         }
       ],
       "score": 36

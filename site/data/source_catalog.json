@@ -121,10 +121,26 @@
       "kind": "blog"
     },
     {
+      "id": "655f79d6fc613255",
+      "name": "Stories by Giljae Joo (주길재) on Medium",
+      "siteUrl": "https://medium.com/@giljae",
+      "feedUrl": "https://medium.com/feed/@giljae",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
       "id": "672a85187cae6684",
       "name": "AX Engineer Lukas",
       "siteUrl": "https://brunch.co.kr/@cks210",
       "feedUrl": "https://brunch.co.kr/rss/@@gpO",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
+      "id": "681cb9bcb7cfe586",
+      "name": "ThingsPool",
+      "siteUrl": "https://thingspool.net/",
+      "feedUrl": "https://thingspool.net/feed.atom",
       "section": "tech",
       "kind": "blog"
     },
@@ -137,6 +153,14 @@
       "kind": "blog"
     },
     {
+      "id": "6ebb5b060041fef6",
+      "name": "Zerohertz",
+      "siteUrl": "https://zerohertz.github.io/",
+      "feedUrl": "https://zerohertz.github.io/rss2.xml",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
       "id": "721e41841cea0145",
       "name": "mytory 웹개발",
       "siteUrl": "https://mytory.net/",
@@ -145,10 +169,26 @@
       "kind": "blog"
     },
     {
+      "id": "72bb3c91a6dc2e7a",
+      "name": "Outsider's Dev Story",
+      "siteUrl": "https://blog.outsider.ne.kr/",
+      "feedUrl": "https://feeds.feedburner.com/rss_outsider_dev?format=xml",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
       "id": "79d556e8ac4e7ce6",
       "name": "포아시스 소상공인 지원사업 실무노트",
       "siteUrl": "https://blog.naver.com/poasis53",
       "feedUrl": "https://rss.blog.naver.com/poasis53.xml",
+      "section": "economy",
+      "kind": "blog"
+    },
+    {
+      "id": "7a09506a3bd166a0",
+      "name": "경제쟁이의 블로그",
+      "siteUrl": "https://blog.naver.com/lklk4545",
+      "feedUrl": "https://rss.blog.naver.com/lklk4545.xml",
       "section": "economy",
       "kind": "blog"
     },
@@ -165,6 +205,14 @@
       "name": "아프니까 개발자다",
       "siteUrl": "https://storycompiler.tistory.com/",
       "feedUrl": "https://storycompiler.tistory.com/rss",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
+      "id": "931a3cf50cb5f621",
+      "name": "Pluu Dev",
+      "siteUrl": "https://pluu.github.io/",
+      "feedUrl": "https://pluu.github.io/feed.xml",
       "section": "tech",
       "kind": "blog"
     },
@@ -237,6 +285,14 @@
       "name": "서버가 돌아가요 ⚙️",
       "siteUrl": "https://blog.ramsbaby.com/",
       "feedUrl": "https://blog.ramsbaby.com/rss.xml",
+      "section": "tech",
+      "kind": "blog"
+    },
+    {
+      "id": "b41e8c124720d4b2",
+      "name": "PROINLAB",
+      "siteUrl": "https://proinlab.com/",
+      "feedUrl": "https://proinlab.com/feed",
       "section": "tech",
       "kind": "blog"
     },
