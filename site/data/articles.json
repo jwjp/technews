@@ -1,107 +1,112 @@
 {
-  "generatedAt": "2026-12-17T09:23:23Z",
+  "generatedAt": "2026-12-17T12:29:50Z",
   "sourceHealth": [
     {
       "id": "techblogposts",
       "ok": true,
       "count": 10,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "velopers",
       "ok": true,
       "count": 20,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "indieblog",
       "ok": true,
       "count": 40,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "awesome",
       "ok": true,
       "count": 82,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "geeknews",
       "ok": true,
       "count": 20,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "hnko",
       "ok": true,
       "count": 5,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "etnews-it",
-      "ok": true,
-      "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "ok": false,
+      "count": 0,
+      "lastSuccessAt": "2026-12-17T09:21:36Z",
+      "error": "제공처 연결 또는 RSS 형식 확인 필요"
     },
     {
       "id": "etnews-sw",
-      "ok": true,
-      "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "ok": false,
+      "count": 0,
+      "lastSuccessAt": "2026-12-17T09:21:36Z",
+      "error": "제공처 연결 또는 RSS 형식 확인 필요"
     },
     {
       "id": "etnews-security",
-      "ok": true,
-      "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "ok": false,
+      "count": 0,
+      "lastSuccessAt": "2026-12-17T09:21:36Z",
+      "error": "제공처 연결 또는 RSS 형식 확인 필요"
     },
     {
       "id": "etnews-ai",
-      "ok": true,
-      "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "ok": false,
+      "count": 0,
+      "lastSuccessAt": "2026-12-17T09:21:36Z",
+      "error": "제공처 연결 또는 RSS 형식 확인 필요"
     },
     {
       "id": "etnews-mobility",
-      "ok": true,
-      "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "ok": false,
+      "count": 0,
+      "lastSuccessAt": "2026-12-17T09:21:36Z",
+      "error": "제공처 연결 또는 RSS 형식 확인 필요"
     },
     {
       "id": "zdnet",
       "ok": true,
-      "count": 18,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "count": 17,
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "aitimes",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "itdonga",
       "ok": true,
       "count": 91,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "itworld",
       "ok": true,
       "count": 20,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "techm",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "dailysecu",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "aimatters",
@@ -114,43 +119,43 @@
       "id": "motorgraph",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "autoherald",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "irobotnews",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "mer-blog",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "babybear-blog",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "richnote-blog",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "jackpasi-blog",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "hankyung-finance",
@@ -177,85 +182,85 @@
       "id": "mk-stock",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "mk-realestate",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "mk-economy",
       "ok": true,
       "count": 50,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "etoday-market",
       "ok": true,
-      "count": 28,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "count": 17,
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "etoday-realestate",
       "ok": true,
-      "count": 12,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "count": 3,
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "etoday-economy",
       "ok": true,
-      "count": 19,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "count": 8,
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "fnnews-stock",
       "ok": true,
       "count": 43,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "fnnews-realestate",
       "ok": true,
       "count": 35,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "fnnews-economy",
       "ok": true,
       "count": 25,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "newsis-finance",
       "ok": true,
       "count": 100,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "newsis-economy",
       "ok": true,
       "count": 100,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "ajunews-investment",
       "ok": true,
-      "count": 86,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "count": 87,
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "ajunews-economy",
       "ok": true,
       "count": 150,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "bok-market",
       "ok": true,
       "count": 100,
-      "lastSuccessAt": "2026-12-17T09:21:36Z"
+      "lastSuccessAt": "2026-12-17T12:24:01Z"
     },
     {
       "id": "mss-press",
@@ -269,85 +274,85 @@
     {
       "id": "techblogposts",
       "kept": 30,
-      "excluded": 0,
-      "oldestAt": "2026-12-07T05:23:14Z"
+      "excluded": 1,
+      "oldestAt": "2026-12-07T22:01:01Z"
     },
     {
       "id": "velopers",
-      "kept": 96,
-      "excluded": 0,
-      "oldestAt": "2026-12-07T05:15:08Z"
+      "kept": 93,
+      "excluded": 3,
+      "oldestAt": "2026-12-07T15:00:00Z"
     },
     {
       "id": "indieblog",
-      "kept": 215,
-      "excluded": 9,
-      "oldestAt": "2026-12-07T04:47:51Z"
+      "kept": 233,
+      "excluded": 10,
+      "oldestAt": "2026-12-07T08:48:22Z"
     },
     {
       "id": "awesome",
-      "kept": 84,
-      "excluded": 0,
-      "oldestAt": "2026-12-07T04:00:43Z"
+      "kept": 82,
+      "excluded": 2,
+      "oldestAt": "2026-12-07T12:42:28Z"
     },
     {
       "id": "geeknews",
-      "kept": 320,
-      "excluded": 6,
-      "oldestAt": "2026-12-07T04:32:38Z"
+      "kept": 310,
+      "excluded": 11,
+      "oldestAt": "2026-12-07T08:33:00Z"
     },
     {
       "id": "hnko",
-      "kept": 294,
-      "excluded": 8,
-      "oldestAt": "2026-12-07T03:41:28Z"
+      "kept": 292,
+      "excluded": 2,
+      "oldestAt": "2026-12-07T08:43:46Z"
     },
     {
       "id": "etnews-it",
       "kept": 159,
-      "excluded": 14,
+      "excluded": 0,
       "oldestAt": "2026-12-08T02:00:00Z"
     },
     {
       "id": "etnews-sw",
       "kept": 92,
-      "excluded": 19,
+      "excluded": 0,
       "oldestAt": "2026-12-07T09:57:41Z"
     },
     {
       "id": "etnews-security",
       "kept": 142,
-      "excluded": 6,
+      "excluded": 0,
       "oldestAt": "2026-12-07T23:01:31Z"
     },
     {
       "id": "etnews-ai",
       "kept": 172,
-      "excluded": 18,
+      "excluded": 0,
       "oldestAt": "2026-12-07T09:00:00Z"
     },
     {
       "id": "etnews-mobility",
       "kept": 118,
-      "excluded": 9,
+      "excluded": 0,
       "oldestAt": "2026-12-07T12:53:56Z"
     },
     {
       "id": "zdnet",
-      "kept": 210,
-      "excluded": 21,
-      "oldestAt": "2026-12-07T07:39:08Z"
+      "kept": 209,
+      "excluded": 8,
+      "oldestAt": "2026-12-07T07:43:11Z"
     },
     {
       "id": "aitimes",
       "kept": 205,
-      "excluded": 32,
+      "excluded": 24,
       "oldestAt": "2026-12-07T07:45:00Z"
     },
     {
       "id": "itdonga",
-      "kept": 80,
-      "excluded": 11,
+      "kept": 81,
+      "excluded": 10,
       "oldestAt": "2026-12-07T07:48:09Z"
     },
     {
@@ -359,13 +364,13 @@
     {
       "id": "techm",
       "kept": 180,
-      "excluded": 16,
+      "excluded": 15,
       "oldestAt": "2026-12-07T07:58:41Z"
     },
     {
       "id": "dailysecu",
       "kept": 193,
-      "excluded": 19,
+      "excluded": 10,
       "oldestAt": "2026-12-07T07:54:59Z"
     },
     {
@@ -383,13 +388,13 @@
     {
       "id": "autoherald",
       "kept": 95,
-      "excluded": 1,
+      "excluded": 0,
       "oldestAt": "2026-12-07T21:34:24Z"
     },
     {
       "id": "irobotnews",
       "kept": 149,
-      "excluded": 1,
+      "excluded": 0,
       "oldestAt": "2026-12-07T15:20:49Z"
     },
     {
@@ -425,7 +430,7 @@
     {
       "id": "hankyung-realestate",
       "kept": 96,
-      "excluded": 1,
+      "excluded": 0,
       "oldestAt": "2026-12-11T06:06:36Z"
     },
     {
@@ -437,55 +442,55 @@
     {
       "id": "mk-stock",
       "kept": 114,
-      "excluded": 21,
+      "excluded": 22,
       "oldestAt": "2026-12-11T06:09:17Z"
     },
     {
       "id": "mk-realestate",
       "kept": 102,
-      "excluded": 25,
+      "excluded": 23,
       "oldestAt": "2026-12-11T07:00:14Z"
     },
     {
       "id": "mk-economy",
-      "kept": 123,
-      "excluded": 17,
+      "kept": 122,
+      "excluded": 23,
       "oldestAt": "2026-12-11T06:33:37Z"
     },
     {
       "id": "etoday-market",
       "kept": 96,
-      "excluded": 15,
+      "excluded": 1,
       "oldestAt": "2026-12-11T06:30:00Z"
     },
     {
       "id": "etoday-realestate",
       "kept": 95,
-      "excluded": 3,
+      "excluded": 0,
       "oldestAt": "2026-12-11T06:10:00Z"
     },
     {
       "id": "etoday-economy",
       "kept": 108,
-      "excluded": 6,
+      "excluded": 0,
       "oldestAt": "2026-12-11T06:00:00Z"
     },
     {
       "id": "fnnews-stock",
       "kept": 109,
-      "excluded": 17,
+      "excluded": 23,
       "oldestAt": "2026-12-11T06:36:18Z"
     },
     {
       "id": "fnnews-realestate",
       "kept": 98,
-      "excluded": 9,
+      "excluded": 16,
       "oldestAt": "2026-12-11T06:47:38Z"
     },
     {
       "id": "fnnews-economy",
       "kept": 98,
-      "excluded": 4,
+      "excluded": 6,
       "oldestAt": "2026-12-11T09:00:00Z"
     },
     {
@@ -502,7 +507,7 @@
     },
     {
       "id": "ajunews-investment",
-      "kept": 101,
+      "kept": 100,
       "excluded": 47,
       "oldestAt": "2026-12-11T06:36:06Z"
     },
@@ -514,9 +519,9 @@
     },
     {
       "id": "bok-market",
-      "kept": 0,
-      "excluded": 100,
-      "oldestAt": null
+      "kept": 1,
+      "excluded": 99,
+      "oldestAt": "2026-12-10T03:00:00Z"
     },
     {
       "id": "mss-press",
@@ -3951,85 +3956,85 @@
         {
           "id": "techblogposts",
           "kept": 30,
-          "excluded": 0,
-          "oldestAt": "2026-12-07T05:23:14Z"
+          "excluded": 1,
+          "oldestAt": "2026-12-07T22:01:01Z"
         },
         {
           "id": "velopers",
-          "kept": 96,
-          "excluded": 0,
-          "oldestAt": "2026-12-07T05:15:08Z"
+          "kept": 93,
+          "excluded": 3,
+          "oldestAt": "2026-12-07T15:00:00Z"
         },
         {
           "id": "indieblog",
-          "kept": 215,
-          "excluded": 9,
-          "oldestAt": "2026-12-07T04:47:51Z"
+          "kept": 233,
+          "excluded": 10,
+          "oldestAt": "2026-12-07T08:48:22Z"
         },
         {
           "id": "awesome",
-          "kept": 84,
-          "excluded": 0,
-          "oldestAt": "2026-12-07T04:00:43Z"
+          "kept": 82,
+          "excluded": 2,
+          "oldestAt": "2026-12-07T12:42:28Z"
         },
         {
           "id": "geeknews",
-          "kept": 320,
-          "excluded": 6,
-          "oldestAt": "2026-12-07T04:32:38Z"
+          "kept": 310,
+          "excluded": 11,
+          "oldestAt": "2026-12-07T08:33:00Z"
         },
         {
           "id": "hnko",
-          "kept": 294,
-          "excluded": 8,
-          "oldestAt": "2026-12-07T03:41:28Z"
+          "kept": 292,
+          "excluded": 2,
+          "oldestAt": "2026-12-07T08:43:46Z"
         },
         {
           "id": "etnews-it",
           "kept": 159,
-          "excluded": 14,
+          "excluded": 0,
           "oldestAt": "2026-12-08T02:00:00Z"
         },
         {
           "id": "etnews-sw",
           "kept": 92,
-          "excluded": 19,
+          "excluded": 0,
           "oldestAt": "2026-12-07T09:57:41Z"
         },
         {
           "id": "etnews-security",
           "kept": 142,
-          "excluded": 6,
+          "excluded": 0,
           "oldestAt": "2026-12-07T23:01:31Z"
         },
         {
           "id": "etnews-ai",
           "kept": 172,
-          "excluded": 18,
+          "excluded": 0,
           "oldestAt": "2026-12-07T09:00:00Z"
         },
         {
           "id": "etnews-mobility",
           "kept": 118,
-          "excluded": 9,
+          "excluded": 0,
           "oldestAt": "2026-12-07T12:53:56Z"
         },
         {
           "id": "zdnet",
-          "kept": 210,
-          "excluded": 21,
-          "oldestAt": "2026-12-07T07:39:08Z"
+          "kept": 209,
+          "excluded": 8,
+          "oldestAt": "2026-12-07T07:43:11Z"
         },
         {
           "id": "aitimes",
           "kept": 205,
-          "excluded": 32,
+          "excluded": 24,
           "oldestAt": "2026-12-07T07:45:00Z"
         },
         {
           "id": "itdonga",
-          "kept": 80,
-          "excluded": 11,
+          "kept": 81,
+          "excluded": 10,
           "oldestAt": "2026-12-07T07:48:09Z"
         },
         {
@@ -4041,13 +4046,13 @@
         {
           "id": "techm",
           "kept": 180,
-          "excluded": 16,
+          "excluded": 15,
           "oldestAt": "2026-12-07T07:58:41Z"
         },
         {
           "id": "dailysecu",
           "kept": 193,
-          "excluded": 19,
+          "excluded": 10,
           "oldestAt": "2026-12-07T07:54:59Z"
         },
         {
@@ -4065,13 +4070,13 @@
         {
           "id": "autoherald",
           "kept": 95,
-          "excluded": 1,
+          "excluded": 0,
           "oldestAt": "2026-12-07T21:34:24Z"
         },
         {
           "id": "irobotnews",
           "kept": 149,
-          "excluded": 1,
+          "excluded": 0,
           "oldestAt": "2026-12-07T15:20:49Z"
         },
         {
@@ -4107,7 +4112,7 @@
         {
           "id": "hankyung-realestate",
           "kept": 96,
-          "excluded": 1,
+          "excluded": 0,
           "oldestAt": "2026-12-11T06:06:36Z"
         },
         {
@@ -4119,55 +4124,55 @@
         {
           "id": "mk-stock",
           "kept": 114,
-          "excluded": 21,
+          "excluded": 22,
           "oldestAt": "2026-12-11T06:09:17Z"
         },
         {
           "id": "mk-realestate",
           "kept": 102,
-          "excluded": 25,
+          "excluded": 23,
           "oldestAt": "2026-12-11T07:00:14Z"
         },
         {
           "id": "mk-economy",
-          "kept": 123,
-          "excluded": 17,
+          "kept": 122,
+          "excluded": 23,
           "oldestAt": "2026-12-11T06:33:37Z"
         },
         {
           "id": "etoday-market",
           "kept": 96,
-          "excluded": 15,
+          "excluded": 1,
           "oldestAt": "2026-12-11T06:30:00Z"
         },
         {
           "id": "etoday-realestate",
           "kept": 95,
-          "excluded": 3,
+          "excluded": 0,
           "oldestAt": "2026-12-11T06:10:00Z"
         },
         {
           "id": "etoday-economy",
           "kept": 108,
-          "excluded": 6,
+          "excluded": 0,
           "oldestAt": "2026-12-11T06:00:00Z"
         },
         {
           "id": "fnnews-stock",
           "kept": 109,
-          "excluded": 17,
+          "excluded": 23,
           "oldestAt": "2026-12-11T06:36:18Z"
         },
         {
           "id": "fnnews-realestate",
           "kept": 98,
-          "excluded": 9,
+          "excluded": 16,
           "oldestAt": "2026-12-11T06:47:38Z"
         },
         {
           "id": "fnnews-economy",
           "kept": 98,
-          "excluded": 4,
+          "excluded": 6,
           "oldestAt": "2026-12-11T09:00:00Z"
         },
         {
@@ -4184,7 +4189,7 @@
         },
         {
           "id": "ajunews-investment",
-          "kept": 101,
+          "kept": 100,
           "excluded": 47,
           "oldestAt": "2026-12-11T06:36:06Z"
         },
@@ -4196,9 +4201,9 @@
         },
         {
           "id": "bok-market",
-          "kept": 0,
-          "excluded": 100,
-          "oldestAt": null
+          "kept": 1,
+          "excluded": 99,
+          "oldestAt": "2026-12-10T03:00:00Z"
         },
         {
           "id": "mss-press",
@@ -4653,6 +4658,607 @@
   ],
   "articles": [
     {
+      "id": "4047769b9f986aee6e55",
+      "title": "트럼프·아이젠코트, 22일 마러라고서 첫 회동…이란 전쟁 분수령",
+      "url": "https://www.ajunews.com/view/20261217212216600",
+      "summary": "",
+      "publishedAt": "2026-12-17T12:28:54Z",
+      "sourceIds": [
+        "ajunews-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "fe5f1622595db5f69a6d",
+      "title": "英, 기준 금리 4% 동결 결정…통화정책위서 5대 4로 결정 갈려",
+      "url": "https://www.ajunews.com/view/20261217211955599",
+      "summary": "",
+      "publishedAt": "2026-12-17T12:28:33Z",
+      "sourceIds": [
+        "ajunews-economy"
+      ],
+      "topics": [
+        "금융",
+        "정책"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "20db8a077a05b3296d81",
+      "title": "[속보] 영국 기준금리 연 4%로 동결",
+      "url": "https://www.ajunews.com/view/20261217211107598",
+      "summary": "",
+      "publishedAt": "2026-12-17T12:11:40Z",
+      "sourceIds": [
+        "ajunews-economy"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "111c199ede53cf231a26",
+      "title": "우리은행, 희망퇴직 실시…최대 31개월분 특별퇴직금",
+      "url": "https://www.newsis.com/view/NISX20261217_0003914047",
+      "summary": "",
+      "publishedAt": "2026-12-17T12:00:28Z",
+      "sourceIds": [
+        "newsis-finance"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "11b233da061188c6009c",
+      "title": "[위클리_피지컬AI] 로봇 안전과 행동 기술 구축에 집중하는 로봇 산업 외",
+      "url": "https://it.donga.com/110182",
+      "summary": "",
+      "publishedAt": "2026-12-17T11:50:35Z",
+      "sourceIds": [
+        "itdonga"
+      ],
+      "topics": [
+        "기술",
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "뉴스 "
+    },
+    {
+      "id": "29b65b5b8e7288ec0207",
+      "title": "19조 선물보따리면 산타랠리 기대해도 될까요…미래기금 증시투입",
+      "url": "https://www.mk.co.kr/news/stock/12237120",
+      "summary": "",
+      "publishedAt": "2026-12-17T11:27:29Z",
+      "sourceIds": [
+        "mk-stock",
+        "mk-economy"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권 "
+    },
+    {
+      "id": "4c838e48d5fe740a0818",
+      "title": "“건설사 다니는 사위, 괜찮을까요”…매출 49조·종사자 16만명 증발",
+      "url": "https://www.mk.co.kr/news/economy/12237115",
+      "summary": "",
+      "publishedAt": "2026-12-17T11:20:05Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "e9f251ecbcda91470996",
+      "title": "한은 “세종 이전에 최소 9600억원 든다”…본점 신축에만 8년 이상",
+      "url": "https://www.mk.co.kr/news/economy/12237082",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:57:17Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "6591d4a920ca4c912fd0",
+      "title": "페이퍼 제로 #1: 인터넷 은행에 종이 서류가 들어오면",
+      "url": "https://indieblog.net/go/657768",
+      "summary": "지점 없는 은행에 매일 도착하는 종이 서류를, 시스템이 받아 읽고 사람은 확인하게 바꿨어요.",
+      "publishedAt": "2026-12-17T10:54:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "33de88b654fbc7eff062",
+      "title": "76년간 파업 없었던 한국은행…“서울 떠나라” 말에 파업 투표 추진",
+      "url": "https://www.mk.co.kr/news/economy/12237078",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:48:34Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "5e14af25773203085a2c",
+      "title": "MLCC 극심한 공급난…日 무라타, 추가 투자 가능성도 거론",
+      "url": "https://zdnet.co.kr/view?no=20261217170832",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:43:01Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "기술",
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "MLCC 부품 AI 서버 무라타 삼성전기 공급망 반도체ㆍ디스플레이 "
+    },
+    {
+      "id": "82d983ad4e29d4beba74",
+      "title": "KT, 에이전틱·피지컬AI 안정성 평가 확대",
+      "url": "https://zdnet.co.kr/view?no=20261217170750",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:12:59Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "KT AI 리포트 가드레일 에이전트 방송/통신 "
+    },
+    {
+      "id": "1a1debb853a0c8069724",
+      "title": "우체국물류지원단, 정보보호 유공 부총리 기관표창 수상",
+      "url": "https://zdnet.co.kr/view?no=20261217181442",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:12:09Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "보안"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "우체국물류지원단 정보보호 과기정통부 개인정보 보호 방송/통신 "
+    },
+    {
+      "id": "49f017cd98e9a42034f0",
+      "title": "금융위, 해킹 발생 5대 지주·은행 소집…비공개 회의 개최",
+      "url": "https://www.ajunews.com/view/20261217185853542",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:04:33Z",
+      "sourceIds": [
+        "ajunews-investment"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "b4720a2bfac910b568dd",
+      "title": "필리핀 차기 대선 주자 두테르테 부통령, 탄핵…선출직 출마 불가",
+      "url": "https://www.ajunews.com/view/20261217190016543",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:04:23Z",
+      "sourceIds": [
+        "ajunews-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "55f8d063967d0c949f3c",
+      "title": "금융위 고위직 인사 본격화…1급 안창국·박민우 면직",
+      "url": "https://www.mk.co.kr/news/economy/12237058",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:00:59Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "d5621d573b02e8344173",
+      "title": "결국 4대 시중은행 다 뚫렸다…금융위, 22일 비공개회의",
+      "url": "https://www.mk.co.kr/news/economy/12237057",
+      "summary": "",
+      "publishedAt": "2026-12-17T10:00:58Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "bdb115a1554db8b08c06",
+      "title": "뉴로비비, 먹는 알츠하이머 치료제에 도전 \"국내서 성공 사례 만들 것\"",
+      "url": "https://it.donga.com/110172",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:37:08Z",
+      "sourceIds": [
+        "itdonga"
+      ],
+      "topics": [
+        "기술"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "뉴스 "
+    },
+    {
+      "id": "12210e13c0559aa5b917",
+      "title": "서울 아파트 시총 16兆 ‘증발’… 강남3구 직격",
+      "url": "https://www.fnnews.com/news/202612171835051109",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:35:07Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|부동산일반 "
+    },
+    {
+      "id": "e77c95b9ab882f3a32e9",
+      "title": "전기차 보조금 대상 보안 평가기준 손질",
+      "url": "https://www.fnnews.com/news/202612171835042476",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:35:04Z",
+      "sourceIds": [
+        "fnnews-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제|일반경제 "
+    },
+    {
+      "id": "c1f1a86c3893e4400540",
+      "title": "5조 던진 외국인… 그 자리 누가 메우나",
+      "url": "https://www.fnnews.com/news/202612171833371783",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:33:37Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "b76b7f600fd2c9871b5a",
+      "title": "자사주 매입 남은 실탄 7000억뿐… 산타랠리 멀어지나 [증시, 자사주 실탄 소진]",
+      "url": "https://www.fnnews.com/news/202612171833254014",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:33:36Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|시황·전망 "
+    },
+    {
+      "id": "e20617a86013c7c1f912",
+      "title": "Show GN: 갈비스 - 결제 버튼 앞에서 멈추는 AI 에이전트",
+      "url": "https://news.hada.io/topic?id=39163",
+      "summary": "AI 에이전트 실사용 후기에서 제일 많이 보이는 불만이 「시키지 않은 걸 했다」였습니다. 그래서 갈비스는 「어디서 멈추나」부터 정하고 만들었습니다. [멈추는 선] 결제·예매·전송처럼 되돌리기 어려운 건 무조건 묻고, 금액이 바뀌면 다시 묻습니다 그 직전까지는 끝까지 갑니다. 최저가는 쿠폰·배송비 넣은 실결제가 비교 → 장바구니까지, 기차표·숙소는 결제 화면 직전까지 [그런데 이것만으론 아무도 매일 안 열더라고요] 그래서 매일 열 이유를 붙였습니다. 요즘 뜨는 거·이번 주말 뭐 하지를 먼저 물어다",
+      "publishedAt": "2026-12-17T09:32:04Z",
+      "sourceIds": [
+        "geeknews"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "3a17185a0f6f5d4ea12f",
+      "title": "11월 집값도 4월과 비슷한 양상…'강남권 급매' 하락 주도",
+      "url": "https://www.fnnews.com/news/202612171831264841",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:31:29Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|부동산일반 "
+    },
+    {
+      "id": "4d6d817fb4f4b987d56a",
+      "title": "원전 공론화委 \"2040년 전력수요 '30% 이상 ~ 50% 미만' 원전으로\"",
+      "url": "https://www.fnnews.com/news/202612171831177632",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:31:25Z",
+      "sourceIds": [
+        "fnnews-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제|일반경제 "
+    },
+    {
+      "id": "b328120f782c47d15755",
+      "title": "신한운용, 美 DTCC '디지털자산 워킹그룹' 참여",
+      "url": "https://www.fnnews.com/news/202612171831017370",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:31:01Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "5fdedd2e774a423f979a",
+      "title": "“복붙”, “경위가 의심” 같은 무개념에 대처하는 우리의 자세 [논설실 Pick]",
+      "url": "https://www.mk.co.kr/news/economy/12236709",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:31:00Z",
+      "sourceIds": [
+        "mk-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제 "
+    },
+    {
+      "id": "fcc191a0d61d6f361ee9",
+      "title": "증권·파생상품시장 31일 휴장",
+      "url": "https://www.fnnews.com/news/202612171830567975",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:57Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "7d29fc10019e8dc9bebf",
+      "title": "토큰증권 개막 두 달 남았는데... 조각투자 발행·유통 모두 '난항'",
+      "url": "https://www.fnnews.com/news/202612171830452451",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:47Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "73de0d26d00c8fe06478",
+      "title": "한은 부서장·노조 한목소리 \"지방이전 반대\"",
+      "url": "https://www.fnnews.com/news/202612171830360980",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:42Z",
+      "sourceIds": [
+        "fnnews-economy"
+      ],
+      "topics": [
+        "경제"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "경제|일반경제 "
+    },
+    {
+      "id": "c51ba5b249b868f33c7e",
+      "title": "'시총미달' 종목, 정리매매 직전가로 복귀한다",
+      "url": "https://www.fnnews.com/news/202612171830348257",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:34Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "3d51f073b9f66a1f4d10",
+      "title": "밤사이 美변수 피하자… 야간선물 일평균 거래액 7兆 육박",
+      "url": "https://www.fnnews.com/news/202612171830311039",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:33Z",
+      "sourceIds": [
+        "fnnews-stock"
+      ],
+      "topics": [
+        "주식"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "증권|증권일반 "
+    },
+    {
+      "id": "59f357cf4b8359dbc783",
+      "title": "최인영 한미약품 신임대표 \"하나된 한미 만들 것\"",
+      "url": "https://www.newsis.com/view/NISX20261217_0003913985",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:30:15Z",
+      "sourceIds": [
+        "newsis-finance"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "1cdeee50f0d557860183",
+      "title": "대우건설, 수출용 원자로 건물 축조 완료",
+      "url": "https://www.fnnews.com/news/202612171826221126",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:26:27Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|부동산일반 "
+    },
+    {
+      "id": "23a19ef96cc13ddb7625",
+      "title": "\"올 빌라 1채도 못 올려\" 중견·중소 건설사 벼랑 끝",
+      "url": "https://www.fnnews.com/news/202612171826111750",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:26:14Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|부동산일반 "
+    },
+    {
+      "id": "420af06ef4085c000a2b",
+      "title": "의정부역 일대 매머드급 단지 ' 아이파크 타운' 완성",
+      "url": "https://www.fnnews.com/news/202612171826074508",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:26:11Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산",
+        "정책"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|건설 "
+    },
+    {
+      "id": "538aea646f373c154a50",
+      "title": "은마, 사실상 최후통첩 \"상가 제척보다 100% 청산이 빨라\"",
+      "url": "https://www.fnnews.com/news/202612171826025072",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:26:07Z",
+      "sourceIds": [
+        "fnnews-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "부동산|부동산일반 "
+    },
+    {
+      "id": "c3a9ffea86890a5b1ac1",
+      "title": "앤트로픽, 클로드 코드에 실시간 음성 대화 도입...개발자와 말로 협업",
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218555",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:23:59Z",
+      "sourceIds": [
+        "aitimes"
+      ],
+      "topics": [
+        "개발"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "429d109000d90ba57678",
+      "title": "수익금 일부 어린이 후원에...케이스티파이, 도도새 작가 김선우 컬렉션 출시",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=158468",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:23:12Z",
+      "sourceIds": [
+        "techm"
+      ],
+      "topics": [
+        "기술"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "38d0a081f17fd9b18b89",
+      "title": "템플릿 패턴 - 제목·Slug·태그의 날짜와 작성자 자동 채우기",
+      "url": "https://indieblog.net/go/657787",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:13:25Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "0185d6b7649ab92c6283",
       "title": "닻올린 201兆 미래기금… 박홍근 \"AI 대전환 과감히 투자\"",
       "url": "https://www.fnnews.com/news/202612171811148553",
@@ -4696,6 +5302,51 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "경제|일반경제 "
+    },
+    {
+      "id": "8ce6c1c1f213e2986da7",
+      "title": "Claude Code /code-review low vs high — 둘은 어디서 갈릴까",
+      "url": "https://indieblog.net/go/657790",
+      "summary": "@import url(\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css\"); .pw-post.pw-post.pw-post :where(div),.pw-post.pw-post.pw-post :whe…",
+      "publishedAt": "2026-12-17T09:10:50Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "903301fbd2ea31d0ab5f",
+      "title": "KT스튜디오지니, 구글 AI로 영화·드라마 제작 고도화",
+      "url": "https://zdnet.co.kr/view?no=20261217172447",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:09:36Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "KT AI 콘텐츠 구글 드라마 방송/통신 "
+    },
+    {
+      "id": "d1006925bceccacad822",
+      "title": "플러스제로, AI 리뷰 분석·광고 제작 '캠펭' 출시",
+      "url": "https://zdnet.co.kr/view?no=20261217173836",
+      "summary": "",
+      "publishedAt": "2026-12-17T09:09:17Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "플러스제로 AI 마케팅 데이터 광고 방송/통신 "
     },
     {
       "id": "65c6abcf1000b79e0c30",
@@ -4851,6 +5502,19 @@
       "categories": " "
     },
     {
+      "id": "8d3f2e5c1eca639510b8",
+      "title": "에이전트를 통한 아키텍팅",
+      "url": "https://indieblog.net/go/657788",
+      "summary": "",
+      "publishedAt": "2026-12-17T08:47:29Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "60b3d1c6c73778352178",
       "title": "3년 전 4666억 들여 본부 정비했는데…한은 \"세종 이전에 1조원\"",
       "url": "https://www.ajunews.com/view/20261217173048359",
@@ -4863,6 +5527,21 @@
         "경제"
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
+      "categories": " "
+    },
+    {
+      "id": "2a74a0b3cc8452f02a4d",
+      "title": "앞으로 보이스피싱범은 굳이 내 목소리를 흉내 낼 필요조차 없을지 모른다.",
+      "url": "https://indieblog.net/go/657786",
+      "summary": "“아드님의 AI 비서입니다.” 이 한마디가 익숙해지면 부모님은 그 전화를 어떻게 구별할 수 있을까?",
+      "publishedAt": "2026-12-17T08:44:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "보안"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
       "categories": " "
     },
     {
@@ -4941,6 +5620,21 @@
       "categories": " "
     },
     {
+      "id": "4bd2c1cc3c10ac5179bd",
+      "title": "이재현 CJ 회장 \"앞으로 3년이 운명 결정...AI·M&A 투자 확대\"",
+      "url": "https://zdnet.co.kr/view?no=20261217170831",
+      "summary": "",
+      "publishedAt": "2026-12-17T08:38:57Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "CJ AI 라이프스타일 그룹 성장포럼 유통/생활/문화 "
+    },
+    {
       "id": "d0da8ad202a4625f634d",
       "title": "“벌꿀도 취향 따라 즐겨요” 알피에프, 프리미엄 ‘블랜디드 벌꿀’로 승부수 [26년 강한소상공인]",
       "url": "https://it.donga.com/110179",
@@ -4969,6 +5663,22 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "경제 "
+    },
+    {
+      "id": "0bf8031fdd7f2bc49c0f",
+      "title": "[ZD SW 투데이] 퍼플렉시티, 기업가치 350억 달러 인정",
+      "url": "https://zdnet.co.kr/view?no=20261217173607",
+      "summary": "",
+      "publishedAt": "2026-12-17T08:36:07Z",
+      "sourceIds": [
+        "zdnet"
+      ],
+      "topics": [
+        "기술",
+        "소프트웨어"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": "ZD SW 투데이 마드라스체크 클루커스 법무법인 태평양 일레븐랩스 인핸스 서비스나우 퍼플렉시티 컴퓨팅 "
     },
     {
       "id": "1816fbc7b960c9ff7513",
@@ -5153,7 +5863,7 @@
     },
     {
       "id": "fbb8f2247f166ea8407a",
-      "title": "올해 자사주 산 임원들…10명 중 7명 손실 봤다",
+      "title": "올해 자사주 산 임원들 10명 중 7명 손실 봤다",
       "url": "https://www.mk.co.kr/news/stock/12236982",
       "summary": "",
       "publishedAt": "2026-12-17T08:33:26Z",
@@ -5275,7 +5985,7 @@
     },
     {
       "id": "b18e414d0ce6b8a6c066",
-      "title": "시민 권고안 맞추려면 … 대형 원전 10기 추가로 지어야",
+      "title": "시민 권고안 발전비중 맞추려면 … 대형 원전 12기 추가로 지어야",
       "url": "https://www.mk.co.kr/news/economy/12236968",
       "summary": "",
       "publishedAt": "2026-12-17T08:32:56Z",
@@ -5290,7 +6000,7 @@
     },
     {
       "id": "32dcfe1e7bc96f7c08c2",
-      "title": "\"원전, 전력 공급·온실가스 감축에 필요\"… 국민도 인정했다",
+      "title": "\"원전, 안정적 전력 공급·온실가스 감축 위해 필요\"",
       "url": "https://www.mk.co.kr/news/economy/12236967",
       "summary": "",
       "publishedAt": "2026-12-17T08:32:55Z",
@@ -5349,6 +6059,21 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "경제 "
+    },
+    {
+      "id": "2bac5b511aaa965bba90",
+      "title": "AutoSim: 데이터로 시뮬레이터 코드를 짜는 Sakana AI 에이전트, 신경망과 붙여 보니",
+      "url": "https://indieblog.net/go/657792",
+      "summary": "& Sakana AI의 AutoSim은 코딩 에이전트가 수치 시뮬레이터를 소스 코드로 쓰고 데이터에 맞춰 고치는 Apache 2.0 도구입니다. 물리 데이터셋 20개 중 9개에서 궤적 끝 예측 오차가 여덟 방법 중 가장 낮았지만, 방정식을 숨긴 문제 셋 중 둘과 실측 유동에서는 신경망 DISCO가 더 가까웠고, 탐색 한 번에 중앙값 10시간과 토큰 9,00…",
+      "publishedAt": "2026-12-17T08:30:03Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
     },
     {
       "id": "c93fcab00a7117af5d4c",
@@ -5506,7 +6231,7 @@
     },
     {
       "id": "8f28b9543d04aebd071b",
-      "title": "고위 공직자 자녀 재산등록 때…결혼한 아들은 포함, 딸은 제외",
+      "title": "고위 공무원 자녀 재산등록 때…결혼한 아들은 포함, 딸은 제외",
       "url": "https://www.mk.co.kr/news/economy/12236924",
       "summary": "",
       "publishedAt": "2026-12-17T08:26:39Z",
@@ -5569,7 +6294,7 @@
     },
     {
       "id": "34dd7797ce5b1d206d42",
-      "title": "갤S26·A 물량 감소...삼성전자MX·디스플레이 1분기 실적 고민",
+      "title": "갤S26·A 물량 감소...삼성MX·디스플레이 1분기 실적 고민",
       "url": "https://zdnet.co.kr/view?no=20261217171749",
       "summary": "",
       "publishedAt": "2026-12-17T08:25:09Z",
@@ -5833,66 +6558,6 @@
       "categories": "경제 "
     },
     {
-      "id": "8e8a09f27c717d482a6b",
-      "title": "신용의 배신 … 우량고객이 이자 더 내",
-      "url": "https://www.mk.co.kr/news/economy/12236874",
-      "summary": "",
-      "publishedAt": "2026-12-17T08:14:43Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "경제 "
-    },
-    {
-      "id": "90c0f1a8e5fae8087b0d",
-      "title": "[포토] 캠코·기업은행, 지방기업 사업재편 맞손",
-      "url": "https://www.mk.co.kr/news/economy/12236871",
-      "summary": "",
-      "publishedAt": "2026-12-17T08:14:42Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "경제 "
-    },
-    {
-      "id": "de7fc034f3ca94b490ee",
-      "title": "[표] 외국환율고시표",
-      "url": "https://www.mk.co.kr/news/economy/12236872",
-      "summary": "",
-      "publishedAt": "2026-12-17T08:14:42Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-03T09:29:52Z",
-      "categories": "경제 "
-    },
-    {
-      "id": "dd1471b4f6eb4b1e5989",
-      "title": "4대銀, 석달새 AI 해킹에 다 뚫렸다",
-      "url": "https://www.mk.co.kr/news/economy/12236870",
-      "summary": "",
-      "publishedAt": "2026-12-17T08:14:41Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "경제 "
-    },
-    {
       "id": "953555aa9840288e0e1d",
       "title": "현대차·기아, 광주 자율주행 민관 공조…'아트리아 AI' 검증",
       "url": "https://zdnet.co.kr/view?no=20261217170934",
@@ -5923,21 +6588,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": " "
-    },
-    {
-      "id": "9b661313a75ee172c9a6",
-      "title": "“금융권 해킹, 기본부터 뚫렸다…경영진·현장 단절이 문제”",
-      "url": "https://www.mk.co.kr/news/it/12236864",
-      "summary": "",
-      "publishedAt": "2026-12-17T08:12:55Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "경제 "
     },
     {
       "id": "65137fb31dbbc916f6e3",
@@ -6435,21 +7085,6 @@
       "categories": "부동산 "
     },
     {
-      "id": "28bfb276b42693e1faa6",
-      "title": "'강남 집값 상징' 원베일리 3채중 1채꼴 매물로",
-      "url": "https://www.mk.co.kr/news/economy/12236825",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:59:43Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "부동산"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "경제 "
-    },
-    {
       "id": "57402e3b54ce45242d6f",
       "title": "해진공, 자립준비청년·취약가정 지원 위해 1억9000만원 쾌척",
       "url": "https://www.ajunews.com/view/20261217165651182",
@@ -6863,6 +7498,20 @@
       "categories": " "
     },
     {
+      "id": "a535c135680c76945db0",
+      "title": "와이낫미디어의 웹툰 Image-to-Video 구현 여정: 3D 프리비즈와 Amazon Bedrock으로 웹툰 한 장면을 애니메이션과 실사로 나란히 만들기",
+      "url": "https://aws.amazon.com/ko/blogs/tech/whynot-media-webtoon-previz-video-ai-with-amazon-bedrock",
+      "summary": "들어가며 와이낫미디어는 2016년 설립된 콘텐츠 스튜디오로, 웹드라마로 시작해 숏폼부터 글로벌 OTT 시리즈까지 제작 영역을 넓혀 왔습니다. 2026년에는 와이낫미디어가 제작한 넷플릭스 시리즈 ‘월간남친’과 ‘나를 충전해줘’가 넷플릭스 비영어 쇼 부문에서 각각 1위와 2위에 올랐습니다. 와이낫미디어는 Amazon Bedrock을 활용해, 세로 스크롤 웹툰…",
+      "publishedAt": "2026-12-17T07:37:31Z",
+      "sourceIds": [
+        "techblogposts",
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "cdc3df3c86e786903c20",
       "title": "AI가 풀어낸 수학 난제...MIT는 증명 검증·타오는 해설 논문 공개",
       "url": "https://www.aitimes.com/news/articleView.html?idxno=218577",
@@ -7063,22 +7712,6 @@
       "categories": "앤트로픽 AI생산성 AI고용 고용문제 언더커런츠 클로드 컴퓨팅 "
     },
     {
-      "id": "f6e70ba4cff6cbea6624",
-      "title": "공무원·연구원 직접 기획한 '공공AX 언컨퍼런스' 18일 공동 개최",
-      "url": "https://zdnet.co.kr/view?no=20261217162827",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:28:35Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "기술",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "국가인공지능전략위원회 공공AX네트워크 2026 공공AX 언컨퍼런스 공무원 컴퓨팅 "
-    },
-    {
       "id": "123cb443b28d0fe46d54",
       "title": "보험사기 적발액 1.2조 육박…사기 근절 유공자 124명 포상",
       "url": "https://www.newsis.com/view/NISX20261217_0003913643",
@@ -7137,22 +7770,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "일반 "
-    },
-    {
-      "id": "a13589fe7e0235ecfa05",
-      "title": "AI 단가 떨어지는데 기업 비용 왜 늘까…범인은 '에이전트'",
-      "url": "https://zdnet.co.kr/view?no=20261217150821",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:25:41Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "기술",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "노타 AI 추론 토큰 에이전트 컴퓨팅 "
     },
     {
       "id": "5903576f570942acf54e",
@@ -7354,6 +7971,19 @@
       "categories": " "
     },
     {
+      "id": "f3ca733e02255ac6cb48",
+      "title": "한∙미 사이버안보 정책 비교로 본 IT 자산관리",
+      "url": "https://indieblog.net/go/657772",
+      "summary": "지난 12월 10일과 11일, 한국과 미국이 AI 시대의 사이버 위협에 대응하는 국가 차원의 정책을 발표했습니다. 한국 국가안보실은 '2026 국가 사이버안보 전략'을, 미국 백악관은 '초지능(Super Intelligence, SI) 시대의 미국 사이버보안 강화'를 주제로 한 국가안보 대통령 각서(National Security Presidential M…",
+      "publishedAt": "2026-12-17T07:15:54Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "490712dd6b236ab5b648",
       "title": "로브로스, CES 2027서 휴머노이드 원격조작 기술 시연",
       "url": "https://www.etnews.com/20261217000436",
@@ -7461,21 +8091,6 @@
       "categories": " "
     },
     {
-      "id": "708c387e56da0230150a",
-      "title": "카카오뱅크·한화손보 등 메타 AI에이전트 출입 인증 '포피' 합류",
-      "url": "https://zdnet.co.kr/view?no=20261217153829",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:11:12Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "금융 피클 카카오뱅크 경제 한화손해보험 메타 AI 인공지능 AI에이전트 IT 일반 "
-    },
-    {
       "id": "0680fe20cb27019bb461",
       "title": "\"금리 개입보다 더 심각\"…지방 이전이 촉발한 한국은행 독립성 논란",
       "url": "https://www.newsis.com/view/NISX20261217_0003913584",
@@ -7489,38 +8104,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": " "
-    },
-    {
-      "id": "8d1094c5121b873651b9",
-      "title": "AI 비서 '피클', 예약·주문 연동 기반 넓힌다…개방형 표준 도입",
-      "url": "https://zdnet.co.kr/view?no=20261217155614",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:10:41Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "기술",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "피클 시에라 AI 에이전트 표준 포피 컴퓨팅 "
-    },
-    {
-      "id": "d9ab61e8243543057a61",
-      "title": "베리실리콘, ZSPAgent 출시로 DSP 애플리케이션 개발에 AI 기반 코드 생성 및 최적화 도입",
-      "url": "https://zdnet.co.kr/view?no=20261217161004",
-      "summary": "",
-      "publishedAt": "2026-12-17T07:10:04Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "소프트웨어",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": "글로벌뉴스 "
     },
     {
       "id": "b9be40f87ac34bacae14",
@@ -7781,6 +8364,19 @@
       "categories": " "
     },
     {
+      "id": "2a855304b58c4fecc648",
+      "title": "B2B 채널톡에서 A/B Test를 시작한 이유",
+      "url": "https://indieblog.net/go/657771",
+      "summary": "비결정론적인 AI 제품의 개선을 정량적으로 분석하는 가장 좋은 방법",
+      "publishedAt": "2026-12-17T06:56:08Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "73ef2077103fce3c1a55",
       "title": "[가봤다] 처음 오면 천국, 단골에겐 글쎄...기대감 컸던 '컬리푸드페스타'",
       "url": "https://www.techm.kr/news/articleView.html?idxno=158458",
@@ -7856,21 +8452,6 @@
       "categories": " "
     },
     {
-      "id": "587fd6cec7fc07482e38",
-      "title": "[NNA] 11월 방일 홍콩인 21만 8,000명…2개월 연속 증가",
-      "url": "https://www.ajunews.com/view/20261217155057819",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:52:10Z",
-      "sourceIds": [
-        "ajunews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": " "
-    },
-    {
       "id": "347cec57203dabd83a0b",
       "title": "동부건설, 임직원 300명과 영화 관람…올해 소통 프로그램 마무리",
       "url": "https://www.etoday.co.kr/news/view/2662326",
@@ -7899,21 +8480,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "증권 "
-    },
-    {
-      "id": "62473af9350d8c51c3b1",
-      "title": "[NNA] 중국, 한파 속 전력 부하 최고치 기록... 에너지국 안정성 확보",
-      "url": "https://www.ajunews.com/view/20261217154846812",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:50:17Z",
-      "sourceIds": [
-        "ajunews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": " "
     },
     {
       "id": "3f5ed38ac6e32f919f2e",
@@ -7977,21 +8543,6 @@
       "categories": "증권|증권일반 "
     },
     {
-      "id": "879474d50b75cc90e2b0",
-      "title": "[인터뷰] '중동 최대' 두바이 상의 회장 \"韓 기업, 두바이의 다음 성장 단계서도 중요\"",
-      "url": "https://www.ajunews.com/view/20261217082332903",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:46:57Z",
-      "sourceIds": [
-        "ajunews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": " "
-    },
-    {
       "id": "9d7ea4a3c1a2853a3485",
       "title": "한국도로공사, 소아암 환아 치료 위해 헌혈증 5000장 기탁",
       "url": "https://www.newsis.com/view/NISX20261217_0003913591",
@@ -8051,21 +8602,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": "일반 "
-    },
-    {
-      "id": "c2a9fe14f4e4b931748b",
-      "title": "임금체계, 업종 맞춤형으로 손본다…노동부, 우수사례 성과공유회 열어",
-      "url": "https://www.ajunews.com/view/20261217154050771",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:44:35Z",
-      "sourceIds": [
-        "ajunews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": " "
     },
     {
       "id": "1a3cff4cdbbff45e31fd",
@@ -8200,21 +8736,6 @@
       ],
       "topics": [
         "주식"
-      ],
-      "firstSeenAt": "2026-12-17T09:21:36Z",
-      "categories": " "
-    },
-    {
-      "id": "6292ae36ca512a49ad35",
-      "title": "예금금리 올려도 돈 뺀다…5대 은행 정기예금 보름 새 7조 감소",
-      "url": "https://www.ajunews.com/view/20261217141715301",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:33:21Z",
-      "sourceIds": [
-        "ajunews-investment"
-      ],
-      "topics": [
-        "금융"
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": " "
@@ -8477,21 +8998,6 @@
       "categories": " "
     },
     {
-      "id": "fc4f3116a32d6af9efaa",
-      "title": "한미약품, 새대표에 최인영 부사장…\"R&D 전문가\"",
-      "url": "https://www.newsis.com/view/NISX20261217_0003913489",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:14:03Z",
-      "sourceIds": [
-        "newsis-finance"
-      ],
-      "topics": [
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": " "
-    },
-    {
       "id": "09776364ad6052da863d",
       "title": "전세금은 HUG가 지킨다⋯‘전월세 안심신탁’ 첫 계약 체결",
       "url": "https://www.etoday.co.kr/news/view/2662283",
@@ -8521,21 +9027,6 @@
       ],
       "firstSeenAt": "2026-12-17T06:28:13Z",
       "categories": "부동산|건설 "
-    },
-    {
-      "id": "15a748adff6b6bff926b",
-      "title": "스틱인베스트먼트, AI 데이터센터 인프라 기업 이온에 700억 투자",
-      "url": "https://www.newsis.com/view/NISX20261217_0003913481",
-      "summary": "",
-      "publishedAt": "2026-12-17T06:12:09Z",
-      "sourceIds": [
-        "newsis-finance"
-      ],
-      "topics": [
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": " "
     },
     {
       "id": "621ddcf47d836606fe78",
@@ -8893,21 +9384,6 @@
       "categories": "일반 "
     },
     {
-      "id": "38e517bc53d572f21228",
-      "title": "[기고] 정해진 등급, 정해지지 않은 이야기",
-      "url": "https://zdnet.co.kr/view?no=20261217135957",
-      "summary": "",
-      "publishedAt": "2026-12-17T05:58:27Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "AI컨택 생성형 AI 게임 등급분류제도 콘텐츠 창작 전문가칼럼>기타 "
-    },
-    {
       "id": "e52c2a16dfac4221e45f",
       "title": "키움증권USA, ‘KICK’ ETF 美 나스닥 상장 기념 클로징 벨 행사",
       "url": "https://www.etoday.co.kr/news/view/2662269",
@@ -8921,21 +9397,6 @@
       ],
       "firstSeenAt": "2026-12-17T06:28:13Z",
       "categories": "일반 "
-    },
-    {
-      "id": "3b8d33abce2178557913",
-      "title": "2000만원대 미니 전기 픽업트럭 등장…SUV·버기로도 변신",
-      "url": "https://zdnet.co.kr/view?no=20261217144941",
-      "summary": "",
-      "publishedAt": "2026-12-17T05:56:33Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "자동차"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "마이크로 마이크로베르디 픽업트럭 전기차 초소형전기차 카테크 "
     },
     {
       "id": "3d4c372f002b19166cc0",
@@ -9055,21 +9516,6 @@
       ],
       "firstSeenAt": "2026-12-17T09:21:36Z",
       "categories": " "
-    },
-    {
-      "id": "dcc30c844a659442b352",
-      "title": "UIB코리아·한국해운조합, 돌봄 가정 아동에 ‘크리스마스 행복상자’ 전달",
-      "url": "https://www.mk.co.kr/news/economy/12236661",
-      "summary": "",
-      "publishedAt": "2026-12-17T05:48:23Z",
-      "sourceIds": [
-        "mk-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "경제 "
     },
     {
       "id": "058b32648d2dedc54429",
@@ -9830,6 +10276,21 @@
       "categories": " "
     },
     {
+      "id": "0d1fc66919033ee14282",
+      "title": "강남서 강북으로 번진 집값 하락세⋯서울 아파트값 낙폭 두 배 확대",
+      "url": "https://www.etoday.co.kr/news/view/2662080",
+      "summary": "",
+      "publishedAt": "2026-12-17T05:00:00Z",
+      "sourceIds": [
+        "etoday-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T06:28:13Z",
+      "categories": "일반 "
+    },
+    {
       "id": "f104fc7e37160004d403",
       "title": "[2026 수첩을 덮으며] 통신사, AI 인프라 기업으로 도약...6G도 시동",
       "url": "https://www.techm.kr/news/articleView.html?idxno=158375",
@@ -9858,21 +10319,6 @@
       ],
       "firstSeenAt": "2026-12-17T06:28:13Z",
       "categories": "부동산 "
-    },
-    {
-      "id": "0d1fc66919033ee14282",
-      "title": "강남서 강북으로 번진 집값 하락세⋯서울 아파트값 낙폭 두 배 확대",
-      "url": "https://www.etoday.co.kr/news/view/2662080",
-      "summary": "",
-      "publishedAt": "2026-12-17T05:00:00Z",
-      "sourceIds": [
-        "etoday-realestate"
-      ],
-      "topics": [
-        "부동산"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "일반 "
     },
     {
       "id": "3f4e1b308f7ef55eb7af",
@@ -10057,21 +10503,6 @@
       "categories": " "
     },
     {
-      "id": "6b2d64e130cc0b207c5e",
-      "title": "메타, AI 안경에 에이전트 '뮤즈' 탑재...음성으로 작업까지 수행",
-      "url": "https://www.aitimes.com/news/articleView.html?idxno=218553",
-      "summary": "",
-      "publishedAt": "2026-12-17T04:48:28Z",
-      "sourceIds": [
-        "aitimes"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": " "
-    },
-    {
       "id": "4ca5b0df84e5a5b9828b",
       "title": "쌍용건설이 시공한 싱가포르 우드랜드 종합병원, 친환경 건설 부문 수상",
       "url": "https://www.etoday.co.kr/news/view/2662203",
@@ -10121,21 +10552,6 @@
       "categories": "부동산 "
     },
     {
-      "id": "3f466535d39fbf1ff205",
-      "title": "“집 비워두고 지방 가기 부담됐는데”…수도권 주택연금·안심신탁 연계 출범",
-      "url": "https://www.mk.co.kr/news/realestate/12236599",
-      "summary": "",
-      "publishedAt": "2026-12-17T04:44:00Z",
-      "sourceIds": [
-        "mk-realestate"
-      ],
-      "topics": [
-        "부동산"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "부동산 "
-    },
-    {
       "id": "a828cb020670aa695847",
       "title": "석유공사, 베트남 15-1 광구 ‘적사자 구조’서 원유 발견",
       "url": "https://www.etoday.co.kr/news/view/2662197",
@@ -10149,6 +10565,21 @@
       ],
       "firstSeenAt": "2026-12-17T06:28:13Z",
       "categories": "정책 "
+    },
+    {
+      "id": "3f466535d39fbf1ff205",
+      "title": "“집 비워두고 지방 가기 부담됐는데”…수도권 주택연금·안심신탁 연계 출범",
+      "url": "https://www.mk.co.kr/news/realestate/12236599",
+      "summary": "",
+      "publishedAt": "2026-12-17T04:44:00Z",
+      "sourceIds": [
+        "mk-realestate"
+      ],
+      "topics": [
+        "부동산"
+      ],
+      "firstSeenAt": "2026-12-17T06:28:13Z",
+      "categories": "부동산 "
     },
     {
       "id": "ee8862cd26762165ebe5",
@@ -10529,21 +10960,6 @@
       "categories": " "
     },
     {
-      "id": "2d70b8af221076d83c1e",
-      "title": "씽크풀, 대신증권 AI브리핑 서비스 구축 계약…‘시장과 내 종목이 왜 움직였나’ MTS에서 바로 확인",
-      "url": "https://www.mk.co.kr/news/stock/12236579",
-      "summary": "",
-      "publishedAt": "2026-12-17T04:16:04Z",
-      "sourceIds": [
-        "mk-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
-      "categories": "증권 "
-    },
-    {
       "id": "26b741c3241691fda4d1",
       "title": "미래기금 201조원 중 129조원 주식·채권으로…목표 수익률 4.2%",
       "url": "https://www.fnnews.com/news/202612171252486118",
@@ -10558,6 +10974,22 @@
       ],
       "firstSeenAt": "2026-12-17T06:28:13Z",
       "categories": "경제|일반경제 "
+    },
+    {
+      "id": "67962c40f52c38e23a56",
+      "title": "AI 코딩 에이전트 설정 파일이 공격 경로가 됐다: AI Hulud, \"다시 묻지 않음\" 유출, GitHub 내부 유출로 본 점검법",
+      "url": "https://indieblog.net/go/657791",
+      "summary": "12월 7일, 44분 동안 GitHub 저장소 345개에 같은 구성의 파일 다섯 개가 커밋됐다. 소스 코드는 건드리지 않았다. 들어간 것은 .claude/settings.json, .gemini/settings.json, Cursor 규칙 파일, VS Code 작업 설정, 그리고 7MB짜리 .github/setup.js였다. 앞의 네 개는 몇 줄짜리 설정인…",
+      "publishedAt": "2026-12-17T04:15:01Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "개발",
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
     },
     {
       "id": "f14f9458392a3cb80418",
@@ -10709,18 +11141,31 @@
       "categories": " "
     },
     {
-      "id": "c8b4c66837f5068019a9",
-      "title": "카카오 AI 에이전트 서비스명은 '하츠'...카톡 앞세워 친숙함 높이고 대중화 승부수",
-      "url": "https://www.techm.kr/news/articleView.html?idxno=158445",
-      "summary": "",
-      "publishedAt": "2026-12-17T03:58:33Z",
+      "id": "25a045ee605dfefa8f5a",
+      "title": "최고의 Nano Banana 3 프롬프트 작성 가이드",
+      "url": "https://indieblog.net/go/657775",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 창의력은 프롬프트에서 시작됩니다. 이전 가이드 에서는 Nano Banana 2와 Nano Banana Pro를 사용해 매력적인 이미지를 생성하기 위한 권장사항…",
+      "publishedAt": "2026-12-17T04:00:00Z",
       "sourceIds": [
-        "techm"
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "84ebae892a9373afc47b",
+      "title": "Nano Banana 3 개발자 가이드",
+      "url": "https://indieblog.net/go/657776",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 이제 개발자는 API를 통해 Gemini for Business에서 Nano Banana 3를 사용할 수 있습니다. 이전 Nano Banana 출시 버전의 생…",
+      "publishedAt": "2026-12-17T04:00:00Z",
+      "sourceIds": [
+        "indieblog"
       ],
       "topics": [
-        "AI"
+        "개발"
       ],
-      "firstSeenAt": "2026-12-17T06:28:13Z",
+      "firstSeenAt": "2026-12-17T12:24:01Z",
       "categories": " "
     },
     {
@@ -11166,36 +11611,6 @@
       "categories": " "
     },
     {
-      "id": "04be0b8aef12d62e6d3b",
-      "title": "정부 \"수출·투자 호조에 견조한 성장세... 소비는 다시 주춤\"",
-      "url": "https://www.fnnews.com/news/202612170932264456",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:16:57Z",
-      "sourceIds": [
-        "fnnews-economy"
-      ],
-      "topics": [
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "경제|일반경제 "
-    },
-    {
-      "id": "7376f4caeea2d13fe702",
-      "title": "원전 공론화위 \"2040년 원전 비중 30~50% 권고\"",
-      "url": "https://www.fnnews.com/news/202612171106465965",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:15:10Z",
-      "sourceIds": [
-        "fnnews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "경제|일반경제 "
-    },
-    {
       "id": "9c3d73ea369accddbd0a",
       "title": "두산건설, 골프단 선수들과 김장 1000만원 상당 기부",
       "url": "https://www.fnnews.com/news/202612171113239439",
@@ -11209,21 +11624,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": "부동산|건설 "
-    },
-    {
-      "id": "71bf977384b804f9a2bd",
-      "title": "고속철 신호 전면 국산화 앞두고…철도공단, 'KTCS-2' 기술검증",
-      "url": "https://www.fnnews.com/news/202612171111499025",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:13:03Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|철도·항공·선박 "
     },
     {
       "id": "a462698af1c484360854",
@@ -11425,22 +11825,6 @@
       "categories": " "
     },
     {
-      "id": "080f8fa8359b52941caf",
-      "title": "K-water 학술상 대상에 이승오 홍익대 교수",
-      "url": "https://www.fnnews.com/news/202612171005477956",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:04:09Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산",
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|정책 "
-    },
-    {
       "id": "3c4f2c8817cee814bc0a",
       "title": "카카오게임즈, '도깨비의세계' 전통문화 협업 컬렉션 공예트렌드페어 전시",
       "url": "https://www.etnews.com/20261217000217",
@@ -11454,54 +11838,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
-    },
-    {
-      "id": "22fdf66e9aaf15d5d455",
-      "title": "LH, 영천 등 '마을정비형' 공공주택 404가구 이달 착공",
-      "url": "https://www.fnnews.com/news/202612170911398304",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:03:53Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산",
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|정책 "
-    },
-    {
-      "id": "e5f706fca0459bc147d5",
-      "title": "LH, 공공데이터 품질인증 '최우수'…\"개방·활용 성과 확대\"",
-      "url": "https://www.fnnews.com/news/202612170912120568",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:03:47Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산",
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|정책 "
-    },
-    {
-      "id": "a9eb9e3001aa347bb6c4",
-      "title": "KIND, 피치 국제신용등급 'AA-' 첫 획득",
-      "url": "https://www.fnnews.com/news/202612170909471768",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:03:45Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산",
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|정책 "
     },
     {
       "id": "5c51f2dda9aaa475b02f",
@@ -11534,22 +11870,6 @@
       "categories": " "
     },
     {
-      "id": "7f2144a5815d80effe50",
-      "title": "주주환원 족쇄 풀리나…현대해상 등 보험주 '들썩'[종목NOW]",
-      "url": "https://www.fnnews.com/news/202612171057053303",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:01:11Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식",
-        "금융"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|기업·종목분석 "
-    },
-    {
       "id": "58d3ef260a0ca773e3ab",
       "title": "크래프톤, 배틀그라운드 모바일 학교대항전 '2026 치킨 교전' 결선 개최",
       "url": "https://www.etnews.com/20261217000210",
@@ -11578,21 +11898,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
-    },
-    {
-      "id": "5991d9a5e82ea63daf4b",
-      "title": "석유공사, 베트남 15-1 광구서 원유 발견…광권 연장 후 첫 성과",
-      "url": "https://www.fnnews.com/news/202612171057161540",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:00:04Z",
-      "sourceIds": [
-        "fnnews-economy"
-      ],
-      "topics": [
-        "경제"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "경제|일반경제 "
     },
     {
       "id": "aecfd0201660926d3f04",
@@ -11668,22 +11973,6 @@
       "categories": "부동산 "
     },
     {
-      "id": "698e4cb9ca6e61cd0912",
-      "title": "8억 아파트 맡기고 지방 가면 월 463만원 따박따박…안심신탁·주택연금 연계 시행",
-      "url": "https://www.fnnews.com/news/202612170852042250",
-      "summary": "",
-      "publishedAt": "2026-12-17T02:00:00Z",
-      "sourceIds": [
-        "fnnews-realestate"
-      ],
-      "topics": [
-        "부동산",
-        "정책"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "부동산|정책 "
-    },
-    {
       "id": "6d53df7a7d1e602d5d60",
       "title": "광안이앤씨 해킹 사고 발생…주민등록번호·계좌번호 등 개인정보 유출 가능성",
       "url": "https://www.dailysecu.com/news/articleView.html?idxno=210296",
@@ -11712,21 +12001,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
-    },
-    {
-      "id": "f22e36a586f38c330ccc",
-      "title": "하루 150만명 쓰는 AI 비서…구글·메타도 참전한 인터넷株 부상",
-      "url": "https://www.fnnews.com/news/202612171015411248",
-      "summary": "",
-      "publishedAt": "2026-12-17T01:52:09Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|기업·종목분석 "
     },
     {
       "id": "3b48c37547b596cb8aeb",
@@ -11897,37 +12171,6 @@
       "categories": " "
     },
     {
-      "id": "3b7bbd1ecec450bd9426",
-      "title": "[인사] NH투자증권",
-      "url": "https://www.fnnews.com/news/202612171003380663",
-      "summary": "",
-      "publishedAt": "2026-12-17T01:15:33Z",
-      "sourceIds": [
-        "fnnews-stock",
-        "ajunews-investment"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T00:36:18Z",
-      "categories": "증권|증권일반 "
-    },
-    {
-      "id": "e30ebed2000401e8f8af",
-      "title": "美 반도체 훈풍에 코스피 5100선 회복…삼전 2%·하이닉스 4%↑[fn오전시황]",
-      "url": "https://www.fnnews.com/news/202612171003055388",
-      "summary": "",
-      "publishedAt": "2026-12-17T01:15:28Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|코스피 "
-    },
-    {
       "id": "a9c29191225284efe71f",
       "title": "중국서 터진 악재에 휘청…오히려 '저평가 매력' 부각",
       "url": "https://www.hankyung.com/article/202612175520i",
@@ -12027,21 +12270,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
-    },
-    {
-      "id": "e2f6b254cad8855c8d3f",
-      "title": "웰크론한텍, 남동발전서 150억원 규모 수·폐수처리설비 수주",
-      "url": "https://www.fnnews.com/news/202612171003056813",
-      "summary": "",
-      "publishedAt": "2026-12-17T01:04:56Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|코스닥 "
     },
     {
       "id": "de1d2e8934f02b4fd5d4",
@@ -12151,21 +12379,6 @@
       "categories": " "
     },
     {
-      "id": "48b18a78949a2f2aa4a8",
-      "title": "펄어비스 -12%...'도깨비' 실망감",
-      "url": "https://www.fnnews.com/news/202612170932219167",
-      "summary": "",
-      "publishedAt": "2026-12-17T00:58:37Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|코스닥 "
-    },
-    {
       "id": "191b935f7010e0189335",
       "title": "높은 위치의 보관 선반에서 부품을 꺼내는 아틀라스",
       "url": "https://www.etnews.com/20261217000098",
@@ -12179,21 +12392,6 @@
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
-    },
-    {
-      "id": "f7a4c9a3b09b4934651e",
-      "title": "디에스엠, 중국 칭화캐피탈서 240억원 투자확약",
-      "url": "https://www.fnnews.com/news/202612170952496489",
-      "summary": "",
-      "publishedAt": "2026-12-17T00:56:04Z",
-      "sourceIds": [
-        "fnnews-stock"
-      ],
-      "topics": [
-        "주식"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "증권|코스닥 "
     },
     {
       "id": "79262550d16136c91141",
@@ -12403,21 +12601,6 @@
       "categories": " "
     },
     {
-      "id": "4813e1e0272b5de9d70b",
-      "title": "[전국창경 OI 혁신] 세상을바꾸는사람들 \"인공지능 전력자율운영 성과 전국으로 확장\"",
-      "url": "https://it.donga.com/110164",
-      "summary": "",
-      "publishedAt": "2026-12-17T00:34:50Z",
-      "sourceIds": [
-        "itdonga"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": "뉴스 "
-    },
-    {
       "id": "1dab6d8044253531d7e9",
       "title": "LH, 지방 5곳에 공공임대주택 404가구 착공…1426억원 투입",
       "url": "https://www.etoday.co.kr/news/view/2662037",
@@ -12561,6 +12744,34 @@
         "AI"
       ],
       "firstSeenAt": "2026-12-17T00:36:18Z",
+      "categories": " "
+    },
+    {
+      "id": "b3d13b097ddae8d4b111",
+      "title": "React 내부 이해하기 3 - 렌더 단계",
+      "url": "https://indieblog.net/go/657773",
+      "summary": "예약된 렌더가 시작되면 React는 Fiber 트리를 한 바퀴 돌며 다시 호출할 컴포넌트를 고르고, 바뀐 점을 적어 둔다. 실제 DOM은 이 단계에서 건드리지 않는다.",
+      "publishedAt": "2026-12-17T00:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "개발"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "3f6fa32aecdd4706d5ad",
+      "title": "SW와 HW가 함께 진화하는 시대, 제품 개발 관리는 어떻게 달라져야 할까?",
+      "url": "https://indieblog.net/go/657774",
+      "summary": "소프트웨어가 제품의 핵심 기능을 맡으면서 요구사항과 개발, 검증 결과를 함께 추적하는 일이 중요해졌습니다. ALM의 역할과 PLM 연계를 통해 하드웨어와 소프트웨어 변경의 영향을 확인하는 방법을 살펴봅니다.",
+      "publishedAt": "2026-12-17T00:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
       "categories": " "
     },
     {
@@ -13243,6 +13454,116 @@
       "categories": " "
     },
     {
+      "id": "aa8ffc24b23560753db5",
+      "title": "Gemini의 최신 거버넌스, 비용 효율성, 플랫폼 업데이트",
+      "url": "https://indieblog.net/go/657777",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 모든 기업은 조직 구조, 특정 사용 사례, 리스크 허용 수준에 따라 각기 다른 방식으로 AI를 도입합니다. 어떤 기업은 첫날부터 모든 직원에게 AI를 제공하고…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "735da7dcadc2ba8c9960",
+      "title": "Gemini 에이전트에 컨텍스트 제공: 20개 이상의 파트너 플러그인과 300개 이상의 커넥터 출시",
+      "url": "https://indieblog.net/go/657778",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 생성형 AI는 이미 업무 수행 방식에 변화를 가져왔습니다. 하지만 오늘날 이러한 업무는 Jira의 이슈, Box의 파일부터 Datadog의 원격 분석, Sal…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "a7fce1c62a0f958ec908",
+      "title": "Bigtable 트래픽 심층 분석: 지연 시간 문제 해결 및 쿼리 최적화",
+      "url": "https://indieblog.net/go/657779",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. Bigtable 을 기반으로 빌드된 애플리케이션이 출시 당시와 동일한 트래픽 프로필을 그대로 유지하는 경우는 드뭅니다. 초기 개념 증명 단계에서 단일 행 조회…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "ee96c34e2b29674b3d72",
+      "title": "OKF 개념과 Apache Ossie 모델을 통한 정확하고 신뢰할 수 있는 에이전트",
+      "url": "https://indieblog.net/go/657780",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 에이전트를 사용하여 비즈니스 측정항목을 보고하기 시작했다면, 숫자로 명확히 정의되지 않고 단순히 텍스트로만 설명된 측정항목을 처리할 때 많은 에이전트가 어려움…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "4b8c76daf65431426e37",
+      "title": "GenAI.mil에서 Gemini를 사용한 1년의 경험",
+      "url": "https://indieblog.net/go/657781",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 1년 전, 미국 전쟁부(DoW) 산하 슈퍼 인텔리전스 사무국(SIO, 구 디지털 및 인공지능 총괄실)은 GenAI.mil에서는 최초의 엔터프라이즈 에이전트 기…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [
+        "AI"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "fe7d8191a4144e6ea39d",
+      "title": "Cloud Dataflow를 사용하여 Delta Lake와 경계 없는 Lakehouse 간 데이터 동기화",
+      "url": "https://indieblog.net/go/657782",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 최신 데이터 아키텍처가 발전함에 따라 조직은 서로 다른 Lakehouse 유형의 스토리지 솔루션 간에 데이터를 마이그레이션하거나 지속적으로 동기화해야 하는 경…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "95da633a3d4fa48a9787",
+      "title": "복잡한 위협으로부터 에이전트 시대를 보호하는 방법",
+      "url": "https://indieblog.net/go/657783",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 정부 및 교육 부문 전반의 리더들은 서비스 간소화, 오랫동안 누적된 데이터 처리 과제 해결, 의료 서비스 개선, 학생의 학업 성과 향상 지원 등 다양한 실무…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
+      "id": "74684c742ac84ddd0888",
+      "title": "에이전트형 공급망을 보호하는 VirusTotal 및 Wiz",
+      "url": "https://indieblog.net/go/657784",
+      "summary": "*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 에이전트가 자율적으로 수행하는 작업이 늘어나면서 에이전트의 요청 사항과 스킬이 소프트웨어 공급망에서 모니터링되지 않는 사각지대가 형성될 수 있습니다. 언뜻 보…",
+      "publishedAt": "2026-12-16T19:00:00Z",
+      "sourceIds": [
+        "indieblog"
+      ],
+      "topics": [],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "ce029cb48018689ee67e",
       "title": "안나 아카이브의 종말",
       "url": "https://annas-archive.gl/",
@@ -13370,21 +13691,6 @@
       "categories": " "
     },
     {
-      "id": "1ba1a2fd62e7f267358d",
-      "title": "Google, FTC와 10억 달러에 합의…학교와 부모가 검색 AI를 끌 수 있게 된다",
-      "url": "https://news.hada.io/topic?id=39126",
-      "summary": "Google이 부모 동의 없이 13세 미만 아동에게 Gemini를 제공 한 혐의 등으로 미국 연방거래위원회(FTC)와 10억 달러에 합의함 기존에는 학교가 학생 계정에서 Gemini를 꺼도 Google 검색에 내장된 AI 기능 은 끌 수 없었음 앞으로 전 세계 유치원과 초·중·고교(K-12)의 관리자는 AI 개요, AI 모드, Google Lens 를 제외한 검색 환경을 선택할 수 있음 부모도 Family Link 에서 자녀 계정에 같은 설정을 적용할 수 있으며, 웹·이미지·동영상·뉴스·도서 검색",
-      "publishedAt": "2026-12-16T17:41:54Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-16T18:21:06Z",
-      "categories": " "
-    },
-    {
       "id": "e2dbf49a37118aa3d31e",
       "title": "LoomNano: 처음부터 훈련할 수 있는 세 개의 작은 변압기",
       "url": "https://github.com/kaicianflone/LoomNano",
@@ -13505,10 +13811,11 @@
       "id": "9277aedb235e6c990dc8",
       "title": "지갑 속에 남는 행사, AI 에이전트와 만든 if(kakao)26 디지털카드",
       "url": "https://tech.kakao.com/posts/856",
-      "summary": "카카오 참가자 플랫폼에서 if(kakao)26 디지털카드의 기획·운영·QA를 맡았던 jay.now입니다. 지난해 if(kakao)25에서 디지털카드는 현장에서 한 장 발급받는 체크인 겸 입장권이었습니다. 올해 if(kakao)26에서는 이것이 입장권부터 세션 참석, 네트워킹, 경품 교환까지, 행사의 모든 참여가 카카오톡 지갑에 남는 경험으로 확장됐습니다. 디지털카드는 여러 조직이 함께 만든 결과물입니다. 카드 플랫폼과 기획 지원은 지갑서비스 스쿼드가 맡...",
+      "summary": "카카오 참가자 플랫폼에서 if(kakao)26 디지털카드의 기획·운영·QA를 맡았던 jay.now입니다. 지난해 if(kakao)25에서 디지털카드는 현장에서 한 장 발급받는 체크인 겸 입장권이었습니다. 올해 if(kakao)26에서는 이것이 입장권부터 세션 참석, 네트워킹, 경품 교환까지, 행사의 모든 참여가 카카오톡 지갑에 남는 경험으로 확장됐습니다.…",
       "publishedAt": "2026-12-16T15:00:00Z",
       "sourceIds": [
         "techblogposts",
+        "indieblog",
         "awesome"
       ],
       "topics": [
@@ -13544,21 +13851,6 @@
       "topics": [
         "보안",
         "AI"
-      ],
-      "firstSeenAt": "2026-12-17T03:20:43Z",
-      "categories": " "
-    },
-    {
-      "id": "97b6aa1a31f4c6d46fc6",
-      "title": "Python 공부 기록 #136 - @dataclass(frozen=True)로 AlertState와 LinkFail 칸을 못 고치게 막고 warnings를 tuple로 바꿔 왕복 테스트 다시 돌리기",
-      "url": "https://indieblog.net/go/657755",
-      "summary": "replace로 만든 새 상태가 원래 상태와 warnings 리스트를 같이 쓰던 문제를, @dataclass(frozen=True)와 tuple로 바꿔 막고 pytest raises로 FrozenInstanceError를 확인한 뒤 #134의 JSON 왕복 테스트가 그대로 통과하는지 돌려봤어요.",
-      "publishedAt": "2026-12-16T15:00:00Z",
-      "sourceIds": [
-        "indieblog"
-      ],
-      "topics": [
-        "개발"
       ],
       "firstSeenAt": "2026-12-17T03:20:43Z",
       "categories": " "
@@ -15933,9 +16225,9 @@
       "categories": "IB "
     },
     {
-      "id": "97540c9f73d8d62434b2",
-      "title": "삼전닉스 낸 법인세 41조 … 올 대기업 납부 57% 달해",
-      "url": "https://www.mk.co.kr/news/economy/12235907",
+      "id": "c1e49ac3fb4ba6c3c3a9",
+      "title": "LNG발전 준공 줄줄이 밀려 … '은퇴 못하는' 노후 석탄발전",
+      "url": "https://www.mk.co.kr/news/economy/12235908",
       "summary": "",
       "publishedAt": "2026-12-16T08:38:32Z",
       "sourceIds": [
@@ -15948,9 +16240,9 @@
       "categories": "경제 "
     },
     {
-      "id": "c1e49ac3fb4ba6c3c3a9",
-      "title": "LNG발전 준공 줄줄이 밀려 … '은퇴 못하는' 노후 석탄발전",
-      "url": "https://www.mk.co.kr/news/economy/12235908",
+      "id": "97540c9f73d8d62434b2",
+      "title": "삼전닉스 낸 법인세 41조 … 올 대기업 납부 57% 달해",
+      "url": "https://www.mk.co.kr/news/economy/12235907",
       "summary": "",
       "publishedAt": "2026-12-16T08:38:32Z",
       "sourceIds": [
@@ -19682,8 +19974,7 @@
       "summary": "",
       "publishedAt": "2026-12-16T05:47:50Z",
       "sourceIds": [
-        "mk-realestate",
-        "mk-economy"
+        "mk-realestate"
       ],
       "topics": [
         "부동산"
@@ -20199,13 +20490,12 @@
       "categories": " "
     },
     {
-      "id": "665eb791f78bfd548202",
+      "id": "c8868dfb5f77b26707ba",
       "title": "더 빠르고 안전하게: 토스증권 셀프서비스 ML 플랫폼 구축기",
       "url": "https://toss.tech/article/securities-ml-platform",
       "summary": "더 많은 메이커가 직접 실험하고 모델을 배포할 수 있도록, 토스증권이 셀프서비스 ML 플랫폼을 만든 과정을 소개합니다.",
       "publishedAt": "2026-12-16T05:07:00Z",
       "sourceIds": [
-        "indieblog",
         "awesome"
       ],
       "topics": [],
@@ -61607,6 +61897,21 @@
       "categories": " "
     },
     {
+      "id": "26117e9ab22e0a81332c",
+      "title": "2026년 11월 금융시장 동향",
+      "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11067640&menuNo=200365",
+      "summary": "",
+      "publishedAt": "2026-12-10T03:00:00Z",
+      "sourceIds": [
+        "bok-market"
+      ],
+      "topics": [
+        "금융"
+      ],
+      "firstSeenAt": "2026-12-17T12:24:01Z",
+      "categories": " "
+    },
+    {
       "id": "f34d4f9fa5b6ee68fcb1",
       "title": "'미국 FDA 허가' 스마투스코리아 \"충치도 수치로 측정·관리하게 될 것\" [SBA 글로벌]",
       "url": "https://it.donga.com/110107",
@@ -73125,48 +73430,6 @@
       "categories": "ZD SW 투데이 컴퓨팅 "
     },
     {
-      "id": "ec41042aeaf25b3a0558",
-      "title": "코드로 디자인했더니, 개발도 맡기게 됐습니다",
-      "url": "https://indieblog.net/go/656997",
-      "summary": "WORXPHERE 그리고 자동화보다 정책이 먼저였다는 이야기 안녕하세요. 웍스피어에서 잡플래닛 프론트엔드를 맡고 있는 강태완입니다. 지난 글 「피그마 대신 코드로 디자인하면 어떨까?」 에서는 디자이너, PO, 개발자가 한 저장소에서 일하게 된 이야기를 적었습니다. 글 끝에 이렇게 썼습니다. 새로 생긴 문제들을 풀고 규칙이 더 쌓이면, 그때 새로운 글로 다시…",
-      "publishedAt": "2026-12-07T08:21:35Z",
-      "sourceIds": [
-        "indieblog"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T15:22:03Z",
-      "categories": " "
-    },
-    {
-      "id": "f8419fa69576b755dff5",
-      "title": "[잡코리아] 코드로 디자인했더니, 개발도 맡기게 됐습니다",
-      "url": "https://velopers.kr/post/11315",
-      "summary": "작업 공간의 경계를 재설계하고 검사로 의존성 규칙을 강제했습니다. 별도 서버에서 AI가 작은 확정 작업의 PR 초안을 만들도록 자동화했습니다.",
-      "publishedAt": "2026-12-07T08:21:35Z",
-      "sourceIds": [
-        "velopers"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-08T00:39:48Z",
-      "categories": " "
-    },
-    {
-      "id": "429a2fe3b930a1a58b6d",
-      "title": "Show GN: Brello - 유저·기능별 AI API 비용 추적",
-      "url": "https://news.hada.io/topic?id=38531",
-      "summary": "AI API 비용을 유저별·기능별로 나눠 보여주는 도구 Brello를 만들었습니다. 가입 없이 샘플 데이터로 채워진 샌드박스(https://sandbox.brello.app)에서 대시보드부터 바로 눌러볼 수 있습니다. 만든 계기는 지난 10월 말~11월 초에 API 키가 유출된 개발자 세 분의 환불을 도와준 일이었습니다. 세 분 모두 청구서를 보고 나서야 사고를 알았고, 키를 폐기하고 증거를 모아 제공사에 문의하는 절차를 처음부터 혼자 해야 했습니다. 그때 알게 된 게, 유출 사고보다 훨씬 흔한",
-      "publishedAt": "2026-12-07T08:20:51Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [
-        "개발",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
       "id": "88012477a1a047a80616",
       "title": "글로벌에 로컬 깊이 더하다...한진, '언박싱데이'서 K-브랜드 안착 해법 공유(종합)",
       "url": "https://www.techm.kr/news/articleView.html?idxno=158136",
@@ -73378,21 +73641,6 @@
       "categories": " "
     },
     {
-      "id": "f63c7cf2a75c84f49c99",
-      "title": "Claude Code 프롬프트 최적화: 절차 지시형 vs 목표 위임형 비교 실험",
-      "url": "https://indieblog.net/go/657003",
-      "summary": "AI · 기법 | 실험일 2026-12-07 | Claude Code 2.1.337 · Claude Opus 5.5 한 줄 요약. 같은 리팩토링을 \"10단계 절차를 지시하는 프롬프트\"와 \"목표만 주는 프롬프트\"로 5번씩 시켰다. 목표만 준 쪽이 더 빠르고, 더 싸고, 코드를 덜 건드렸다. 기존 테스트를 깨뜨린 횟수는 양쪽 모두 0이었다. 소요 시간 (5회…",
-      "publishedAt": "2026-12-07T07:58:16Z",
-      "sourceIds": [
-        "indieblog"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-07T15:22:03Z",
-      "categories": " "
-    },
-    {
       "id": "50883fff61582a36c4a5",
       "title": "LF몰 해킹으로 고객 개인정보 유출…아이디·비밀번호·휴대전화번호 등 7개 항목",
       "url": "https://www.dailysecu.com/news/articleView.html?idxno=210040",
@@ -73467,254 +73715,6 @@
       ],
       "firstSeenAt": "2026-12-07T09:26:28Z",
       "categories": "인텔 레이저레이크 통합메모리 온패키지메모리 AI PC 온디바이스 AI GPU AMD 스트릭스헤일로 라이젠 AI 맥스 엔비디아 RTX 스파크 루나레이크 홈/모바일 "
-    },
-    {
-      "id": "557d05f144d1ed40e8e8",
-      "title": "네트워크 장애 탐지·복구 AI로…HPE, 자율 운영 기술 고도화",
-      "url": "https://zdnet.co.kr/view?no=20261207163838",
-      "summary": "",
-      "publishedAt": "2026-12-07T07:39:08Z",
-      "sourceIds": [
-        "zdnet"
-      ],
-      "topics": [
-        "기술",
-        "보안",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": "HPE 데이터센터 네트워크 인공지능 AI 스위치 네트워킹 기업 에이전틱 운영 보안 컴퓨팅 "
-    },
-    {
-      "id": "1f640a39a6adc6378989",
-      "title": "Show GN: Errand — AI 에이전트가 서울 강남의 사람을 부르는 MCP 서버 (베타)",
-      "url": "https://news.hada.io/topic?id=38530",
-      "summary": "1인 창조기업 유빅콜렉티브에서 만들고 있는 현장 실행 MCP 서버 Errand 입니다. 에이전트가 못 하는 마지막 구간인 \"지금 그 자리에 실제로 어떤 상태인가\"(매장 영업 여부, 대기줄, 신제품 매대 진열, 간판·공실 상태)를 반경 내 실제 워커(iOS/Android 앱)에게 보내고, 인앱 카메라 사진·GPS·촬영 시각·AI 판정( validation_criteria )을 돌려받습니다. 설계 포인트 • 지출 발생 도구 분리: 7개 도구 중 예치가 일어나는 건 errand_dispatch 하나뿐이",
-      "publishedAt": "2026-12-07T06:58:01Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [
-        "기술",
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "a6468eaed6eb43e3b04a",
-      "title": "Show GN: pqc - 코드·설정·서버의 양자 취약 암호를 찾아 고쳐주는 오픈소스 도구",
-      "url": "https://news.hada.io/topic?id=38529",
-      "summary": "직접 만든 도구를 소개합니다. (Apache-2.0) 양자컴퓨터가 나오면 RSA·ECDH·ECDSA 등이 깨집니다. 특히 키 교환은 \"지금 저장해 두고 나중에 해독(HNDL)\" 공격 때문에 지금부터 위험합니다. 새 알고리즘(ML-KEM, ML-DSA)은 이미 Go·OpenSSL·브라우저에 들어와 있지만, 실제로 어려운 건 \"내 시스템 어디를 바꿔야 하나\"를 찾는 일입니다. pqc는 이 과정을 명령 하나로 줄여 줍니다. pqc scan: Go(AST)·Java·Python·JS/TS·.NET 코드,",
-      "publishedAt": "2026-12-07T06:37:36Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [
-        "기술",
-        "개발"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "9f02d290ea456bbab1e0",
-      "title": "하루 매출에 365를 곱한 “ARR”, 믿어도 될까?",
-      "url": "https://news.hada.io/topic?id=38528",
-      "summary": "OpenAI CFO는 사이버 먼데이 하루치 ChatGPT 광고 매출을 연간으로 환산하면 30억 달러 라고 밝힘. 하루치 실적에 근거한 수치이며, 그 속도를 꾸준히 유지하기까지는 시간이 걸린다고 덧붙임 연환산 매출(Annualized Run-rate Revenue) 은 특정 기간의 매출이 1년 내내 같은 속도로 발생한다고 가정함. 광고 수요가 몰리는 날을 기준으로 삼으면 평소 매출 규모를 과대평가하기 쉬움 같은 ARR 로 불리는 연간 반복 매출(Annual Recurring Revenue) 은 구독",
-      "publishedAt": "2026-12-07T06:32:58Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "dcae89347f5b3e5938fe",
-      "title": "1년간 깎아온 하네스를 버리며 알게 된 것",
-      "url": "https://news.hada.io/topic?id=38526",
-      "summary": "모델이 발전할수록 하네스는 얇아져야 한다는 이야기를 많이 들었습니다. 저도 1년 가까이 직접 만든 하네스를 조금씩 줄여 왔습니다. 하지만 제대로 된 Eval이 없어 소극적으로 줄였고, 사실 평가에 쓸 토큰도 아까웠습니다. 결국 평가 도구를 만들어 직접 측정했습니다. 결과는 충격적이었습니다. 그렇게 줄이고도 별도의 하네스 없이 Claude Code를 사용할 때보다 약 7배 비쌌습니다. 측정하면서 알게 된 것들 테스트 작성 지시 한 문장으로 결함 검출률이 63%에서 99%로 상승. 기존 하네스는 98",
-      "publishedAt": "2026-12-07T06:09:53Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "ce9e64672ebe3e2c0c11",
-      "title": "SIMD로 ASCII 검증 속도를 2.5GB/s에서 114GB/s로 높이기",
-      "url": "https://news.hada.io/topic?id=38525",
-      "summary": "Dart의 ASCII 검증 루프를 바이트 단위 검사에서 벡터 연산과 루프 최적화 로 바꿔, M3 MacBook Air의 L1 캐시에 데이터가 들어가는 조건에서 최대 114GB/s에 도달함 SIMD 없이도 64비트 정수에 8바이트씩 담아 처리하는 SWAR 만으로 약 17GB/s를 기록했으며, 추가 루프 최적화로 약 53GB/s까지 높아짐 벡터 타입 도입만으로는 오히려 느려졌으며, 상수 로드의 루프 밖 이동 , 누적 연산, 루프 펼치기, 경계 검사 제거가 처리량을 단계적으로 높임 최고 성능 구현은 데",
-      "publishedAt": "2026-12-07T06:04:04Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "d95314bf628ad8145db3",
-      "title": "Pelican Ride - 단일 <pre> 요소에 렌더링한 자전거 타는 3D ASCII 펠리컨",
-      "url": "https://news.hada.io/topic?id=38522",
-      "summary": "Pelican Ride 는 자전거를 타는 3D ASCII 펠리컨을 단일 <pre> 요소에 렌더링함 드래그 로 시점을 회전하고, Shift +스크롤로 확대/축소할 수 있음 스크롤 로 페달 회전 속도를 조절하고, Space 로 뛰어오르게 할 수 있음 W 로 손 흔들기 , 펠리컨 클릭으로 울음소리 동작을 실행할 수 있음 바구니나 하늘을 클릭하거나 F 를 누르면 물고기 동작 을 실행할 수 있음 ASCII 장면과 조작법 자전거를 타는 3D ASCII 펠리컨 을 하나의 <pre> 요소에 렌더링함 시점과 움직",
-      "publishedAt": "2026-12-07T05:33:05Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "f52107a36d76d80751e8",
-      "title": "AI 는 특이점에 진입중이 아니고, 이미 특이점 한 가운데 있다.",
-      "url": "https://blog.naver.com/dipi3/224507203506",
-      "summary": "by Elon Musk 요약 AI 는 정치적으로 가운데여야함 디지털 영역은 빠르게 발전하지만 물리 제약이 병목이 될듯 비트코인은 위험하지않지만 비용이 늘어날지도 점점 시간을 투입해 돈을 버는게 무의미해짐 장기적으로 화폐대신 에너지나 질량이 기준이 될지도 기본소득을 넘어 기본초고소득 세상이 될수 있음 AI 콘텐츠와 AI 편집 미니 다큐멘터리 등이 늘어나면서 미디어 경쟁 심화 뉴스 자체보다 '자신의 관점과 견해', 청중과의 상호작용, 라이브·인간 교류의 희소성이 중요해짐 초지능과 로봇만이 부채와 인구",
-      "publishedAt": "2026-12-07T05:23:27Z",
-      "sourceIds": [
-        "awesome"
-      ],
-      "topics": [
-        "AI"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "2279192c088163a40dfe",
-      "title": "re:Invent 2026 키노트 리뷰: 에이전트가 슈퍼 유저가 됐다 – AWS re:Invent 2026 현장 리뷰",
-      "url": "https://tech.cloud.nongshim.co.kr/blog/aws/4776",
-      "summary": "",
-      "publishedAt": "2026-12-07T05:23:14Z",
-      "sourceIds": [
-        "techblogposts"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "ea96cb17e6851c686191",
-      "title": "[농심NDS] re:Invent 2026 키노트 리뷰: 에이전트가 슈퍼 유저가 됐다 – AWS re:Invent 2026 현장 리뷰",
-      "url": "https://velopers.kr/post/11304",
-      "summary": "AWS re:Invent 2026 CEO 키노트의 에이전트 중심 인프라·데이터·추론 발표를 정리했습니다. 데이터 맥락과 비용 통제, 오픈 웨이트 모델 선택의 중요성을 살펴봤습니다.",
-      "publishedAt": "2026-12-07T05:23:14Z",
-      "sourceIds": [
-        "velopers"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "efb7094c541b89b5abda",
-      "title": "[메가존클라우드] 모든 임직원을 위한 Copilot, 생산성 도약은 Copilot Studio",
-      "url": "https://velopers.kr/post/11303",
-      "summary": "Microsoft Copilot 제품군을 일상 생산성과 특정 업무 혁신 관점으로 구분했습니다. 업무 특성에 맞는 Copilot Studio Harness와 비용 평가 기준을 제안했습니다.",
-      "publishedAt": "2026-12-07T05:15:08Z",
-      "sourceIds": [
-        "velopers"
-      ],
-      "topics": [
-        "소프트웨어"
-      ],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "694580723cab4c74d3d4",
-      "title": "Show GN: Velo - 터치 제스처로 Rex 터미널을 오가는 비공식 안드로이드 Rex 클라이언트를 만들어봤습니다.",
-      "url": "https://news.hada.io/topic?id=38521",
-      "summary": "요즘 핫한 Rex입니다. Paseo, Orca 같은 기존 오픈소스들과 비교될 수밖에 없지만, 순정 터미널과 tmux를 자주 사용하셨던 분들이라면 아주 맘에 드실 거예요. Rex가 처음 나왔을 때는 안드로이드 앱이 없었습니다. 그래서 개인 취미로 하나 만들기 시작한 게 Velo입니다. 맥용 데스크탑 앱의 동작을 보면서 시작했고, 화면 구성은 Rex 아이폰 듀오 앱의 스크린샷에서 영감을 받았습니다. 공개하기 전에 Superlogical의 Mitchell Hashimoto에게 메일을 보내서 이런 앱을",
-      "publishedAt": "2026-12-07T05:10:48Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "67daafbed41010198269",
-      "title": "Show GN: 포켓로그 터미널판 – 브라우저 포켓몬 로그라이크를 터미널 글자로 플레이",
-      "url": "https://news.hada.io/topic?id=38520",
-      "summary": "브라우저 팬게임 PokéRogue를 그림 없이 터미널 글자로 플레이할 수 있게 만든 비공식 클라이언트입니다. 게임 규칙과 데이터는 원작 그대로이고, 타이틀부터 스타터 선택, 전투, 보상·상점, 미스터리 인카운터, 알 부화, 도감, 런 기록까지 모든 화면을 글자로 보여 줍니다. 화면마다 원작과 같은 배치로 그려서, 화살표 키가 화면에 보이는 대로 움직입니다. 마우스 클릭도 됩니다. 화면 모양 세 가지(칸 나누기형, 강조형, 게임 상자형)를 T 키로 바꿀 수 있고, 창을 넓히면 전투와 기록이 나란히",
-      "publishedAt": "2026-12-07T05:08:13Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "8b5cd822e68036b57d54",
-      "title": "실행 없이 Windows 프로그램 속을 읽는 법: REA와 .NET 디컴파일 입문",
-      "url": "https://indieblog.net/go/657004",
-      "summary": ":root { color-scheme: light dark; } body { margin: 0; padding: 16px; background-color: #f6f8fa; color: #1f2328; font-family: -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Go..",
-      "publishedAt": "2026-12-07T04:47:51Z",
-      "sourceIds": [
-        "indieblog"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T15:22:03Z",
-      "categories": " "
-    },
-    {
-      "id": "b9680ec6104e34cde827",
-      "title": "익명으로 전달된 특이점 해소의 Lean 증명",
-      "url": "https://news.hada.io/topic?id=38519",
-      "summary": "익명을 원하는 인물이 양의 표수와 혼합 표수 에서의 특이점 해소 및 준안정 환원 증명을 담은 Lean 코드를 전달함 약 450만 줄 의 코드는 자료를 받은 측의 컴퓨터에서 수일에 걸쳐 컴파일됨 발신자의 허가에 따라 수학계에 자료를 공개했으며, Lean 코드 를 8개 압축 파일로 제공함 코드가 컴파일되는 동안 LLM이 Lean 코드를 살펴보고 전체를 생성한 PDF 해설 도 공개했으며, 해설은 일부 결과만 다룸 공개한 측은 PDF를 간단히 살펴봤을 뿐이며, PDF의 정확성이나 Lean 코드와의 일치",
-      "publishedAt": "2026-12-07T04:32:38Z",
-      "sourceIds": [
-        "geeknews"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "af3c946fd2763a018ed3",
-      "title": "내 업의 본질을 다시 묻다",
-      "url": "https://brunch.co.kr/@@5tdm/74",
-      "summary": "은퇴를 발명하기로 했다에서 나만의 은퇴를 발명해 보겠다고 썼다. 마음은 먹었지만 어디서부터 시작해야 할지 막막했다. 그때 3년 전에 고민했던 내 업의 본질에 대해 다시 묻게 되었다. 2023년, 회사에 특강 하나가 올라왔다. 『내가 가진 것을 세상이 원하게 하라』를 쓴 최인아 대표의 특강이었다. 평소 특강에 별 관심이 없는 편인데, 소개에 올라온 책 목차",
-      "publishedAt": "2026-12-07T04:00:43Z",
-      "sourceIds": [
-        "awesome"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T06:41:23Z",
-      "categories": " "
-    },
-    {
-      "id": "f551fd06bb4db567c466",
-      "title": "스타트업 CEO의 460만 달러 대출 분쟁, 부당해고 소송으로 이어져",
-      "url": "https://www.inc.com/moses-jeanfrancois/robotics-startup-loaned-ceo-4-million-dollars-co-founder-questioned-it-got-fired/91447246",
-      "summary": "",
-      "publishedAt": "2026-12-07T03:57:18Z",
-      "sourceIds": [
-        "hnko"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
-    },
-    {
-      "id": "825415154d05505e5a50",
-      "title": "Pelican Ride – 단일 로 렌더링된 자전거 위의 3D ASCII 펠리칸",
-      "url": "https://chetaslua.github.io/pelican-ride",
-      "summary": "",
-      "publishedAt": "2026-12-07T03:41:28Z",
-      "sourceIds": [
-        "hnko"
-      ],
-      "topics": [],
-      "firstSeenAt": "2026-12-07T09:26:28Z",
-      "categories": " "
     },
     {
       "id": "67afd7c95ccd8a695011",
