@@ -1,250 +1,214 @@
 {
-  "generatedAt": "2026-12-13T23:36:13Z",
-  "week": "2026-W51",
+  "generatedAt": "2026-12-20T23:36:12Z",
+  "week": "2026-W52",
   "candidates": [
     {
-      "id": "882ec1113c333735",
-      "name": "비즈워치 · IT바이오",
-      "siteUrl": "https://news.bizwatch.co.kr/category/mobile",
-      "feedUrl": "https://news.bizwatch.co.kr/rss/service/mobile",
+      "id": "b57eeef6118e7d4c",
+      "name": "루크와 알파의 AI카페 (Café Luα)",
+      "siteUrl": "https://blog.naver.com/fstory97",
+      "feedUrl": "https://rss.blog.naver.com/fstory97.xml",
       "section": "tech",
-      "kind": "news",
+      "kind": "blog",
       "topics": [
         "AI",
         "개발",
-        "기술",
-        "보안",
-        "소프트웨어"
+        "보안"
       ],
-      "latestAt": "2026-12-13T22:40:03Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 61,
+      "latestAt": "2026-12-17T16:07:33Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 30,
       "overlapCount": 0,
-      "foundVia": "비즈워치 RSS 안내",
+      "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "하나 뚫리니 줄줄이…기업 보안망 흔드는 '클라우드 해킹'",
-          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0016",
-          "publishedAt": "2026-12-13T22:40:03Z"
+          "title": "나이아 소식, 질의응답과 역할놀이의 AI 시대에서 '진짜 관계'가 되는 AI 에이전트 시장을 엽니다.",
+          "url": "https://blog.naver.com/fstory97/224520981371?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-17T16:07:33Z"
         },
         {
-          "title": "[챗ICT]인도에서 나온 '가벼운 배그'…무엇이 다를까",
-          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0028",
-          "publishedAt": "2026-12-13T02:00:03Z"
+          "title": "Qwen4-35B-A3B에 한국어 성격 입혀 나만의 AI 에이전트 만들기 — LoRA 모델과 학습 사례 공유",
+          "url": "https://blog.naver.com/fstory97/224512733385?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-11T09:24:35Z"
         },
         {
-          "title": "AI '올인'하는 네이버, 물류에 1조 투자하는 이유",
-          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0014",
-          "publishedAt": "2026-12-12T03:00:03Z"
+          "title": "피클(Pickle) AI 비서 통화 녹음에서 본 문제: \"제가 AI 비서임을 증명할 수 없으니까요\" — 에이전트 시대에 먼저 깔려야 할 4가지 기술",
+          "url": "https://blog.naver.com/fstory97/224506358246?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-06T11:39:21Z"
         }
       ],
-      "score": 56
+      "score": 59
     },
     {
-      "id": "48631a52a65cdb22",
-      "name": "잡씩인의 면접노트",
-      "siteUrl": "https://devkingdom.tistory.com/",
-      "feedUrl": "https://devkingdom.tistory.com/rss",
+      "id": "ca913e08869ae8e9",
+      "name": "뉴스도 디버깅이 필요해",
+      "siteUrl": "https://godogha9man.tistory.com/",
+      "feedUrl": "https://godogha9man.tistory.com/rss",
       "section": "tech",
       "kind": "blog",
       "topics": [
-        "AI",
-        "개발"
+        "개발",
+        "보안"
       ],
-      "latestAt": "2026-11-24T02:45:37Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
+      "latestAt": "2026-12-20T09:00:35Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
       "recentCount": 10,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "면접에서 질문을 한꺼번에 여러 개 받았을 때 답하는 방법",
-          "url": "https://devkingdom.tistory.com/466",
-          "publishedAt": "2026-11-24T02:45:37Z"
+          "title": "nginx 리버스 프록시로 Tomcat 앞단 구성하기, 502와 IP 유실 원인까지",
+          "url": "https://godogha9man.tistory.com/319",
+          "publishedAt": "2026-12-20T09:00:35Z"
         },
         {
-          "title": "AI 시대 따볼만한 자격증",
-          "url": "https://devkingdom.tistory.com/465",
-          "publishedAt": "2026-11-22T23:27:05Z"
+          "title": "Linux systemd로 Tomcat 서비스 등록하기, 자동 시작까지",
+          "url": "https://godogha9man.tistory.com/318",
+          "publishedAt": "2026-12-20T00:00:18Z"
         },
         {
-          "title": "취준생의 하루를 바꾸는 아침 30분, 뇌를 속이는 가장 쉬운 방법",
-          "url": "https://devkingdom.tistory.com/464",
-          "publishedAt": "2026-11-20T07:28:54Z"
+          "title": "개발/운영 환경 profile 분리, properties로 설정값 나누기",
+          "url": "https://godogha9man.tistory.com/317",
+          "publishedAt": "2026-12-19T09:00:00Z"
         }
       ],
-      "score": 42
+      "score": 50
     },
     {
-      "id": "cce36bcbddfa59e8",
-      "name": "하이제니스",
-      "siteUrl": "https://blog.naver.com/chandong83",
-      "feedUrl": "https://rss.blog.naver.com/chandong83.xml",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [],
-      "latestAt": "2026-12-11T05:31:02Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 25,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "STM32H723 USB High Speed 지원 코어 보드 제작 중",
-          "url": "https://blog.naver.com/chandong83/224512444487?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-11T05:31:02Z"
-        },
-        {
-          "title": "4채널 LIN to USB 개발 보드(HG-LINX4) 제작중",
-          "url": "https://blog.naver.com/chandong83/224512432862?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-11T05:22:04Z"
-        },
-        {
-          "title": "HG-ESP32-Devkit V1 30P, 38P 준비 중",
-          "url": "https://blog.naver.com/chandong83/224508900878?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-08T09:59:11Z"
-        }
-      ],
-      "score": 35
-    },
-    {
-      "id": "5c36f8deab6d4282",
-      "name": "Devvvvvv",
-      "siteUrl": "https://danbom425.tistory.com/",
-      "feedUrl": "https://danbom425.tistory.com/rss",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI",
-        "개발"
-      ],
-      "latestAt": "2026-10-13T01:26:21Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 10,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "왁뿌타",
-          "url": "https://danbom425.tistory.com/124",
-          "publishedAt": "2026-10-13T01:26:21Z"
-        },
-        {
-          "title": "react-pdf 11로 올렸더니 크롬 143에서 멈춤",
-          "url": "https://danbom425.tistory.com/123",
-          "publishedAt": "2026-10-08T07:03:23Z"
-        },
-        {
-          "title": "AI 에이전트 말만 믿고 만든 문서도 규정상 괜찮을까",
-          "url": "https://danbom425.tistory.com/122",
-          "publishedAt": "2026-10-05T23:00:16Z"
-        }
-      ],
-      "score": 32
-    },
-    {
-      "id": "0a90dd84a84b1ce6",
-      "name": "chhanz's Tech Blog",
-      "siteUrl": "https://chhanz.github.io/",
-      "feedUrl": "https://chhanz.github.io/rss/",
+      "id": "cc9df09bca0aa6aa",
+      "name": "테크교육 부스터",
+      "siteUrl": "https://brunch.co.kr/@youngwungkim",
+      "feedUrl": "https://brunch.co.kr/rss/@@8w7",
       "section": "tech",
       "kind": "blog",
       "topics": [
         "AI"
       ],
-      "latestAt": "2026-12-05T15:00:00Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
+      "latestAt": "2026-12-20T22:00:40Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 20,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "AI로 끝없이 고칠 수 있으면, 일은 언제 끝날까요 - 한 번만 더, 조금만 더. 끝낼 수 있어도 끝내지 못하는 우리네 일",
+          "url": "https://brunch.co.kr/@@8w7/383",
+          "publishedAt": "2026-12-20T22:00:40Z"
+        },
+        {
+          "title": "AI로 누구나 다 하게 되면, 역할은 누가 나누나요 - AI가 허문 건 할 수 있는 일의 경계지, 책임의 경계가 아닙니다",
+          "url": "https://brunch.co.kr/@@8w7/382",
+          "publishedAt": "2026-12-20T01:00:10Z"
+        },
+        {
+          "title": "데이터 사이언스를 전공한 학생들에게 건네는 이야기 - 대학에서 배운 것들이 얼마나 쓸모가 있을지 고민하는 분들께",
+          "url": "https://brunch.co.kr/@@8w7/388",
+          "publishedAt": "2026-12-19T08:23:11Z"
+        }
+      ],
+      "score": 40
+    },
+    {
+      "id": "38a334f38ec5ffbf",
+      "name": "Dev Note",
+      "siteUrl": "https://devstarsj.github.io/",
+      "feedUrl": "https://devstarsj.github.io/feed.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-12-16T00:30:00Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 8,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Say What You Don't Know, Then Pick What You Like: Lessons on Working with AI from a Game-Making Stream",
+          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making-en",
+          "publishedAt": "2026-12-16T00:30:00Z"
+        },
+        {
+          "title": "모르면 모른다고 말하고, 보면서 고른다: 게임 만드는 영상에서 배운 AI에게 일 시키는 법",
+          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making",
+          "publishedAt": "2026-12-16T00:00:00Z"
+        },
+        {
+          "title": "Claude Code: Keep Claude Models on Your Subscription, Route Everything Else to OpenRouter",
+          "url": "https://devstarsj.github.io/ai/2026/10/21/claude-code-subscription-payg-split-proxy-en",
+          "publishedAt": "2026-10-21T01:30:00Z"
+        }
+      ],
+      "score": 29
+    },
+    {
+      "id": "e05e25037abe9909",
+      "name": "안경잡이개발자",
+      "siteUrl": "https://blog.naver.com/ndb796",
+      "feedUrl": "https://rss.blog.naver.com/ndb796.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-12-08T04:02:58Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 3,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[동빈나] 평일 야간 AI 온라인 교육 과정 만들었습니다. (온라인 1기 모집 및 정원 15명 제한)",
+          "url": "https://blog.naver.com/ndb796/224508446431?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-08T04:02:58Z"
+        },
+        {
+          "title": "[로컬 저지] AI 활용 능력을 평가하고 공부하는 무료 온라인 저지를 만들었습니다.",
+          "url": "https://blog.naver.com/ndb796/224442012812?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-10-14T23:20:00Z"
+        },
+        {
+          "title": "[동빈나] 오프라인 AI 교육 과정 만들었습니다. (1기 모집 및 정원 20명 제한)",
+          "url": "https://blog.naver.com/ndb796/224428614186?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-10-01T11:07:25Z"
+        }
+      ],
+      "score": 21
+    },
+    {
+      "id": "f02c236736ff1d17",
+      "name": "Stories by Kim, min tae on Medium",
+      "siteUrl": "https://medium.com/@ibare",
+      "feedUrl": "https://medium.com/feed/@ibare",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-11-23T11:04:32Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
       "recentCount": 4,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "[Linux] probeling - 소형 Linux 장비를 위한 상태 모니터링 도구",
-          "url": "https://tech.chhanz.xyz/linux/2026/12/06/probeling",
-          "publishedAt": "2026-12-05T15:00:00Z"
+          "title": "AI Agents Do What Is Written Down",
+          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-ce3e1ec8f3f2",
+          "publishedAt": "2026-11-23T11:04:32Z"
         },
         {
-          "title": "[Linux] OpenStick(UZ801) Debian 설치와 rootfs 손상 복구",
-          "url": "https://tech.chhanz.xyz/linux/2026/11/12/openstick-uz801-debian",
-          "publishedAt": "2026-11-11T15:00:00Z"
+          "title": "AI 에이전트는 적힌 것을 지킨다",
+          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-05322c76c4b0",
+          "publishedAt": "2026-11-22T17:36:24Z"
         },
         {
-          "title": "[Linux] Asahi Linux에서 macOS 키맵 사용하기 (Toshy + Caps Lock 한/영 전환)",
-          "url": "https://tech.chhanz.xyz/linux/2026/10/30/asahi-linux-macos-keymap",
-          "publishedAt": "2026-10-29T15:00:00Z"
+          "title": "관성 — AI와 일할 때 가장 자주 던지는 질문",
+          "url": "https://medium.com/@ibare/inertia-not-hallucination-working-with-ai-agents-247475c4986d",
+          "publishedAt": "2026-11-12T02:56:52Z"
         }
       ],
-      "score": 28
-    },
-    {
-      "id": "8a7495f9db32a544",
-      "name": "WONIZZ.LOG",
-      "siteUrl": "https://blog.wonizz.com/",
-      "feedUrl": "https://blog.wonizz.com/feed/",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI"
-      ],
-      "latestAt": "2026-12-06T23:00:49Z",
-      "checkedAt": "2026-12-06T23:35:12Z",
-      "recentCount": 10,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "AI 포함 AWS 무료 크레딧 200달러 중 180달러만 받은 기록",
-          "url": "https://blog.wonizz.com/2026/12/07/aws-free-credit-200",
-          "publishedAt": "2026-12-06T23:00:49Z"
-        },
-        {
-          "title": "AI 발표자료, 무료 AI PPT 가입 없이 화면 3곳, 내려받기 0곳",
-          "url": "https://blog.wonizz.com/2026/12/05/free-ai-ppt-maker-compare",
-          "publishedAt": "2026-12-04T23:03:10Z"
-        },
-        {
-          "title": "AI 사진 번역, 7곳 중 가입 없이 영어가 한글로 나온 곳은 4곳",
-          "url": "https://blog.wonizz.com/2026/12/04/ai-photo-translate-free-compare",
-          "publishedAt": "2026-12-03T23:08:16Z"
-        }
-      ],
-      "score": 66
-    },
-    {
-      "id": "edb8cbee16ae8bd4",
-      "name": "비즈워치 · 증권",
-      "siteUrl": "https://news.bizwatch.co.kr/category/market",
-      "feedUrl": "https://news.bizwatch.co.kr/rss/service/market",
-      "section": "economy",
-      "kind": "news",
-      "topics": [
-        "금융",
-        "부동산",
-        "주식"
-      ],
-      "latestAt": "2026-12-13T00:00:02Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 95,
-      "overlapCount": 0,
-      "foundVia": "비즈워치 RSS 안내",
-      "samples": [
-        {
-          "title": "현금이 귀해진 시장…AI를 보는 눈도 달라졌다",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/11/0001",
-          "publishedAt": "2026-12-13T00:00:02Z"
-        },
-        {
-          "title": "[공모주달력]연말 한파에도 수요예측 선방…엠디에스코리아 청약",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/11/0021",
-          "publishedAt": "2026-12-12T23:00:03Z"
-        },
-        {
-          "title": "[ETF워치]출렁이는 증시…파킹형 몸집 키우고 커버드콜 줄상장",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/11/0029",
-          "publishedAt": "2026-12-11T23:00:03Z"
-        }
-      ],
-      "score": 56
+      "score": 20
     },
     {
       "id": "a74dd0667343bdce",
@@ -256,29 +220,29 @@
       "topics": [
         "금융"
       ],
-      "latestAt": "2026-12-13T23:00:02Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 49,
+      "latestAt": "2026-12-20T03:43:03Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 47,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "[르포]알리페이 대신 '네·카·삼성월렛' 썼더니 커피 5잔값 뽑았다",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/11/0012",
-          "publishedAt": "2026-12-13T23:00:02Z"
+          "title": "이재명 대통령 \"한은 지방이전, 이제 와서 '나만 빼고'?\" 연일 압박",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/20/0001",
+          "publishedAt": "2026-12-20T03:43:03Z"
         },
         {
-          "title": "벌어진 한미 금리차·가계 빚도 부담…한은의 다음 수는?",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/11/0015",
-          "publishedAt": "2026-12-13T03:00:03Z"
+          "title": "한은 내년 기준금리 가늠자 공개…'긴축'으로 시작할까?",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/18/0019",
+          "publishedAt": "2026-12-20T01:00:03Z"
         },
         {
-          "title": "[돈MORE]카드·급여이체 필요 없다…돌아온 '4% 예금'",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/11/0032",
-          "publishedAt": "2026-12-12T05:00:02Z"
+          "title": "우리은행 내년 영업력 강화에 힘 실었다…순위 변동 오나",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/19/0001",
+          "publishedAt": "2026-12-19T03:13:02Z"
         }
       ],
-      "score": 52
+      "score": 56
     },
     {
       "id": "2fd206ab3e8ea9b0",
@@ -288,32 +252,68 @@
       "section": "economy",
       "kind": "news",
       "topics": [
-        "금융",
-        "부동산"
+        "부동산",
+        "정책"
       ],
-      "latestAt": "2026-12-13T21:36:03Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
-      "recentCount": 50,
+      "latestAt": "2026-12-20T21:36:03Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 54,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "공공기관 떠난 땅에 임대주택? 분양주택?",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/11/0020",
-          "publishedAt": "2026-12-13T21:36:03Z"
+          "title": "[인사이드 스토리]SGC이앤씨, 형제 경영이 넘어야할 산",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/16/0031",
+          "publishedAt": "2026-12-20T21:36:03Z"
         },
         {
-          "title": "서울 아파트 상승거래 '절반 밑으로'",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/11/0018",
-          "publishedAt": "2026-12-13T08:00:02Z"
+          "title": "'획기적'이라던 공도복, 주택공급 돌파구 될까",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/18/0002",
+          "publishedAt": "2026-12-20T21:22:02Z"
         },
         {
-          "title": "재개발 비리 없애기 위해 '공공'으로?",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/11/0035",
-          "publishedAt": "2026-12-12T22:00:02Z"
+          "title": "20억 집, 10년 살고 팔면 뉴욕·도쿄에선 세금 얼마 낼까요?",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/18/0039",
+          "publishedAt": "2026-12-20T08:00:03Z"
         }
       ],
       "score": 52
+    },
+    {
+      "id": "edb8cbee16ae8bd4",
+      "name": "비즈워치 · 증권",
+      "siteUrl": "https://news.bizwatch.co.kr/category/market",
+      "feedUrl": "https://news.bizwatch.co.kr/rss/service/market",
+      "section": "economy",
+      "kind": "news",
+      "topics": [
+        "부동산",
+        "정책",
+        "주식"
+      ],
+      "latestAt": "2026-12-19T23:00:03Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 65,
+      "overlapCount": 0,
+      "foundVia": "비즈워치 RSS 안내",
+      "samples": [
+        {
+          "title": "[공모주달력]IPO 한파 속 연내 마지막 4곳 상장…청약은 '개점휴업'",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0009",
+          "publishedAt": "2026-12-19T23:00:03Z"
+        },
+        {
+          "title": "[ETF워치]반도체 넘어 광통신·메모리까지...AI ETF가 휩쓴 한 주",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0023",
+          "publishedAt": "2026-12-18T23:00:03Z"
+        },
+        {
+          "title": "삼성증권은 왜 보수 높은 계열사 ETF를 샀을까",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0006",
+          "publishedAt": "2026-12-18T09:57:02Z"
+        }
+      ],
+      "score": 47
     },
     {
       "id": "f4e53755c27db3d7",
@@ -324,28 +324,29 @@
       "kind": "blog",
       "topics": [
         "금융",
+        "정책",
         "주식"
       ],
-      "latestAt": "2026-12-13T21:30:00Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
+      "latestAt": "2026-12-20T22:40:00Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
       "recentCount": 50,
       "overlapCount": 0,
       "foundVia": "경제 블로그 후보",
       "samples": [
         {
-          "title": "연금저축펀드 \"넣기만 하고 안 샀습니다.\" 연말 납입 뒤 할 일",
-          "url": "https://blog.naver.com/gjwlh/224514972092?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T21:30:00Z"
+          "title": "기초연금 \"1967~1972년생 정년이 다 달라요\" 정년연장 계산",
+          "url": "https://blog.naver.com/gjwlh/224524543408?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T22:40:00Z"
         },
         {
-          "title": "\"매출 말고 이걸 봅니다.\" 마이크론 주가 실적발표, SK하이닉스는 오를까?",
-          "url": "https://blog.naver.com/gjwlh/224514991082?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T16:17:44Z"
+          "title": "12월 3주차 \"우리도 좀 따라가자...\" 나스닥 3일 만에 7.7%",
+          "url": "https://blog.naver.com/gjwlh/224524533526?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T21:05:14Z"
         },
         {
-          "title": "\"일하면 199만 원, 쉬면 205만 원이다.\" 실업급여계산기 하한액",
-          "url": "https://blog.naver.com/gjwlh/224514691710?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T10:49:46Z"
+          "title": "\"마이너스인데 세금을 내라고요?\" 해외주식 양도소득세, 30일 아침까지",
+          "url": "https://blog.naver.com/gjwlh/224524241058?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T12:26:46Z"
         }
       ],
       "score": 44
@@ -358,67 +359,34 @@
       "section": "economy",
       "kind": "blog",
       "topics": [
+        "금융",
+        "부동산",
         "정책",
         "주식"
       ],
-      "latestAt": "2026-12-13T11:00:00Z",
-      "checkedAt": "2026-12-13T23:36:13Z",
+      "latestAt": "2026-12-20T12:20:00Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
       "recentCount": 50,
       "overlapCount": 0,
       "foundVia": "경제 블로그 후보",
       "samples": [
         {
-          "title": "국민취업지원제도, 월 60만원을 받으려면 어떻게 신청할까?",
-          "url": "https://blog.naver.com/ya_nt/224514310235?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T11:00:00Z"
+          "title": "아이폰 화면 녹화 3초 뒤 시작, 소리 설정부터 저장까지",
+          "url": "https://blog.naver.com/ya_nt/224524126156?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T12:20:00Z"
         },
         {
-          "title": "“조희대 탄핵 이유” 6가지? 국회 가결 이후 어떻게 될까",
-          "url": "https://blog.naver.com/ya_nt/224514309868?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T03:50:00Z"
+          "title": "“실비보험 가입 방법” 5단계? 보험료는 어디서 비교하나요",
+          "url": "https://blog.naver.com/ya_nt/224524126015?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T10:19:30Z"
         },
         {
-          "title": "“삼성 말고?” 이원주 구글 입사, 직무와 삼성전자 관계는",
-          "url": "https://blog.naver.com/ya_nt/224514232164?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-13T01:50:28Z"
+          "title": "마이크론 실적발표 매출 636억 달러, 전망을 얼마나 넘겼나요?",
+          "url": "https://blog.naver.com/ya_nt/224523582331?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-20T00:13:02Z"
         }
       ],
       "score": 40
-    },
-    {
-      "id": "4e65e37e342acc46",
-      "name": "플러스",
-      "siteUrl": "https://blog.naver.com/chat9pt",
-      "feedUrl": "https://rss.blog.naver.com/chat9pt.xml",
-      "section": "economy",
-      "kind": "blog",
-      "topics": [
-        "금융",
-        "부동산"
-      ],
-      "latestAt": "2026-12-06T14:48:01Z",
-      "checkedAt": "2026-12-06T23:35:12Z",
-      "recentCount": 50,
-      "overlapCount": 0,
-      "foundVia": "경제 블로그 공개 목록",
-      "samples": [
-        {
-          "title": "네이버 플러스 멤버십 990원으로 구독하는법",
-          "url": "https://blog.naver.com/chat9pt/224506542083?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-06T14:48:01Z"
-        },
-        {
-          "title": "카카오톡 이모티콘 플러스 월3500원 반값에 구독하는법",
-          "url": "https://blog.naver.com/chat9pt/224505789400?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-06T01:09:07Z"
-        },
-        {
-          "title": "토스뱅크 애플페이 등록부터 사용방법 총정리 (+교통카드)",
-          "url": "https://blog.naver.com/chat9pt/224504547642?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-04T14:30:25Z"
-        }
-      ],
-      "score": 36
     }
   ],
   "archive": [
@@ -2049,6 +2017,249 @@
         }
       ],
       "score": 60
+    },
+    {
+      "id": "882ec1113c333735",
+      "name": "비즈워치 · IT바이오",
+      "siteUrl": "https://news.bizwatch.co.kr/category/mobile",
+      "feedUrl": "https://news.bizwatch.co.kr/rss/service/mobile",
+      "section": "tech",
+      "kind": "news",
+      "topics": [
+        "AI",
+        "개발",
+        "기술",
+        "보안",
+        "소프트웨어"
+      ],
+      "latestAt": "2026-12-13T22:40:03Z",
+      "checkedAt": "2026-12-13T23:36:13Z",
+      "recentCount": 61,
+      "overlapCount": 0,
+      "foundVia": "비즈워치 RSS 안내",
+      "samples": [
+        {
+          "title": "하나 뚫리니 줄줄이…기업 보안망 흔드는 '클라우드 해킹'",
+          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0016",
+          "publishedAt": "2026-12-13T22:40:03Z"
+        },
+        {
+          "title": "[챗ICT]인도에서 나온 '가벼운 배그'…무엇이 다를까",
+          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0028",
+          "publishedAt": "2026-12-13T02:00:03Z"
+        },
+        {
+          "title": "AI '올인'하는 네이버, 물류에 1조 투자하는 이유",
+          "url": "https://news.bizwatch.co.kr/article/mobile/2026/12/11/0014",
+          "publishedAt": "2026-12-12T03:00:03Z"
+        }
+      ],
+      "score": 56
+    },
+    {
+      "id": "48631a52a65cdb22",
+      "name": "잡씩인의 면접노트",
+      "siteUrl": "https://devkingdom.tistory.com/",
+      "feedUrl": "https://devkingdom.tistory.com/rss",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-11-24T02:45:37Z",
+      "checkedAt": "2026-12-13T23:36:13Z",
+      "recentCount": 10,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "면접에서 질문을 한꺼번에 여러 개 받았을 때 답하는 방법",
+          "url": "https://devkingdom.tistory.com/466",
+          "publishedAt": "2026-11-24T02:45:37Z"
+        },
+        {
+          "title": "AI 시대 따볼만한 자격증",
+          "url": "https://devkingdom.tistory.com/465",
+          "publishedAt": "2026-11-22T23:27:05Z"
+        },
+        {
+          "title": "취준생의 하루를 바꾸는 아침 30분, 뇌를 속이는 가장 쉬운 방법",
+          "url": "https://devkingdom.tistory.com/464",
+          "publishedAt": "2026-11-20T07:28:54Z"
+        }
+      ],
+      "score": 42
+    },
+    {
+      "id": "cce36bcbddfa59e8",
+      "name": "하이제니스",
+      "siteUrl": "https://blog.naver.com/chandong83",
+      "feedUrl": "https://rss.blog.naver.com/chandong83.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [],
+      "latestAt": "2026-12-11T05:31:02Z",
+      "checkedAt": "2026-12-13T23:36:13Z",
+      "recentCount": 25,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "STM32H723 USB High Speed 지원 코어 보드 제작 중",
+          "url": "https://blog.naver.com/chandong83/224512444487?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-11T05:31:02Z"
+        },
+        {
+          "title": "4채널 LIN to USB 개발 보드(HG-LINX4) 제작중",
+          "url": "https://blog.naver.com/chandong83/224512432862?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-11T05:22:04Z"
+        },
+        {
+          "title": "HG-ESP32-Devkit V1 30P, 38P 준비 중",
+          "url": "https://blog.naver.com/chandong83/224508900878?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-08T09:59:11Z"
+        }
+      ],
+      "score": 35
+    },
+    {
+      "id": "5c36f8deab6d4282",
+      "name": "Devvvvvv",
+      "siteUrl": "https://danbom425.tistory.com/",
+      "feedUrl": "https://danbom425.tistory.com/rss",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-10-13T01:26:21Z",
+      "checkedAt": "2026-12-13T23:36:13Z",
+      "recentCount": 10,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "왁뿌타",
+          "url": "https://danbom425.tistory.com/124",
+          "publishedAt": "2026-10-13T01:26:21Z"
+        },
+        {
+          "title": "react-pdf 11로 올렸더니 크롬 143에서 멈춤",
+          "url": "https://danbom425.tistory.com/123",
+          "publishedAt": "2026-10-08T07:03:23Z"
+        },
+        {
+          "title": "AI 에이전트 말만 믿고 만든 문서도 규정상 괜찮을까",
+          "url": "https://danbom425.tistory.com/122",
+          "publishedAt": "2026-10-05T23:00:16Z"
+        }
+      ],
+      "score": 32
+    },
+    {
+      "id": "0a90dd84a84b1ce6",
+      "name": "chhanz's Tech Blog",
+      "siteUrl": "https://chhanz.github.io/",
+      "feedUrl": "https://chhanz.github.io/rss/",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-12-05T15:00:00Z",
+      "checkedAt": "2026-12-13T23:36:13Z",
+      "recentCount": 4,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[Linux] probeling - 소형 Linux 장비를 위한 상태 모니터링 도구",
+          "url": "https://tech.chhanz.xyz/linux/2026/12/06/probeling",
+          "publishedAt": "2026-12-05T15:00:00Z"
+        },
+        {
+          "title": "[Linux] OpenStick(UZ801) Debian 설치와 rootfs 손상 복구",
+          "url": "https://tech.chhanz.xyz/linux/2026/11/12/openstick-uz801-debian",
+          "publishedAt": "2026-11-11T15:00:00Z"
+        },
+        {
+          "title": "[Linux] Asahi Linux에서 macOS 키맵 사용하기 (Toshy + Caps Lock 한/영 전환)",
+          "url": "https://tech.chhanz.xyz/linux/2026/10/30/asahi-linux-macos-keymap",
+          "publishedAt": "2026-10-29T15:00:00Z"
+        }
+      ],
+      "score": 28
+    },
+    {
+      "id": "8a7495f9db32a544",
+      "name": "WONIZZ.LOG",
+      "siteUrl": "https://blog.wonizz.com/",
+      "feedUrl": "https://blog.wonizz.com/feed/",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-12-06T23:00:49Z",
+      "checkedAt": "2026-12-06T23:35:12Z",
+      "recentCount": 10,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "AI 포함 AWS 무료 크레딧 200달러 중 180달러만 받은 기록",
+          "url": "https://blog.wonizz.com/2026/12/07/aws-free-credit-200",
+          "publishedAt": "2026-12-06T23:00:49Z"
+        },
+        {
+          "title": "AI 발표자료, 무료 AI PPT 가입 없이 화면 3곳, 내려받기 0곳",
+          "url": "https://blog.wonizz.com/2026/12/05/free-ai-ppt-maker-compare",
+          "publishedAt": "2026-12-04T23:03:10Z"
+        },
+        {
+          "title": "AI 사진 번역, 7곳 중 가입 없이 영어가 한글로 나온 곳은 4곳",
+          "url": "https://blog.wonizz.com/2026/12/04/ai-photo-translate-free-compare",
+          "publishedAt": "2026-12-03T23:08:16Z"
+        }
+      ],
+      "score": 66
+    },
+    {
+      "id": "4e65e37e342acc46",
+      "name": "플러스",
+      "siteUrl": "https://blog.naver.com/chat9pt",
+      "feedUrl": "https://rss.blog.naver.com/chat9pt.xml",
+      "section": "economy",
+      "kind": "blog",
+      "topics": [
+        "금융",
+        "부동산"
+      ],
+      "latestAt": "2026-12-06T14:48:01Z",
+      "checkedAt": "2026-12-06T23:35:12Z",
+      "recentCount": 50,
+      "overlapCount": 0,
+      "foundVia": "경제 블로그 공개 목록",
+      "samples": [
+        {
+          "title": "네이버 플러스 멤버십 990원으로 구독하는법",
+          "url": "https://blog.naver.com/chat9pt/224506542083?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-06T14:48:01Z"
+        },
+        {
+          "title": "카카오톡 이모티콘 플러스 월3500원 반값에 구독하는법",
+          "url": "https://blog.naver.com/chat9pt/224505789400?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-06T01:09:07Z"
+        },
+        {
+          "title": "토스뱅크 애플페이 등록부터 사용방법 총정리 (+교통카드)",
+          "url": "https://blog.naver.com/chat9pt/224504547642?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-04T14:30:25Z"
+        }
+      ],
+      "score": 36
     }
   ]
 }
