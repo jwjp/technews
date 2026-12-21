@@ -155,17 +155,6 @@
     "timezone": "Asia/Seoul"
   },
   {
-    "id": "aimatters",
-    "name": "AI매터스",
-    "url": "https://aimatters.co.kr/feed/",
-    "group": "국내 IT 뉴스",
-    "type": "news",
-    "topics": [
-      "AI"
-    ],
-    "timezone": "Asia/Seoul"
-  },
-  {
     "id": "motorgraph",
     "name": "모터그래프",
     "url": "https://www.motorgraph.com/rss/allArticle.xml",
