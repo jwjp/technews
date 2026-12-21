@@ -46,6 +46,8 @@ def source_from_candidate(candidate: dict) -> dict:
         raise ValueError("Candidate URL no longer returns an RSS or Atom feed")
     group = ("추가한 기술 블로그" if kind == "blog" else "추가한 기술 뉴스") if section == "tech" else ("추가한 경제 블로그" if kind == "blog" else "추가한 경제 뉴스")
     source = {"id": f"candidate-{candidate['id']}", "name": candidate["name"].strip()[:90], "url": feed_url, "group": group}
+    if site_url := safe_http_url(candidate.get("siteUrl", "")):
+        source["siteUrl"] = site_url
     if section == "economy":
         source["type"] = "economy-blog" if kind == "blog" else "economy"
     elif kind != "blog":

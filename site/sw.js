@@ -21,24 +21,105 @@ self.addEventListener("activate", (event) => {
     .then(() => self.clients.claim()));
 });
 
-// Prefer the network; keep the last good answer for offline reading.
+// Cache each collection separately so an interrupted refresh keeps a complete pair.
+const GENERATION = "X-Moaread-Generation";
+async function collections(cache) {
+  const groups = new Map();
+  for (const key of await cache.keys()) {
+    const url = new URL(key.url);
+    const date = url.searchParams.get("generation");
+    if (!date) continue;
+    if (!groups.has(date)) groups.set(date, {date});
+    const group = groups.get(date);
+    if (url.pathname.endsWith("/archive.json")) group.archive = key;
+    else {
+      group.recent = key;
+      group.single = url.searchParams.has("single");
+    }
+  }
+  return [...groups.values()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+const complete = group => group.recent && (group.single || group.archive);
+
+async function prune(cache) {
+  // Keep the two newest generations plus the latest complete one, even after repeated failures.
+  const groups = await collections(cache);
+  const backup = groups.find(complete);
+  for (const group of groups.slice(2)) {
+    if (group !== backup) {
+      for (const key of [group.recent, group.archive]) if (key) await cache.delete(key);
+    }
+  }
+}
+
+async function fallback(request, cacheName, key) {
+  const cache = await caches.open(cacheName);
+  if (cacheName === SHELL_CACHE) return cache.match(key);
+  if (!request.url.endsWith("/candidates.json")) {
+    const groups = await collections(cache);
+    const expected = request.headers.get(GENERATION);
+    const group = expected ? groups.find(g => g.date === expected) : groups.find(complete);
+    const match = request.url.endsWith("/archive.json")
+      ? group?.archive : group?.recent || groups.find(g => g.recent)?.recent;
+    if (match) key = match;
+  }
+  const saved = await cache.match(key);
+  if (saved) return new Response(saved.body, {headers: {
+    "Content-Type": "application/json", "X-Moaread-Cache": "hit",
+  }});
+}
+
+function dataKey(request, data) {
+  const url = new URL(request.url);
+  if (url.pathname.endsWith("/candidates.json")) {
+    if (!Array.isArray(data.candidates)) throw new Error("Invalid candidates");
+    return request;
+  }
+  const archive = url.pathname.endsWith("/archive.json");
+  const expected = request.headers.get(GENERATION);
+  if (typeof data.generatedAt !== "string" || !Number.isFinite(Date.parse(data.generatedAt))
+      || (expected && expected !== data.generatedAt)
+      || !Array.isArray(data.articles) || !data.articles.length
+      || !data.articles.every(a => a && typeof a.id === "string" && typeof a.title === "string"
+        && typeof a.url === "string" && /^https?:\/\//i.test(a.url)
+        && Array.isArray(a.sourceIds) && a.sourceIds.every(id => typeof id === "string")
+        && (a.topics === undefined || (Array.isArray(a.topics) && a.topics.every(t => typeof t === "string")))
+        && typeof a.publishedAt === "string" && Number.isFinite(Date.parse(a.publishedAt))
+        && typeof a.summary === "string")
+      || (!archive && (typeof data.hasArchive !== "boolean" || !Array.isArray(data.sources)
+        || !data.sources.every(s => s && typeof s.id === "string" && typeof s.name === "string")))) {
+    throw new Error("Invalid collection");
+  }
+  url.searchParams.set("generation", data.generatedAt);
+  if (!archive && !data.hasArchive) url.searchParams.set("single", "1");
+  return url.href;
+}
+
 async function fresh(request, cacheName, key = request) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   let response;
   try {
-    response = await fetch(request);
+    response = await fetch(request, {signal: controller.signal});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (cacheName === DATA_CACHE) key = dataKey(request, await response.clone().json());
+    else await response.clone().arrayBuffer();
   } catch (error) {
-    const saved = await caches.match(key, { cacheName });
+    const saved = await fallback(request, cacheName, key);
     if (saved) return saved;
+    if (response && !response.ok) return response;
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  if (response.ok) {
-    try {
-      const copy = response.clone();
-      await (await caches.open(cacheName)).put(key, copy);
-    } catch (error) {
-      // A full disk must not hide an answer that did arrive.
-      console.warn(error);
-    }
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(key, response.clone());
+    if (cacheName === DATA_CACHE) await prune(cache);
+  } catch (error) {
+    // A full disk must not hide an answer that did arrive.
+    console.warn(error);
   }
   return response;
 }
@@ -51,7 +132,7 @@ self.addEventListener("fetch", (event) => {
   const path = url.pathname.slice(root.pathname.length);
   if (request.mode === "navigate" && (path === "" || path === "index.html")) {
     event.respondWith(fresh(request, SHELL_CACHE, root.href));
-  } else if (/^data\/\w+\.json$/.test(path)) {
+  } else if (LISTS.includes("./" + path) && !url.search) {
     event.respondWith(fresh(request, DATA_CACHE));
   } else if (url.searchParams.has("v")) {
     event.respondWith(caches.match(request).then((saved) => saved || fetch(request)));

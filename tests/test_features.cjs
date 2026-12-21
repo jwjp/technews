@@ -122,32 +122,66 @@ test("lists follow the section rule shared with the topic feeds", async () => {
 function loadWorker({fetch, put}) {
   const vm = require("node:vm");
   const handlers = {}, stored = new Map();
-  const cache = {addAll: async () => {}, put: put || (async (key, value) => { stored.set(key.url || key, value); })};
-  const caches = {open: async () => cache, match: async key => stored.get(key.url || key), keys: async () => []};
-  class Request { constructor(url) { this.url = new URL(url, "https://example.org/").href; this.method = "GET"; } }
+  const id = key => key.url || key;
+  const cache = {
+    addAll: async () => {},
+    put: put || (async (key, value) => stored.set(id(key), value)),
+    match: async key => stored.get(id(key))?.clone(),
+    keys: async () => [...stored.keys()].map(url => new LocalRequest(url)),
+    delete: async key => stored.delete(id(key)),
+  };
+  const caches = {open: async () => cache, keys: async () => []};
+  class LocalRequest extends Request {
+    constructor(url, init) { super(new URL(url, "https://example.org/"), init); }
+  }
   const self = {addEventListener:(name, handler) => { handlers[name] = handler; }, skipWaiting() {},
     clients:{claim() {}}, registration:{scope:"https://example.org/"}};
   const code = require("node:fs").readFileSync("site/sw.js", "utf8").replace('"__ASSETS__"', "[]");
-  vm.runInNewContext(code, {self, caches, fetch, Request, URL, Promise, console:{warn() {}}});
+  vm.runInNewContext(code, {self, caches, fetch, Request:LocalRequest, URL, Response, AbortController, clearTimeout,
+    setTimeout:fn => setTimeout(fn, 100), console:{warn() {}}});
   return {
     install: () => new Promise((resolve, reject) => handlers.install({waitUntil:work => work.then(resolve, reject)})),
-    request: url => new Promise((resolve, reject) => handlers.fetch({request:new Request(url), respondWith:work => work.then(resolve, reject)})),
+    stored,
+    request: (url, headers) => new Promise((resolve, reject) => handlers.fetch({request:new LocalRequest(url, {headers}), respondWith:work => work.then(resolve, reject)})),
   };
 }
 
-test("worker stores lists on install and survives storage failures", async () => {
-  let online = true;
-  const fetch = async request => {
-    if (!online) throw new TypeError("offline");
-    return {ok:true, url:request.url, clone() { return this; }};
+test("worker keeps complete offline collections through failed refreshes", async () => {
+  const recent = "./data/articles.json", archive = "./data/archive.json";
+  const first = "2026-12-01", next = "2026-12-02";
+  let date = first, failure;
+  const fetch = async (request, {signal}) => {
+    if (failure === "offline") throw new TypeError("offline");
+    if (failure === "timeout") return new Promise((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason)));
+    if (failure === "invalid") return Response.json({generatedAt:date, articles:[{}], sources:[]});
+    if (failure === "http") return new Response("", {status:503});
+    return Response.json({generatedAt:date, articles:[article], hasArchive:true, sources:[], candidates:[]});
   };
   const worker = loadWorker({fetch});
   await worker.install();
-  online = false;
-  assert.equal((await worker.request("https://example.org/data/articles.json")).url, "https://example.org/data/articles.json");
-  assert.equal((await worker.request("https://example.org/data/archive.json")).ok, true);
-  online = true;
+  const generation = async (url, expected) => (await (await worker.request(url,
+    expected && {"X-Moaread-Generation":expected})).json()).generatedAt;
+  date = next;
+  for (failure of ["offline", "http", "invalid", "timeout"]) {
+    assert.equal(await generation(recent), first);
+    assert.equal(await generation(archive, first), first);
+  }
+  failure = null;
+  assert.equal(await generation(recent), next);
+  assert.equal(await generation(archive, first), first);
+  failure = "offline";
+  assert.equal(await generation(recent), first);
+  await assert.rejects(generation(archive, next));
+  failure = null;
+  assert.equal(await generation(archive, next), next);
+  date = "2026-12-03";
+  await generation(recent);
+  failure = "offline";
+  assert.equal(await generation(recent), next);
+  assert.equal(worker.stored.size, 4);
+  failure = null;
   const full = loadWorker({fetch, put:async () => { throw new Error("QuotaExceededError"); }});
   await full.install();
-  assert.equal((await full.request("https://example.org/data/articles.json")).ok, true);
+  assert.equal((await full.request(recent)).ok, true);
 });

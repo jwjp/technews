@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from scripts import fetch_feeds as feed
 from scripts.build_site import version_assets
 from scripts.classification import SECTIONS, SLUGS, sections_of
-from scripts.feeds import write_feeds
+from scripts.feeds import article_origin, write_feeds
 from scripts.stories import assign_stories
 
 START = datetime(2026, 12, 18, tzinfo=timezone.utc)
@@ -32,6 +32,24 @@ def stories(*titles):
 
 
 class StoryTests(unittest.TestCase):
+    def test_origin_prefers_original_blog_then_section(self):
+        sources = {
+            "index": {"url": "https://directory.example/all"},
+            "a": {"url": "https://rss.blog.naver.com/a.xml", "type": "economy-blog"},
+            "b": {"url": "https://rss.blog.naver.com/b.xml", "type": "economy-blog"},
+            "news": {"url": "https://feeds.example/rss", "siteUrl": "https://www.daily.example/",
+                     "type": "news"},
+        }
+        item = {"sourceIds": list(sources), "url": "https://blog.naver.com/b/123"}
+        self.assertIs(article_origin(item, sources, "economy-blog"), sources["b"])
+        item["url"] = "https://m.blog.naver.com/PostView.naver?blogId=b&logNo=123"
+        self.assertIs(article_origin(item, sources, "economy-blog"), sources["b"])
+        item["url"] = "https://daily.example/article"
+        self.assertIs(article_origin(item, sources, "reading"), sources["news"])
+        item["url"] = "https://unknown.example/article"
+        self.assertIs(article_origin(item, sources, "news"), sources["news"])
+        self.assertIs(article_origin(item, sources, "reading"), sources["index"])
+
     def test_same_news_is_grouped_under_the_oldest(self):
         self.assertEqual(stories(
             ("공정위, 진에어에 이행강제금 107억 부과... 좌석 공급 의무 위반", "b", 2),

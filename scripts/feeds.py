@@ -3,6 +3,7 @@ from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 import re
+from urllib.parse import parse_qs, urlsplit
 import xml.etree.ElementTree as ET
 
 if __package__:
@@ -31,7 +32,32 @@ def add(parent: ET.Element, tag: str, text: str, **attributes: str) -> None:
     ET.SubElement(parent, tag, attributes).text = _INVALID_XML.sub("", text)
 
 
-def render(title: str, filename: str, items: list[tuple[dict, list[str]]], generated_at: str, sources: dict[str, dict]) -> bytes:
+def publisher_key(url: str) -> tuple[str, str]:
+    """Match publisher domains, keeping individual blogs on shared hosts separate."""
+    parts = urlsplit(url)
+    host = re.sub(r"^(?:www|rss|feeds|m)\.", "", parts.hostname or "")
+    if host == "blog.naver.com":
+        account = parse_qs(parts.query).get("blogId", [""])[0] or parts.path.strip("/").split("/")[0]
+        return host, account.removesuffix(".xml").lower()
+    return host, ""
+
+
+def article_origin(article: dict, sources: dict, section: str) -> dict:
+    candidates = [sources[sid] for sid in article["sourceIds"]]
+    if len(candidates) == 1:
+        return candidates[0]
+    target = publisher_key(article["url"])
+
+    def rank(source):
+        same_site = any(target == publisher_key(url) for url in
+                        (source.get("siteUrl"), source.get("url")) if url)
+        return same_site, (source.get("type") or "reading") == section
+
+    return max(candidates, key=rank)
+
+
+def render(title: str, filename: str, items: list[tuple[dict, list[str]]], generated_at: str,
+           sources: dict[str, dict], section: str) -> bytes:
     root = ET.Element("rss", version="2.0")
     channel = ET.SubElement(root, "channel")
     add(channel, "title", f"모아읽기 · {title}")
@@ -46,7 +72,7 @@ def render(title: str, filename: str, items: list[tuple[dict, list[str]]], gener
         add(item, "link", article["url"])
         add(item, "guid", article["id"], isPermaLink="false")
         add(item, "pubDate", format_datetime(moment(article["publishedAt"])))
-        origin = sources[article["sourceIds"][0]]
+        origin = article_origin(article, sources, section)
         add(item, "source", origin.get("name", origin["id"]), url=origin.get("url", SITE_URL))
         for topic in topics:
             add(item, "category", topic)
@@ -75,4 +101,5 @@ def write_feeds(folder: Path, data: dict, options: dict[str, list[str]], slugs: 
                 items.append((article, topics))
             filename = feed_name(section, slugs[topic] if topic else "")
             title = f"{SECTION_NAMES[section]} · {topic}" if topic else SECTION_NAMES[section]
-            (folder / filename).write_bytes(render(title, filename, items[::-1][:FEED_ITEMS], data["generatedAt"], sources))
+            (folder / filename).write_bytes(render(title, filename, items[::-1][:FEED_ITEMS],
+                                                  data["generatedAt"], sources, section))

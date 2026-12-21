@@ -38,6 +38,7 @@ class SharedSubscriptionTests(unittest.TestCase):
     @patch("manage_subscription.fetch_bytes", return_value=b"<rss><channel><title>Example</title></channel></rss>")
     def test_subscribe_duplicate_and_unsubscribe(self, fetch):
         sources, result = apply_request("subscribe", self.candidate["id"], [], [self.candidate])
+        self.assertEqual(sources[0]["siteUrl"], self.candidate["siteUrl"])
         self.assertEqual(result, "subscribed")
         self.assertEqual(sources[0]["id"], f"candidate-{self.candidate['id']}")
         self.assertEqual(sources[0]["url"], self.feed_url)

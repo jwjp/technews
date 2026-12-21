@@ -9,6 +9,7 @@ export async function fetchArchive(generatedAt, request = fetch, wait = ms => ne
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
       const response = await request("./data/archive.json", {
+        headers: {"X-Moaread-Generation": generatedAt},
         cache: "no-cache", signal: controller.signal,
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
