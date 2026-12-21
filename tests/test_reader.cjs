@@ -2,7 +2,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const context = vm.createContext({ console });
-vm.runInContext(fs.readFileSync("site/app.js", "utf8").replace(/init\(\);\s*$/, ""), context);
+for (const file of ["state", "ui", "storage", "filters", "sync", "app"]) {
+  const code = fs.readFileSync(`site/${file}.js`, "utf8")
+    .replace(/^import [^;]+;/gm, "").replace(/^export /gm, "").replace(/init\(\);\s*$/, "");
+  vm.runInContext(code, context, {filename:file});
+}
 vm.runInContext(`
 const sample = {id:"saved", title:"보존할 글", url:"https://example.com/a", publishedAt:"2026-10-20T00:00:00Z", summary:"", sourceIds:["removed"]};
 state.savedIds = [sample.id];

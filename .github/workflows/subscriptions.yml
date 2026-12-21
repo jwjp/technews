@@ -5,7 +5,8 @@ on:
     types: [opened]
 
 concurrency:
-  group: technews-pages
+  # One group per issue: a shared group would cancel waiting requests.
+  group: subscription-${{ github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
@@ -26,50 +27,39 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Test collector and reader
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/*.cjs
       - name: Verify issue and update source list
         id: apply
-        run: python scripts/manage_subscription.py
-      - name: Refresh feed index
-        if: steps.apply.outputs.changed == 'true'
-        run: python scripts/fetch_feeds.py
-      - name: Save subscription and articles
-        if: steps.apply.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sources.json site/data/articles.json
-          git commit -m "Update shared RSS subscriptions"
-          git push
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-        if: steps.apply.outputs.changed == 'true'
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: steps.apply.outputs.changed == 'true'
-        with:
-          path: site
+          # Reapply the request on the latest main if another job pushed first.
+          for attempt in 1 2 3 4 5; do
+            python scripts/manage_subscription.py
+            if git diff --quiet -- sources.json; then exit 0; fi
+            git add sources.json
+            git commit -m "Update shared RSS subscriptions"
+            if git push; then exit 0; fi
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          exit 1
 
-  deploy:
+  finish:
     needs: manage
-    if: needs.manage.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-  close-issue:
-    needs: [manage, deploy]
-    if: >-
-      always() && needs.manage.result == 'success' &&
-      (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
-    runs-on: ubuntu-latest
-    permissions:
+      actions: write
       issues: write
     steps:
+      - name: Refresh and publish the feed
+        if: needs.manage.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: Report result and close request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,8 +67,8 @@ jobs:
           RESULT: ${{ needs.manage.outputs.result }}
         run: |
           case "$RESULT" in
-            subscribed) message="공통 구독 목록에 추가하고 글 목록을 배포했습니다." ;;
-            unsubscribed) message="공통 구독 목록에서 제거하고 글 목록을 배포했습니다." ;;
+            subscribed) message="공통 구독 목록에 추가했습니다. 글 목록은 갱신 작업이 끝나면 반영됩니다." ;;
+            unsubscribed) message="공통 구독 목록에서 제거했습니다. 글 목록은 갱신 작업이 끝나면 반영됩니다." ;;
             already-subscribed) message="이미 공통 구독 목록에 있습니다." ;;
             already-unsubscribed) message="이미 공통 구독 목록에서 제거되었습니다." ;;
             *) exit 1 ;;

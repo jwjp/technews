@@ -1,0 +1,67 @@
+import { $, state, STORAGE_KEY } from "./state.js";
+import { applyTheme, showToast } from "./ui.js";
+export function restoreState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (Array.isArray(saved.changes)) {
+      state.changes = new Map(saved.changes.filter(pair => Array.isArray(pair) &&
+        typeof pair[0] === "string" && Number.isSafeInteger(pair[1])));
+    }
+    if (Array.isArray(saved.savedArticles)) state.savedArticles = saved.savedArticles.filter(validSavedArticle);
+    if (typeof saved.lastVisit === "string" && Number.isFinite(Date.parse(saved.lastVisit))) state.previousVisit = saved.lastVisit;
+    for (const key of ["disabledSources", "readIds", "savedIds"]) {
+      if (Array.isArray(saved[key])) state[key] = saved[key].filter((value) => typeof value === "string");
+    }
+    for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
+      if (typeof saved[key] === "string") state[key] = saved[key];
+    }
+  } catch {
+    // A damaged browser setting should not prevent the feed from opening.
+  }
+  $("#sort-order").value = ["newest", "oldest", "balanced", "recommended"].includes(state.sort) ? state.sort : "newest";
+  applyTheme();
+  $("#favorite-keywords").value = state.favoriteKeywords;
+  $("#hidden-keywords").value = state.hiddenKeywords;
+}
+
+export function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      disabledSources: state.disabledSources,
+      favoriteKeywords: state.favoriteKeywords,
+      hiddenKeywords: state.hiddenKeywords,
+      changes: [...state.changes],
+      readIds: state.readIds,
+      savedIds: state.savedIds,
+      savedArticles: state.savedArticles,
+      lastVisit: state.lastVisit || state.previousVisit,
+      theme: state.theme,
+      sort: state.sort,
+      newsTopic: state.newsTopic,
+      economyBlogTopic: state.economyBlogTopic,
+      economyTopic: state.economyTopic,
+    }));
+  } catch {
+    showToast("브라우저 저장 공간을 사용할 수 없습니다.");
+  }
+}
+
+export function validSavedArticle(article) {
+  return article && typeof article.id === "string" && typeof article.title === "string"
+    && typeof article.url === "string" && /^https?:\/\//i.test(article.url)
+    && typeof article.publishedAt === "string" && Number.isFinite(Date.parse(article.publishedAt))
+    && typeof article.summary === "string"
+    && (article.topics === undefined || (Array.isArray(article.topics) && article.topics.every((topic) => typeof topic === "string")))
+    && Array.isArray(article.sourceIds)
+    && article.sourceIds.every((id) => typeof id === "string");
+}
+
+export function savedArticles() {
+  const saved = new Set(state.savedIds);
+  const articles = new Map(state.savedArticles.map((article) => [article.id, article]));
+  for (const article of state.articles) if (saved.has(article.id)) articles.set(article.id, article);
+  return [...articles.values()].filter((article) => saved.has(article.id)).map((article) => ({
+    ...article,
+    sourceNames: Object.fromEntries(article.sourceIds.map((id) => [id, state.sources.find((source) => source.id === id)?.name || article.sourceNames?.[id] || "이전 구독 소스"]))
+  }));
+}

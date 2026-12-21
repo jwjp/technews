@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import html
+import http.client
 from html.parser import HTMLParser
 import json
 import re
@@ -29,23 +31,19 @@ TRACKING_KEYS = {"fbclid", "gclid", "igshid", "mc_cid", "mc_eid", "source"}
 AGGREGATOR_HOSTS = {"velopers.kr", "www.velopers.kr", "news.hada.io", "indieblog.net", "www.indieblog.net"}
 MAX_FEED_BYTES = 5_000_000
 MAX_AGE_DAYS = 180
-SECTION_LIMITS = {"reading": 1000, "news": 1800, "economy-blog": 1000, "economy": 1800}
+SECTION_LIMITS = {"reading": 2000, "news": 4000, "economy-blog": 1000, "economy": 4000}
+# Newest articles kept per source before the section limit applies, so that
+# monthly publishers are not pushed out by high-volume ones.
+MIN_PER_SOURCE = 20
 NEWS_TOPICS = ("기술", "개발", "소프트웨어", "보안", "AI", "자동차")
 ECONOMY_TOPICS = ("주식", "금융", "부동산", "경제", "정책")
-TITLE_TOPICS = {
-    "개발": r"개발자|개발도구|개발환경|프로그래밍|코딩|오픈소스|깃허브|GitHub|DevOps|프론트엔드|백엔드|리팩터링|알고리즘|\b(?:Python|JavaScript|TypeScript|React|Spring|Kotlin|Rust)\b|API\b|SDK\b",
-    "소프트웨어": r"소프트웨어|\bSW\b|\bSaaS\b|클라우드|데이터베이스|운영체제|\bOS\b|애플리케이션|\b앱\b",
-    "보안": r"\b(?:security|vulnerability|CVE|malware|ransomware|phishing|AES)\b|보안|해킹|해커|랜섬웨어|악성코드|사이버공격|취약점|정보보호|개인정보|피싱",
-    "AI": r"(?<![A-Za-z])AI(?![A-Za-z])|\b(?:RAG|Nemotron|Qwen|Llama|Whisper)\b|인공지능|OpenAI|Anthropic|Claude|Gemini|생성형|LLM|챗봇|챗GPT|ChatGPT|머신러닝|딥러닝",
-    "자동차": r"자동차|전기차|자율주행|모빌리티|완성차|현대차|기아차|테슬라|차량|배터리|충전소|로보택시|커넥티드카",
-    "기술": r"반도체|디스플레이|스마트폰|컴퓨팅|통신망|네트워크|데이터센터|서버|로봇|양자컴퓨팅|기술개발",
-}
-ECONOMY_TITLE_TOPICS = {
-    "주식": r"주식|증시|주가|코스피|코스닥|증권|상장|배당|ETF|IPO|공모주",
-    "금융": r"금융|은행|대출|금리|채권|환율|보험|가계부채",
-    "부동산": r"부동산|아파트|주택|집값|전세|월세|청약|분양|재건축|재개발|임대차|토지",
-    "정책": r"정부|정책|대책|규제|세제|세금|예산|법안|국회|지원책|보도자료",
-}
+RULES = json.loads(Path(__file__).with_name("topics.json").read_text(encoding="utf-8"))
+TITLE_TOPICS = RULES["TITLE_TOPICS"]
+ECONOMY_TITLE_TOPICS = RULES["ECONOMY_TITLE_TOPICS"]
+
+
+class NotAFeed(ValueError):
+    """The server answered with a web page instead of a feed."""
 
 
 class PlainText(HTMLParser):
@@ -126,19 +124,19 @@ def fetch_xml(url: str) -> ET.Element:
         url,
         headers={"User-Agent": "TechNewsPersonalReader/1.0 (RSS reader; https://github.com/jwjp/technews)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},
     )
-    error: Exception | None = None
     for attempt in range(2):
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
                 data = response.read(MAX_FEED_BYTES + 1)
             if len(data) > MAX_FEED_BYTES:
                 raise ValueError("feed exceeds 5 MB")
+            if re.match(rb"(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+html|html)\b", data[:500], re.IGNORECASE):
+                raise NotAFeed("HTML page instead of a feed")
             return ET.fromstring(data)
-        except (urllib.error.URLError, TimeoutError, ET.ParseError, ValueError) as exc:
-            error = exc
-            if attempt == 0:
-                time.sleep(1)
-    raise RuntimeError(str(error))
+        except (OSError, http.client.HTTPException, ET.ParseError, ValueError):
+            if attempt:
+                raise
+            time.sleep(1)
 
 
 def ordered_topics(topics: set[str]) -> list[str]:
@@ -210,6 +208,23 @@ def link_quality(url: str) -> int:
     return 0 if host in AGGREGATOR_HOSTS else 1
 
 
+def carry_identity(incoming: list[dict], previous: list[dict]) -> None:
+    """Keep IDs, sources and links of known articles when only some feeds still list them."""
+    known = {url: article for article in previous for url in [article["url"], *article.get("aliases", [])]}
+    for entry in incoming:
+        old = known.get(entry["url"])
+        if not old:
+            continue
+        urls = {entry["url"], old["url"], *old.get("aliases", [])}
+        if link_quality(old["url"]) > link_quality(entry["url"]):
+            entry["url"] = old["url"]
+        entry["id"] = old["id"]
+        entry["firstSeenAt"] = old.get("firstSeenAt", old["publishedAt"])
+        entry["sourceIds"] = list(dict.fromkeys(entry["sourceIds"] + old["sourceIds"]))
+        entry["summary"] = entry["summary"] or old.get("summary", "")
+        entry["aliases"] = sorted(urls - {entry["url"]})
+
+
 def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -> list[dict]:
     source_order = [source["id"] for source in sources]
     news_sources = {source["id"] for source in sources if source.get("type") == "news"}
@@ -232,10 +247,11 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
     valid.sort(key=lambda item: item["publishedAt"], reverse=True)
     merged: list[dict] = []
     by_url: dict[str, dict] = {}
+    by_id: dict[str, dict] = {}
     by_title: dict[str, list[dict]] = {}
     for article in valid:
         key = title_key(article)
-        match = by_url.get(article["url"])
+        match = by_url.get(article["url"]) or by_id.get(article["id"])
         if not match and len(key) >= 8:
             for candidate in by_title.get(key, []):
                 left = datetime.fromisoformat(candidate["publishedAt"].replace("Z", "+00:00"))
@@ -244,40 +260,87 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
                     match = candidate
                     break
         if match:
-            match["firstSeenAt"] = min(match.get("firstSeenAt", match["publishedAt"]), article.get("firstSeenAt", article["publishedAt"]))
+            first_seen = article.get("firstSeenAt", article["publishedAt"])
+            if first_seen < match["firstSeenAt"]:
+                # Readers store IDs, so the copy they saw first keeps its ID.
+                match["id"], match["firstSeenAt"] = article["id"], first_seen
+            urls = {match["url"], article["url"], *match["aliases"], *article.get("aliases", [])}
             match["sourceIds"] = sorted(set(match["sourceIds"] + article["sourceIds"]), key=source_order.index)
             match["topics"] = ordered_topics(set(match["topics"] + article["topics"]))
             if link_quality(article["url"]) > link_quality(match["url"]):
                 match["url"] = article["url"]
             if not match.get("summary") and article.get("summary"):
                 match["summary"] = article["summary"]
+            match["aliases"] = sorted(urls - {match["url"]})
             by_url[article["url"]] = match
+            by_id[article["id"]] = match
         else:
             copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds", "topics")}
             copied["firstSeenAt"] = article.get("firstSeenAt", article["publishedAt"])
             copied["categories"] = article.get("categories", "")
+            copied["aliases"] = article.get("aliases", [])
             copied["sourceIds"] = [source_id for source_id in source_order if source_id in copied["sourceIds"]]
             merged.append(copied)
             by_url[copied["url"]] = copied
+            by_id[copied["id"]] = copied
             by_title.setdefault(key, []).append(copied)
-    section_counts = {section: 0 for section in SECTION_LIMITS}
-    kept = []
+    # Limit high-volume publishers per day so older and quieter sources survive.
+    allowed = []
     daily_counts: dict[tuple, int] = {}
+    source_counts: dict[str, int] = {}
+    reserved: set[int] = set()
     for article in merged:
         ids = set(article["sourceIds"])
         section = "economy-blog" if ids & economy_blogs else "economy" if ids & economy_sources else "news" if ids & news_sources else "reading"
-        # Limit high-volume publishers per day so older and quieter sources survive.
         day = datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=9))).date().isoformat()
         daily_limit = 20 if section in {"news", "economy"} else 30
         keys = [(section, source_id, day) for source_id in article["sourceIds"]]
         if all(daily_counts.get(key, 0) >= daily_limit for key in keys):
             continue
-        if section_counts[section] < SECTION_LIMITS[section]:
+        for key in keys:
+            daily_counts[key] = daily_counts.get(key, 0) + 1
+        if any(source_counts.get(source_id, 0) < MIN_PER_SOURCE for source_id in ids):
+            reserved.add(id(article))
+        for source_id in ids:
+            source_counts[source_id] = source_counts.get(source_id, 0) + 1
+        allowed.append((section, article))
+    room = dict(SECTION_LIMITS)
+    for section, article in allowed:
+        room[section] -= id(article) in reserved
+    kept = []
+    for section, article in allowed:
+        if id(article) in reserved:
             kept.append(article)
-            section_counts[section] += 1
-            for key in keys:
-                daily_counts[key] = daily_counts.get(key, 0) + 1
+        elif room[section] > 0:
+            room[section] -= 1
+            kept.append(article)
     return kept
+
+
+def read_feed(source: dict) -> tuple[list[dict], str]:
+    try:
+        entries = entries_from(fetch_xml(source["url"]), source)
+        return entries, "" if entries else "유효한 글 없음"
+    except urllib.error.HTTPError as exc:
+        return [], f"HTTP {exc.code}"
+    except NotAFeed:
+        return [], "RSS 대신 웹페이지 응답 (수집 차단 가능성)"
+    except (OSError, http.client.HTTPException) as exc:
+        reason = getattr(exc, "reason", exc)
+        return [], "시간 초과" if isinstance(reason, TimeoutError) else "연결 오류"
+    except ET.ParseError as exc:
+        return [], f"XML 오류 (행 {exc.position[0]})"
+    except Exception as exc:
+        print(f"{source['id']}: {exc!r}", file=sys.stderr)
+        return [], f"피드 처리 오류 ({type(exc).__name__})"
+
+
+def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
+    streak = {} if previous.get("ok") else previous
+    return {"id": sid, "ok": False, "count": 0, "error": error,
+            "lastSuccessAt": previous.get("lastSuccessAt"),
+            "failedSince": streak.get("failedSince", now),
+            "consecutiveFailures": streak.get("consecutiveFailures", 0) + 1}
 
 
 def main() -> int:
@@ -291,26 +354,32 @@ def main() -> int:
     health = []
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     previous_health = {item["id"]: item for item in old_doc.get("sourceHealth", [])}
-    first_seen = {item["url"]: item.get("firstSeenAt", item["publishedAt"]) for item in old_doc.get("articles", [])}
-    for source in sources:
-        try:
-            entries = entries_from(fetch_xml(source["url"]), source)
-            if not entries:
-                raise ValueError("no usable entries")
+    # map preserves source order even when responses finish out of order.
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for source, (entries, error) in zip(sources, pool.map(read_feed, sources)):
+            sid = source["id"]
+            if error:
+                failures.append(sid)
+                item = failed_health(sid, previous_health.get(sid, {}), checked_at, error)
+                health.append(item)
+                print(f"{sid}: {error}", file=sys.stderr)
+                if item["consecutiveFailures"] >= 8:
+                    print(f"::warning::Feed {sid} failed {item['consecutiveFailures']} times")
+                continue
             for entry in entries:
-                entry["firstSeenAt"] = first_seen.get(entry["url"], checked_at)
+                entry["firstSeenAt"] = checked_at
             incoming.extend(entries)
-            health.append({"id": source["id"], "ok": True, "count": len(entries), "lastSuccessAt": checked_at})
-            print(f"{source['name']}: {len(entries)} entries")
-        except Exception as exc:
-            failures.append(source["id"])
-            health.append({"id": source["id"], "ok": False, "count": 0, "lastSuccessAt": previous_health.get(source["id"], {}).get("lastSuccessAt"), "error": (f"HTTP {exc.code}: 제공처 응답 오류" if isinstance(exc, urllib.error.HTTPError) else "제공처 연결 또는 RSS 형식 확인 필요")})
-            print(f"{source['name']}: {exc}", file=sys.stderr)
+            health.append({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at})
+            print(f"{sid}: {len(entries)} entries")
     if not incoming or (args.require_all and failures):
         return 1
-    refreshed_urls = {article["url"] for article in incoming}
-    previous = [article for article in old_doc.get("articles", []) if article["url"] not in refreshed_urls]
+    carry_identity(incoming, old_doc.get("articles", []))
+    refreshed_ids = {article["id"] for article in incoming}
+    previous = [article for article in old_doc.get("articles", []) if article["id"] not in refreshed_ids]
     merged = merge_articles(previous, incoming, sources)
+    if not merged:
+        print("No articles within retention window", file=sys.stderr)
+        return 1
     retention_stats = []
     for source in sources:
         before = {article["url"] for article in previous + incoming if source["id"] in article["sourceIds"]}
@@ -320,20 +389,17 @@ def main() -> int:
     day = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
     history = [item for item in old_doc.get("retentionHistory", []) if item.get("day") != day][-13:]
     history.append({"day": day, "sources": retention_stats})
-    if incoming:
-        document = {
-            "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-            "sourceHealth": health,
-            "retentionStats": retention_stats,
-            "retentionHistory": history,
-            "sources": sources,
-            "articles": merged,
-        }
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Saved {len(merged)} articles ({len(failures)} failed feeds)")
-    else:
-        print(f"No change ({len(merged)} articles, {len(failures)} failed feeds)")
+    document = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "sourceHealth": health,
+        "retentionStats": retention_stats,
+        "retentionHistory": history,
+        "sources": sources,
+        "articles": merged,
+    }
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {len(merged)} articles ({len(failures)} failed feeds)")
     return 0
 
 

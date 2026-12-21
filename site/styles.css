@@ -267,3 +267,8 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 
 /* The moving pagination button must not become the browser scroll anchor. */
 .load-more { overflow-anchor: none; }
+
+.related { margin: .7rem 0; font-size: .875rem; }
+.related summary { cursor: pointer; font-weight: 600; }
+.related a { display: block; padding-top: .45rem; color: inherit; overflow-wrap: anywhere; }
+.related a:hover { text-decoration: underline; }
