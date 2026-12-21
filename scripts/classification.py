@@ -5,6 +5,8 @@ from pathlib import Path
 
 _RULES = json.loads(Path(__file__).with_name("topics.json").read_text(encoding="utf-8"))
 SECTIONS = _RULES["sections"]
+# File names of the topic feeds. Changing one breaks existing subscriptions.
+SLUGS = _RULES["slugs"]
 _PATTERNS = {name: re.compile(pattern, re.I) for name, pattern in _RULES["patterns"].items()}
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
 
@@ -41,6 +43,14 @@ def classify(sources, title, categories="", summary=""):
         return matches
     defaults = {topic for source in sources for topic in source.get("topics", [])}
     return [name for name in SECTIONS[section] if name in defaults]
+
+
+def sections_of(types):
+    """Lists that show an article. site/filters.js follows the same rule."""
+    found = {name or "reading" for name in types}
+    if found & {"economy", "economy-blog"}:
+        found.discard("reading")
+    return found
 
 
 def article_topics(title, source, categories="", summary=""):

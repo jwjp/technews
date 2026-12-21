@@ -72,3 +72,82 @@ test("sync retains offline edits, handles removal and rejects malformed links", 
   assert.deepEqual(mergeSnapshots(merged, snapshot(device()), validSavedArticle), merged);
   assert.throws(() => mergeSnapshots(merged, {...merged, savedArticles:[{...article,url:"javascript:x"}]}, validSavedArticle));
 });
+
+test("stories group visible articles and rank news by publisher", async () => {
+  const {state} = await import("../site/state.js");
+  const {groupStories, topStories} = await import("../site/filters.js");
+  const item = (id, source, story, hour) => ({...article, id, story, sourceIds:[source],
+    publishedAt:`2026-10-02T${hour}:00:00Z`});
+  const list = [item("a", "k1", "s", "09"), item("b", "k2", "s", "08"), item("c", "m", "s", "07"),
+    item("d", "k1", "t", "06"), item("e", "k2", "t", "05"), {...item("f", "m", undefined, "04")}];
+  const {leads, companions} = groupStories(list);
+  assert.deepEqual(leads.map(a => a.id), ["a", "d", "f"]);
+  assert.deepEqual(companions.get(list[0]).map(a => a.id), ["b", "c"]);
+  const previous = {...state};
+  try {
+    Object.assign(state, {articles:list, generatedAt:"2026-10-02T10:00:00Z", disabledSources:[], hiddenKeywords:"", view:"all",
+      sources:[{id:"k1",name:"한국 · 증권",type:"economy"},{id:"k2",name:"한국 · 경제",type:"economy"},{id:"m",name:"매일 · 경제",type:"economy"}]});
+    const top = topStories();
+    assert.deepEqual(top.news, []);
+    assert.deepEqual(top.economy.map(s => s.publishers), [["한국", "매일"]]);
+    state.disabledSources = ["m"];
+    assert.deepEqual(topStories().economy, []);
+    state.disabledSources = [];
+    state.generatedAt = "2026-10-05T10:00:00Z";
+    assert.deepEqual(topStories().economy, []);
+  } finally {
+    Object.assign(state, previous);
+  }
+});
+
+test("lists follow the section rule shared with the topic feeds", async () => {
+  const {state} = await import("../site/state.js");
+  const {isTechBlog, isNews, isEconomy, isEconomyBlog} = await import("../site/filters.js");
+  const previous = {...state};
+  try {
+    Object.assign(state, {disabledSources:[], sources:["reading", "news", "economy-blog", "economy"]
+      .map(type => ({id:type, type:type === "reading" ? undefined : type}))});
+    for (const {name, types, sections} of require("./section_cases.json")) {
+      const item = {...article, sourceIds:types};
+      const shown = Object.entries({reading:isTechBlog, news:isNews, "economy-blog":isEconomyBlog, economy:isEconomy})
+        .filter(([, matches]) => matches(item)).map(([section]) => section);
+      assert.deepEqual(shown.sort(), [...sections].sort(), name);
+    }
+  } finally {
+    Object.assign(state, previous);
+  }
+});
+
+// Run the worker with a fake network and cache.
+function loadWorker({fetch, put}) {
+  const vm = require("node:vm");
+  const handlers = {}, stored = new Map();
+  const cache = {addAll: async () => {}, put: put || (async (key, value) => { stored.set(key.url || key, value); })};
+  const caches = {open: async () => cache, match: async key => stored.get(key.url || key), keys: async () => []};
+  class Request { constructor(url) { this.url = new URL(url, "https://example.org/").href; this.method = "GET"; } }
+  const self = {addEventListener:(name, handler) => { handlers[name] = handler; }, skipWaiting() {},
+    clients:{claim() {}}, registration:{scope:"https://example.org/"}};
+  const code = require("node:fs").readFileSync("site/sw.js", "utf8").replace('"__ASSETS__"', "[]");
+  vm.runInNewContext(code, {self, caches, fetch, Request, URL, Promise, console:{warn() {}}});
+  return {
+    install: () => new Promise((resolve, reject) => handlers.install({waitUntil:work => work.then(resolve, reject)})),
+    request: url => new Promise((resolve, reject) => handlers.fetch({request:new Request(url), respondWith:work => work.then(resolve, reject)})),
+  };
+}
+
+test("worker stores lists on install and survives storage failures", async () => {
+  let online = true;
+  const fetch = async request => {
+    if (!online) throw new TypeError("offline");
+    return {ok:true, url:request.url, clone() { return this; }};
+  };
+  const worker = loadWorker({fetch});
+  await worker.install();
+  online = false;
+  assert.equal((await worker.request("https://example.org/data/articles.json")).url, "https://example.org/data/articles.json");
+  assert.equal((await worker.request("https://example.org/data/archive.json")).ok, true);
+  online = true;
+  const full = loadWorker({fetch, put:async () => { throw new Error("QuotaExceededError"); }});
+  await full.install();
+  assert.equal((await full.request("https://example.org/data/articles.json")).ok, true);
+});

@@ -124,3 +124,53 @@ export function relatedIndex(articles) {
       .sort((a,b) => b[1] - a[1]).slice(0, 3).map(([a]) => a);
   };
 }
+
+// Keep the first article of each story in the current order; the rest follow it.
+export function groupStories(articles) {
+  const leads = [];
+  const companions = new Map();
+  const leadOf = new Map();
+  for (const article of articles) {
+    const lead = typeof article.story === "string" ? leadOf.get(article.story) : undefined;
+    if (lead) {
+      companions.get(lead).push(article);
+      continue;
+    }
+    if (typeof article.story === "string") {
+      leadOf.set(article.story, article);
+      companions.set(article, []);
+    }
+    leads.push(article);
+  }
+  return { leads, companions };
+}
+
+export function publisher(id) {
+  return (state.sources.find((source) => source.id === id)?.name || id).split(" · ")[0];
+}
+
+// News carried by several publishers during the day before the last collection.
+export function topStories(limit = 5) {
+  const end = Date.parse(state.generatedAt);
+  const excluded = keywords(state.hiddenKeywords);
+  const recent = state.articles.filter((article) => typeof article.story === "string" && hasSource(article)
+    && (isNews(article) || isEconomy(article)) && end - Date.parse(article.publishedAt) <= 86400000
+    && !excluded.some((word) => searchText(article).includes(word)))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const { leads, companions } = groupStories(recent);
+  const result = { news: [], economy: [] };
+  for (const lead of leads) {
+    const articles = [lead, ...companions.get(lead)];
+    const ids = articles.flatMap((article) => article.sourceIds).filter((id) => !state.disabledSources.includes(id));
+    const publishers = [...new Set(ids.map(publisher))];
+    if (publishers.length < 2) continue;
+    const economy = articles.filter(isEconomy).length * 2 > articles.length;
+    result[economy ? "economy" : "news"].push({ articles, publishers });
+  }
+  for (const [key, stories] of Object.entries(result)) {
+    // Stable sort keeps newer stories first when the coverage is equal.
+    result[key] = stories.sort((a, b) => b.publishers.length - a.publishers.length
+      || b.articles.length - a.articles.length).slice(0, limit);
+  }
+  return result;
+}

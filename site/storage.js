@@ -15,11 +15,15 @@ export function restoreState() {
     for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
       if (typeof saved[key] === "string") state[key] = saved[key];
     }
+    for (const key of ["groupStories", "briefOpen"]) {
+      if (typeof saved[key] === "boolean") state[key] = saved[key];
+    }
   } catch {
     // A damaged browser setting should not prevent the feed from opening.
   }
   $("#sort-order").value = ["newest", "oldest", "balanced", "recommended"].includes(state.sort) ? state.sort : "newest";
   applyTheme();
+  $("#group-stories").checked = state.groupStories;
   $("#favorite-keywords").value = state.favoriteKeywords;
   $("#hidden-keywords").value = state.hiddenKeywords;
 }
@@ -41,6 +45,8 @@ export function saveState() {
       newsTopic: state.newsTopic,
       economyBlogTopic: state.economyBlogTopic,
       economyTopic: state.economyTopic,
+      groupStories: state.groupStories,
+      briefOpen: state.briefOpen,
     }));
   } catch {
     showToast("브라우저 저장 공간을 사용할 수 없습니다.");

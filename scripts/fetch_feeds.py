@@ -40,6 +40,7 @@ SECTION_LIMITS = {"reading": 2000, "news": 4000, "economy-blog": 1000, "economy"
 # Newest articles kept per source before the section limit applies, so that
 # monthly publishers are not pushed out by high-volume ones.
 MIN_PER_SOURCE = 20
+HOST_DELAY_SECONDS = 1
 
 
 class NotAFeed(ValueError):
@@ -313,6 +314,26 @@ def read_feed(source: dict) -> tuple[list[dict], str]:
         return [], f"피드 처리 오류 ({type(exc).__name__})"
 
 
+def read_feeds(sources: list[dict]) -> list[tuple[list[dict], str]]:
+    """Read different sites in parallel, but ask each site for one feed at a time."""
+    hosts: dict[str, list[int]] = {}
+    for position, source in enumerate(sources):
+        host = urllib.parse.urlsplit(source.get("url", "")).hostname or source["id"]
+        hosts.setdefault(host, []).append(position)
+    results: dict[int, tuple[list[dict], str]] = {}
+
+    def read_host(positions: list[int]) -> None:
+        for turn, position in enumerate(positions):
+            if turn:
+                time.sleep(HOST_DELAY_SECONDS)
+            results[position] = read_feed(sources[position])
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        # Start the longest queues first. list() re-raises errors from the workers.
+        list(pool.map(read_host, sorted(hosts.values(), key=len, reverse=True)))
+    return [results[position] for position in range(len(sources))]
+
+
 def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
     streak = {} if previous.get("ok") else previous
     return {"id": sid, "ok": False, "count": 0, "error": error,
@@ -333,23 +354,21 @@ def main() -> int:
     health = []
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     previous_health = {item["id"]: item for item in old_doc.get("sourceHealth", [])}
-    # map preserves source order even when responses finish out of order.
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        for source, (entries, error) in zip(sources, pool.map(read_feed, sources)):
-            sid = source["id"]
-            if error:
-                failures.append(sid)
-                item = failed_health(sid, previous_health.get(sid, {}), checked_at, error)
-                health.append(item)
-                print(f"{sid}: {error}", file=sys.stderr)
-                if item["consecutiveFailures"] >= 8:
-                    print(f"::warning::Feed {sid} failed {item['consecutiveFailures']} times")
-                continue
-            for entry in entries:
-                entry["firstSeenAt"] = checked_at
-            incoming.extend(entries)
-            health.append({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at})
-            print(f"{sid}: {len(entries)} entries")
+    for source, (entries, error) in zip(sources, read_feeds(sources)):
+        sid = source["id"]
+        if error:
+            failures.append(sid)
+            item = failed_health(sid, previous_health.get(sid, {}), checked_at, error)
+            health.append(item)
+            print(f"{sid}: {error}", file=sys.stderr)
+            if item["consecutiveFailures"] >= 8:
+                print(f"::warning::Feed {sid} failed {item['consecutiveFailures']} times")
+            continue
+        for entry in entries:
+            entry["firstSeenAt"] = checked_at
+        incoming.extend(entries)
+        health.append({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at})
+        print(f"{sid}: {len(entries)} entries")
     if not incoming or (args.require_all and failures):
         return 1
     carry_identity(incoming, old_doc.get("articles", []))

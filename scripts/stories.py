@@ -1,0 +1,119 @@
+"""Group articles that report the same news, using only their titles."""
+from collections import Counter, defaultdict
+from datetime import datetime
+import math
+import re
+
+WINDOW_HOURS = 48
+# A new article must closely match one member and resemble the story overall.
+BEST_MATCH = 0.5
+AVERAGE_MATCH = 0.4
+# One publisher often reuses a headline template for unrelated items.
+SAME_SOURCE_MATCH = 0.62
+
+_BRACKETS = re.compile(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】")
+_PART = re.compile(r"(\d+)\s*(?:부|편|화|주차|탄|회차|일차|장)(?![가-힣])|(?:#|part\s*|ep\.?\s*|vol\.?\s*)(\d+)|(\d+/\d+)", re.I)
+# Digests and photo captions mention many stories or none in particular.
+_SKIP = re.compile(r"^\s*\[(?:포토|사진|인사|부고|카드뉴스|표)\]|\s外\s*$|뉴스 종합|^(?:ask|tell) hn", re.I)
+_SUBJECT = re.compile(r"^\W*([^\s,]{2,20})(?:\s[^\s,]{1,12}){0,2},\s")
+_IDENTIFIER = re.compile(r"\bCVE-\d{4}-\d+", re.I)
+# Market updates look alike every day, so only the same session may match.
+_MARKET = re.compile(r"코스피|코스닥|증시|나스닥|환율|장중|마감|시황")
+MARKET_WINDOW_HOURS = 10
+
+
+def tokens(title: str) -> set[str]:
+    words = re.findall(r"[a-z0-9.]{2,}|[가-힣]+", _BRACKETS.sub(" ", title.lower()))
+    result = set()
+    for word in words:
+        if "가" <= word[0] <= "힣":
+            # Character pairs tolerate particles and compound spacing.
+            result.update(word[i:i + 2] for i in range(len(word) - 1))
+        else:
+            result.add(word.strip("."))
+    return result - {""}
+
+
+def parts(title: str) -> set[str]:
+    return {next(filter(None, groups)) for groups in _PART.findall(title)}
+
+
+def conflicts(a: str, b: str) -> bool:
+    """Tell apart headlines that differ only in who did it, or in the date of a daily column."""
+    left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
+    if left and right and left[1] not in b and right[1] not in a:
+        return True
+    numbers = [set(_IDENTIFIER.findall(title.upper())) for title in (a, b)]
+    if all(numbers) and not numbers[0] & numbers[1]:
+        return True
+    return a != b and re.sub(r"\d+", "", a) == re.sub(r"\d+", "", b)
+
+
+def group_stories(articles: list[dict], news_sources: set[str]) -> list[list[int]]:
+    """Return lists of article positions, oldest first, for stories with two or more articles."""
+    words = [tokens(item["title"]) for item in articles]
+    counts = Counter(word for group in words for word in group)
+    weight = {word: math.log(len(articles) / count) ** 2 for word, count in counts.items()}
+    size = [math.sqrt(sum(weight[word] for word in group)) for group in words]
+    sources = [set(item["sourceIds"]) for item in articles]
+    series = [parts(item["title"]) for item in articles]
+    hours = [datetime.fromisoformat(item["publishedAt"].replace("Z", "+00:00")).timestamp() / 3600 for item in articles]
+    common = max(20, len(articles) * 0.05)
+
+    def similarity(a: int, b: int) -> float:
+        # sorted() keeps floating point sums identical between runs.
+        shared = sum(weight[word] for word in sorted(words[a] & words[b]))
+        return shared / (size[a] * size[b]) if shared else 0.0
+
+    index: dict[str, list[int]] = defaultdict(list)
+    story_of: dict[int, list[int]] = {}
+    for current in sorted(range(len(articles)), key=lambda i: (hours[i], articles[i]["id"])):
+        if len(words[current]) < 4 or _SKIP.search(articles[current]["title"]):
+            continue
+        overlap: Counter = Counter()
+        for word in sorted(words[current]):
+            if counts[word] > common:
+                continue
+            for other in index[word]:
+                if hours[current] - hours[other] <= WINDOW_HOURS:
+                    overlap[other] += weight[word]
+            index[word].append(current)
+        best, chosen = 0.0, None
+        for other in overlap:
+            if series[current] != series[other]:
+                continue
+            score = similarity(current, other)
+            same_source = sources[current] & sources[other]
+            if score < (SAME_SOURCE_MATCH if same_source else BEST_MATCH) or score <= best:
+                continue
+            story = story_of[other]
+            titles = [articles[member]["title"] for member in (*story, current)]
+            # Measure from the oldest report, or a chain of matches could outgrow the window.
+            limit = MARKET_WINDOW_HOURS if any(map(_MARKET.search, titles)) else WINDOW_HOURS
+            if hours[current] - hours[story[0]] > limit:
+                continue
+            # Two posts in one blog are never two reports of the same news.
+            if any((sources[current] & sources[member]) - news_sources for member in story):
+                continue
+            if any(conflicts(titles[-1], title) for title in titles[:-1]):
+                continue
+            if sum(similarity(current, member) for member in story) / len(story) >= AVERAGE_MATCH:
+                best, chosen = score, story
+        if chosen is None:
+            chosen = []
+        chosen.append(current)
+        story_of[current] = chosen
+    unique = {id(story): story for story in story_of.values() if len(story) > 1}
+    return list(unique.values())
+
+
+def assign_stories(articles: list[dict], sources: list[dict]) -> None:
+    """Mark members with the ID of the oldest article in their story."""
+    for article in articles:
+        article.pop("story", None)
+    if not articles:
+        return
+    news_sources = {source["id"] for source in sources if source.get("type") in {"news", "economy"}}
+    for story in group_stories(articles, news_sources):
+        for position in story:
+            articles[position]["story"] = articles[story[0]]["id"]

@@ -7,9 +7,13 @@ import shutil
 from pathlib import Path
 
 if __package__:
-    from .classification import SECTIONS, reclassify
+    from .classification import SECTIONS, SLUGS, reclassify
+    from .feeds import write_feeds
+    from .stories import assign_stories
 else:
-    from classification import SECTIONS, reclassify
+    from classification import SECTIONS, SLUGS, reclassify
+    from feeds import write_feeds
+    from stories import assign_stories
 
 
 # Articles older than this load after the first screen.
@@ -36,6 +40,11 @@ def version_assets(target: Path) -> None:
     for path in target.glob("*.js"):
         code = path.read_text(encoding="utf-8")
         path.write_text(re.sub(r'(from "\./[\w-]+\.js)"', rf'\1?v={version}"', code), encoding="utf-8")
+    worker = target / "sw.js"
+    if worker.exists():
+        shell = ["./", *(f"./{path.name}?v={version}" for path in assets if path != worker)]
+        code = worker.read_text(encoding="utf-8").replace("__VERSION__", version)
+        worker.write_text(code.replace('"__ASSETS__"', json.dumps(shell)), encoding="utf-8")
     page = target / "index.html"
     if page.exists():
         html = page.read_text(encoding="utf-8")
@@ -57,6 +66,10 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
             if "sources" in data:
                 reclassify(data[name], data["sources"])
                 data["topicOptions"] = SECTIONS
+                assign_stories(data[name], data["sources"])
+                if data.get("generatedAt"):
+                    write_feeds(target / "feeds", data, SECTIONS, SLUGS)
+                    data["feedSlugs"] = SLUGS
             for article in data[name]:
                 article.pop("categories", None)
                 article.pop("aliases", None)

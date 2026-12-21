@@ -7,6 +7,12 @@
     <meta name="description" content="광고 없이 읽는 기술·경제 블로그와 뉴스. 관심 있는 글을 골라 읽고 저장하세요." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23203430'/%3E%3Cpath d='M7 9H25M7 16H25M7 23H19' stroke='white' stroke-width='3'/%3E%3C/svg%3E" />
     <title>모아읽기 — 기술·경제 글과 뉴스</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="alternate" type="application/rss+xml" title="모아읽기 · 기술 글" href="./feeds/reading.xml" />
+    <link rel="alternate" type="application/rss+xml" title="모아읽기 · 기술 뉴스" href="./feeds/news.xml" />
+    <link rel="alternate" type="application/rss+xml" title="모아읽기 · 경제 글" href="./feeds/economy-blog.xml" />
+    <link rel="alternate" type="application/rss+xml" title="모아읽기 · 경제 뉴스" href="./feeds/economy.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -89,9 +95,14 @@
         <main class="main-content" id="main-content">
           <div class="content-topline"><span class="topline-label">THE READING LIST</span><span class="topline-line"></span><span id="today-date"></span></div>
           <div class="content-title-row"><div><h2 id="view-title" tabindex="-1">기술 글</h2><p id="view-description">새로 올라온 기술 블로그와 커뮤니티 글을 둘러보세요.</p></div><span class="result-count" id="result-count">—</span></div>
+          <details class="brief" id="brief" hidden>
+            <summary>오늘의 주요 소식 <small>최근 24시간 동안 여러 매체가 다룬 뉴스</small></summary>
+            <div class="brief-columns" id="brief-columns"></div>
+          </details>
           <div class="toolbar" id="article-toolbar">
             <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="제목, 출처, 내용 검색" aria-label="글 검색" /></label>
             <div class="toolbar-actions">
+              <label class="interest-toggle"><input id="group-stories" type="checkbox" checked /><span>같은 소식 묶기</span></label>
               <label class="interest-toggle"><input id="interest-only" type="checkbox" /><span>관심 글만</span></label>
               <select id="sort-order" class="sort-select" aria-label="정렬 순서"><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
             </div>

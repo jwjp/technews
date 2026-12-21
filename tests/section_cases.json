@@ -1,0 +1,7 @@
+[
+  {"name": "blog only", "types": ["reading"], "sections": ["reading"]},
+  {"name": "blog and tech news", "types": ["reading", "news"], "sections": ["reading", "news"]},
+  {"name": "blog and economy blog", "types": ["reading", "economy-blog"], "sections": ["economy-blog"]},
+  {"name": "blog and economy news", "types": ["reading", "economy"], "sections": ["economy"]},
+  {"name": "tech and economy news", "types": ["news", "economy"], "sections": ["news", "economy"]}
+]

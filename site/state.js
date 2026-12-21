@@ -31,6 +31,8 @@ export const state = {
   newsTopic: "",
   economyBlogTopic: "",
   economyTopic: "",
+  groupStories: true,
+  briefOpen: true,
 };
 
 export const topicKeys = {

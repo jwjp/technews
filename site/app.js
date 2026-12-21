@@ -2,9 +2,12 @@ import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./s
 import { restoreState, saveState, savedArticles, validSavedArticle } from "./storage.js";
 import { make, applyTheme, showToast, formatDate } from "./ui.js";
 import { keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
-  filteredArticles, visibleTopics, relatedIndex } from "./filters.js";
+  filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, topStories } from "./filters.js";
 import { bindSync, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
+import { registerWorker } from "./pwa.js";
+
+let companions = new Map();
 
 function subscriptionIssue(title, body) {
   const url = new URL(`${REPOSITORY_URL}/issues/new`);
@@ -53,7 +56,28 @@ function toggleId(key, id) {
   (replacement || $("#view-title")).focus({ preventScroll: true });
 }
 
+function markRead(articles) {
+  const unread = articles.filter((article) => !state.readIds.includes(article.id));
+  if (!unread.length) return;
+  for (const { id } of unread) {
+    state.readIds.push(id);
+    recordChange(state, "readIds", id);
+  }
+  saveState();
+  setTimeout(render, 100);
+}
+
+function articleLink(article, text, onOpen) {
+  const link = make("a", "", text);
+  link.href = article.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.addEventListener("click", onOpen);
+  return link;
+}
+
 function articleCard(article, index, related) {
+  const others = companions.get(article) || [];
   const card = make("article", `article-card${state.readIds.includes(article.id) ? " is-read" : ""}`);
   card.dataset.articleId = article.id;
   const ordinal = make("span", "article-ordinal", String(index + 1).padStart(2, "0"));
@@ -67,19 +91,7 @@ function articleCard(article, index, related) {
   for (const topic of visibleTopics(article)) sources.append(make("span", "topic-pill", topic));
   top.append(sources, make("time", "article-date", formatDate(article.publishedAt)));
   const title = make("h3", "article-title");
-  const link = make("a", "", article.title);
-  link.href = article.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.addEventListener("click", () => {
-    if (!state.readIds.includes(article.id)) {
-      state.readIds.push(article.id);
-      recordChange(state, "readIds", article.id);
-      saveState();
-      setTimeout(render, 100);
-    }
-  });
-  title.append(link);
+  title.append(articleLink(article, article.title, () => markRead([article])));
   body.append(top, title);
   if (article.summary) body.append(make("p", "article-summary", article.summary));
   const bottom = make("div", "article-bottom");
@@ -92,23 +104,29 @@ function articleCard(article, index, related) {
   saveButton.setAttribute("aria-label", state.savedIds.includes(article.id) ? `${article.title} 저장 취소` : `${article.title} 저장`);
   saveButton.addEventListener("click", () => toggleId("savedIds", article.id));
   bottom.append(readButton, saveButton);
+  if (others.length) {
+    const group = make("details", "related story");
+    group.append(make("summary", "", `같은 소식 ${others.length}개 더 보기`));
+    for (const item of others) {
+      group.append(articleLink(item, `${publisher(item.sourceIds[0])} · ${item.title}`, () => markRead([item])));
+      if (state.readIds.includes(item.id)) group.lastChild.classList.add("is-read");
+    }
+    if ([article, ...others].some(({ id }) => !state.readIds.includes(id))) {
+      const all = make("button", "subtle-action", "모두 읽음으로 표시");
+      all.type = "button";
+      all.addEventListener("click", () => {
+        markRead([article, ...others]);
+        $("#view-title").focus({ preventScroll: true });
+      });
+      group.append(all);
+    }
+    body.append(group);
+  }
   if (related.length) {
     const group = make("details", "related");
     group.append(make("summary", "", "관련 글 " + related.length + "개"));
     for (const item of related) {
-      const anchor = make("a", "", item.title);
-      anchor.href = item.url;
-      anchor.target = "_blank";
-      anchor.rel = "noopener noreferrer";
-      anchor.addEventListener("click", () => {
-        if (!state.readIds.includes(item.id)) {
-          state.readIds.push(item.id);
-          recordChange(state, "readIds", item.id);
-          saveState();
-          setTimeout(render, 100);
-        }
-      });
-      group.append(anchor);
+      group.append(articleLink(item, item.title, () => markRead([item])));
     }
     body.append(group);
   }
@@ -191,9 +209,9 @@ function renderDiscovery() {
 function render() {
   const titles = {
     reading: ["기술 글", "새로 올라온 기술 블로그와 커뮤니티 글을 둘러보세요."],
-    news: ["기술 뉴스", "기술·개발·소프트웨어·보안·AI·자동차 뉴스를 골라 보세요."],
+    news: ["기술 뉴스", "AI·반도체·로봇·자동차·보안 등 분야별 뉴스를 골라 보세요."],
     "economy-blog": ["경제 글", "주식·경제·부동산을 다루는 블로그 글을 모았어요."],
-    economy: ["경제 뉴스", "주식·금융·부동산·경제·정책 소식을 골라 보세요."],
+    economy: ["경제 뉴스", "주식·부동산·금융·환율·정책 등 분야별 소식을 골라 보세요."],
     all: ["전체 글", "기술·경제 블로그와 뉴스를 시간순으로 모았어요."],
     unread: ["읽지 않은 글", "아직 만나지 않은 글을 모았어요."],
     new: ["새로 들어온 글", state.previousVisit ? "지난 방문 이후 수집된 글입니다." : "첫 방문입니다. 다음 방문부터 새 글을 모아 보여드려요."],
@@ -215,6 +233,10 @@ function render() {
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     }
+    const feed = group.querySelector(".topic-feed");
+    const slug = state.feedSlugs?.[state[topicKeys[state.view]]];
+    feed.hidden = !state.feedSlugs || state[topicKeys[state.view]] === "기타";
+    feed.href = `./feeds/${state.view}${slug ? `-${slug}` : ""}.xml`;
   }
   const available = state.articles.filter(hasSource);
   const read = new Set(state.readIds);
@@ -227,14 +249,16 @@ function render() {
   $("#count-saved").textContent = savedArticles().length.toLocaleString("ko-KR");
   $("#count-new").textContent = available.filter((article) => state.previousVisit && (article.firstSeenAt || article.publishedAt) > state.previousVisit).length.toLocaleString("ko-KR");
   $("#count-discover").textContent = state.candidates.length.toLocaleString("ko-KR");
+  renderBrief();
   if (discovering) {
     $("#filter-summary").hidden = true;
     $("#load-more").hidden = true;
     renderDiscovery();
     return;
   }
-  const articles = filteredArticles();
-  $("#result-count").textContent = `${articles.length.toLocaleString("ko-KR")}개의 글`;
+  const matches = filteredArticles();
+  const articles = visibleStories(matches);
+  $("#result-count").textContent = `${matches.length.toLocaleString("ko-KR")}개의 글${articles.length < matches.length ? ` · 소식 ${articles.length.toLocaleString("ko-KR")}건` : ""}`;
   const summary = $("#filter-summary");
   const filters = [];
   if (state.sort === "recommended") filters.push("관심 키워드, 저장한 분야, 읽지 않은 글 순으로 우선 표시");
@@ -257,6 +281,42 @@ function render() {
   $("#load-more").hidden = articles.length <= state.visibleCount;
 }
 
+// Saved articles were chosen one by one, so they stay separate.
+function visibleStories(articles) {
+  if (!state.groupStories || state.view === "saved") {
+    companions = new Map();
+    return articles;
+  }
+  const stories = groupStories(articles);
+  companions = stories.companions;
+  return stories.leads;
+}
+
+function renderBrief() {
+  const panel = $("#brief");
+  const stories = ["saved", "discover"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories();
+  panel.hidden = !stories.news.length && !stories.economy.length;
+  if (panel.hidden) return;
+  panel.open = state.briefOpen;
+  const columns = $("#brief-columns");
+  columns.replaceChildren();
+  for (const [key, label] of [["news", "기술"], ["economy", "경제"]]) {
+    if (!stories[key].length) continue;
+    const column = make("div");
+    column.append(make("h3", "", label));
+    const list = make("ol");
+    for (const { articles, publishers } of stories[key]) {
+      const item = make("li", state.readIds.includes(articles[0].id) ? "is-read" : "");
+      const count = make("small", "", `매체 ${publishers.length}곳`);
+      count.title = publishers.join(", ");
+      item.append(articleLink(articles[0], articles[0].title, () => markRead([articles[0]])), count);
+      list.append(item);
+    }
+    column.append(list);
+    columns.append(column);
+  }
+}
+
 function appendArticleBatch(articles, start, end) {
   const container = $("#articles");
   const related = relatedIndex(articles);
@@ -272,7 +332,7 @@ function appendArticleBatch(articles, start, end) {
 }
 
 function loadMoreArticles(event) {
-  const articles = filteredArticles();
+  const articles = visibleStories(filteredArticles());
   const start = state.visibleCount;
   if (start >= articles.length) return;
   const top = window.scrollY;
@@ -311,6 +371,11 @@ function setupTopics(options) {
       });
       group.append(button);
     }
+    const feed = make("a", "topic-feed", "RSS ↗");
+    feed.title = "선택한 분야를 다른 RSS 리더에서 구독";
+    feed.target = "_blank";
+    feed.rel = "noopener";
+    group.append(feed);
     container.append(group);
   }
 }
@@ -334,6 +399,12 @@ function bindEvents() {
     searchTimer = setTimeout(render, 150);
   });
   $("#sort-order").addEventListener("change", (event) => { state.sort = event.target.value; state.visibleCount = PAGE_SIZE; saveState(); render(); });
+  $("#group-stories").addEventListener("change", (event) => { state.groupStories = event.target.checked; state.visibleCount = PAGE_SIZE; saveState(); render(); });
+  $("#brief").addEventListener("toggle", (event) => {
+    if (state.briefOpen === event.target.open) return;
+    state.briefOpen = event.target.open;
+    saveState();
+  });
   $("#interest-only").addEventListener("change", (event) => {
     if (event.target.checked && !keywords(state.favoriteKeywords).length) {
       event.target.checked = false;
@@ -417,6 +488,7 @@ function showArticleCount() {
 }
 
 async function init() {
+  registerWorker();
   restoreState();
   bindEvents();
   $("#today-date").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date());
@@ -427,6 +499,7 @@ async function init() {
     if (!Array.isArray(data.articles) || !Array.isArray(data.sources)) throw new Error("피드 형식이 올바르지 않습니다.");
     state.articles = data.articles;
     state.sources = data.sources;
+    state.feedSlugs = data.feedSlugs;
     // A cached index from before the migration may still use the old fields.
     const tech = ["기술", "개발", "소프트웨어", "보안", "AI", "자동차"];
     const economy = ["주식", "금융", "부동산", "경제", "정책"];
@@ -448,7 +521,7 @@ async function init() {
     }
     state.generatedAt = data.generatedAt;
     showArticleCount();
-    $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상` : "수집 상태 확인 중"}`;
+    $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상` : "수집 상태 확인 중"}${navigator.onLine === false ? " · 오프라인" : ""}`;
     bindSync(state, validSavedArticle, saveState, render);
     renderSources();
     render();

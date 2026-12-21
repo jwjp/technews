@@ -272,3 +272,26 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 .related summary { cursor: pointer; font-weight: 600; }
 .related a { display: block; padding-top: .45rem; color: inherit; overflow-wrap: anywhere; }
 .related a:hover { text-decoration: underline; }
+
+.topic-feed { margin-left: auto; padding: 4px 2px; color: var(--muted); font-size: 11px; text-decoration: none; }
+.topic-feed:hover { color: var(--accent); }
+.topic-feed[hidden] { display: none; }
+
+.brief { margin-bottom: 18px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.brief summary { cursor: pointer; font-size: 14px; font-weight: 700; }
+.brief summary small { margin-left: 6px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.brief-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 28px; }
+.brief h3 { margin: 14px 0 6px; color: var(--accent); font-size: 12px; }
+.brief ol { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.5; }
+.brief li { padding: 4px 0; overflow-wrap: anywhere; }
+.brief li a { color: var(--ink); text-decoration: none; }
+.brief li a:hover { text-decoration: underline; }
+.brief li small { margin-left: 6px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.brief li.is-read a { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .toolbar-actions { flex-wrap: wrap; }
+}
+
+.related a.is-read { color: var(--muted); }
+.story .subtle-action { margin-top: 10px; }
