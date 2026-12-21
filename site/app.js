@@ -4,6 +4,7 @@ import { make, applyTheme, showToast, formatDate } from "./ui.js";
 import { keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
   filteredArticles, relatedIndex } from "./filters.js";
 import { bindSync, recordChange } from "./sync.js";
+import { fetchArchive } from "./archive.js";
 
 function subscriptionIssue(title, body) {
   const url = new URL(`${REPOSITORY_URL}/issues/new`);
@@ -366,20 +367,33 @@ function bindEvents() {
 
 // The published site splits older articles off so the first screen opens sooner.
 async function loadArchive() {
+  const status = $("#archive-status");
+  const retry = $("#archive-retry");
+  if (retry.disabled) return;
+  retry.disabled = true;
+  $("#archive-message").textContent = "지난 글을 불러오는 중입니다.";
+  let articles;
   try {
-    const response = await fetch("./data/archive.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    const known = new Set(state.articles.map((article) => article.id));
-    state.articles = [...state.articles, ...data.articles.filter((article) => !known.has(article.id))];
-    state.savedArticles = savedArticles();
-    saveState();
-    showArticleCount();
-    render();
+    articles = await fetchArchive(state.generatedAt);
   } catch (error) {
-    showToast("지난 글을 불러오지 못했습니다. 새로고침해 주세요.");
-    console.error(error);
+    status.hidden = false;
+    $("#archive-message").textContent = "최근 글만 표시 중입니다. 다시 시도해도 지난 글이 보이지 않으면 페이지를 새로고침하세요.";
+    console.warn(error);
+    return;
+  } finally {
+    retry.disabled = false;
   }
+  status.hidden = true;
+  const known = new Set(state.articles.map(article => article.id));
+  for (const article of articles) {
+    if (known.has(article.id)) continue;
+    known.add(article.id);
+    state.articles.push(article);
+  }
+  state.savedArticles = savedArticles();
+  saveState();
+  showArticleCount();
+  render();
 }
 
 function showArticleCount() {
@@ -418,7 +432,10 @@ async function init() {
     bindSync(state, validSavedArticle, saveState, render);
     renderSources();
     render();
-    if (data.hasArchive) loadArchive();
+    if (data.hasArchive) {
+      $("#archive-retry").addEventListener("click", loadArchive);
+      loadArchive();
+    }
   } catch (error) {
     $("#articles").replaceChildren(make("p", "load-error", "글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요."));
     $("#article-count").textContent = "피드를 불러오지 못했습니다";

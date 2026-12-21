@@ -18,7 +18,6 @@ jobs:
     permissions:
       contents: write
     outputs:
-      changed: ${{ steps.apply.outputs.changed }}
       result: ${{ steps.apply.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,30 +47,42 @@ jobs:
           done
           exit 1
 
-  finish:
+  publish:
     needs: manage
+    # Also publish on retries where the request already changed main.
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+      issues: write
+
+  finish:
+    needs: [manage, publish]
+    if: always() && needs.manage.result == 'success'
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       issues: write
     steps:
-      - name: Refresh and publish the feed
-        if: needs.manage.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
-      - name: Report result and close request
+      - name: Close only after a successful Pages deployment
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           RESULT: ${{ needs.manage.outputs.result }}
+          PUBLISHED: ${{ needs.publish.outputs.published }}
         run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$PUBLISHED" != success ]]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" \
+              --body "구독 목록은 처리했지만 배포 성공을 확인하지 못했습니다. 이슈를 열어 둡니다. [실행 기록]($run_url)"
+            exit 1
+          fi
           case "$RESULT" in
-            subscribed) message="공통 구독 목록에 추가했습니다. 글 목록은 갱신 작업이 끝나면 반영됩니다." ;;
-            unsubscribed) message="공통 구독 목록에서 제거했습니다. 글 목록은 갱신 작업이 끝나면 반영됩니다." ;;
+            subscribed) message="공통 구독 목록에 추가했습니다." ;;
+            unsubscribed) message="공통 구독 목록에서 제거했습니다." ;;
             already-subscribed) message="이미 공통 구독 목록에 있습니다." ;;
             already-unsubscribed) message="이미 공통 구독 목록에서 제거되었습니다." ;;
             *) exit 1 ;;
           esac
-          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$message"
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$message [배포 완료]($run_url)"
           gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY"

@@ -37,13 +37,14 @@ def version_assets(target: Path) -> None:
         page.write_text(re.sub(r'(\./[\w-]+\.(?:js|css))\?v=[\w-]+', rf'\1?v={version}', html), encoding="utf-8")
 
 
-def build(source: Path, target: Path) -> None:
+def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
     shutil.copytree(source, target, ignore=shutil.ignore_patterns("data"))
     version_assets(target)
     (target / "data").mkdir()
     for name in ("articles", "candidates"):
         filename = f"{name}.json"
-        data = json.loads((source / "data" / filename).read_bytes())
+        raw = articles if name == "articles" and articles is not None else (source / "data" / filename).read_bytes()
+        data = json.loads(raw)
         if not isinstance(data[name], list):
             raise ValueError(filename)
         if name == "articles":
@@ -53,7 +54,7 @@ def build(source: Path, target: Path) -> None:
                 article.pop("aliases", None)
             data[name], older = split_articles(data[name])
             data["hasArchive"] = bool(older)
-            write_json(target / "data" / "archive.json", {"articles": older})
+            write_json(target / "data" / "archive.json", {"generatedAt": data.get("generatedAt"), "articles": older})
         else:
             data.pop("archive", None)
         write_json(target / "data" / filename, data)

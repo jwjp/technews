@@ -6,6 +6,19 @@ on:
   schedule:
     - cron: "17 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
+    inputs:
+      restore_date:
+        description: "백업에서 다시 수집할 날짜 (YYYY-MM-DD, 한국 시간, 기본값은 최신 데이터)"
+        required: false
+        type: string
+      allow_large_drop:
+        description: "기사 수 30% 이상 감소 허용 (원인 확인 후 선택)"
+        type: boolean
+        default: false
+  workflow_call:
+    outputs:
+      published:
+        value: ${{ jobs.deploy.outputs.published }}
 
 concurrency:
   group: technews-pages
@@ -27,14 +40,23 @@ jobs:
         run: |
           python -m unittest discover -s tests
           node --test tests/*.cjs
-      - name: Load collected articles
-        run: bash scripts/checkpoint.sh load
+      - name: Load checkpoint and keep daily backup
+        env:
+          RESTORE_DATE: ${{ inputs.restore_date }}
+        run: python scripts/checkpoint.py load --prepare --restore "$RESTORE_DATE"
       - name: Refresh feed index
-        run: python scripts/fetch_feeds.py
+        env:
+          ALLOW_DROP: ${{ inputs.allow_large_drop }}
+        run: |
+          if [[ "$ALLOW_DROP" == true ]]; then
+            python scripts/fetch_feeds.py --allow-large-drop
+          else
+            python scripts/fetch_feeds.py
+          fi
       - name: Build compact Pages artifact
         run: python scripts/build_site.py
       - name: Save collected articles
-        run: bash scripts/checkpoint.sh save
+        run: python scripts/checkpoint.py save
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -52,7 +74,7 @@ jobs:
         with:
           ref: main
       - name: Load collected articles
-        run: bash scripts/checkpoint.sh load
+        run: python scripts/checkpoint.py load
       - name: Report persistent failures
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,6 +91,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.deployment.outcome }}
     permissions:
       pages: write
       id-token: write

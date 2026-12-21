@@ -346,6 +346,7 @@ def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--require-all", action="store_true", help="Fail if any feed fails")
+    parser.add_argument("--allow-large-drop", action="store_true", help="Accept a verified drop of 30%% or more")
     args = parser.parse_args()
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     old_doc = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"articles": []}
@@ -379,6 +380,11 @@ def main() -> int:
     merged = merge_articles(previous, incoming, sources)
     if not merged:
         print("No articles within retention window", file=sys.stderr)
+        return 1
+    before_count = len(old_doc.get("articles", []))
+    if len(merged) * 10 <= before_count * 7 and not args.allow_large_drop:
+        print(f"::error::Article count dropped from {before_count} to {len(merged)}. "
+              "Checkpoint unchanged. Review sources and retention before overriding.", file=sys.stderr)
         return 1
     retention_stats = []
     for source in sources:

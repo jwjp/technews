@@ -96,6 +96,10 @@
               <select id="sort-order" class="sort-select" aria-label="정렬 순서"><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
             </div>
           </div>
+          <div id="archive-status" role="status" hidden>
+            <span class="field-help" id="archive-message"></span>
+            <button type="button" class="text-action" id="archive-retry">지난 글 다시 불러오기</button>
+          </div>
           <div id="news-topics" class="news-topics" aria-label="뉴스 분야" hidden>
             <span class="news-topics-label">분야별 보기</span>
             <button class="topic-button active" data-topic="" type="button" aria-pressed="true">전체</button>

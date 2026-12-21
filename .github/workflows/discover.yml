@@ -26,7 +26,7 @@ jobs:
           python -m unittest discover -s tests
           node --test tests/*.cjs
       - name: Load collected articles
-        run: bash scripts/checkpoint.sh load
+        run: python scripts/checkpoint.py load
       - name: Check and rank candidate feeds
         run: python scripts/discover_sources.py
       - name: Build compact Pages artifact

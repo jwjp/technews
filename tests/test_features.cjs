@@ -4,6 +4,22 @@ const assert = require("node:assert/strict");
 const article = { id:"a", title:"클라우드 서버 배포", publishedAt:"2026-10-01T00:00:00Z",
   sourceIds:["one"], topics:["기술"], url:"https://example.org/", summary:"" };
 
+test("archive retries temporary errors and rejects mixed snapshots", async () => {
+  const {fetchArchive} = await import("../site/archive.js");
+  const delays = [];
+  const response = generatedAt => ({ok:true, json:async () => ({generatedAt, articles:[article]})});
+  const attempts = [{ok:false, status:503}, response("old"), response("new")];
+  const loaded = await fetchArchive("new", async () => attempts.shift(), async ms => delays.push(ms));
+  assert.deepEqual(delays, [1000, 3000]);
+  assert.deepEqual(loaded, [article]);
+  let calls = 0;
+  await assert.rejects(fetchArchive("new", async () => {
+    calls++;
+    throw Error("offline");
+  }, async () => {}), /offline/);
+  assert.equal(calls, 3);
+});
+
 test("recommendations and nearby articles respect filtering", async () => {
   const {state} = await import("../site/state.js");
   const {filteredArticles, relatedIndex} = await import("../site/filters.js");
