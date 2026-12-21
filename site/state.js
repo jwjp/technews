@@ -33,6 +33,10 @@ export const state = {
   economyTopic: "",
   groupStories: true,
   briefOpen: true,
+  mobileBriefOpen: false,
+  compact: false,
+  collapsed: false,
+  fontSize: "normal",
 };
 
 export const topicKeys = {

@@ -40,6 +40,43 @@ async function check(browser) {
   const reads = () => page.evaluate(() => JSON.parse(localStorage.getItem("moaread-state-v1")).readIds.length);
   await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
   await ready();
+  assert.ok(await page.locator(".article-card").first().evaluate(
+    element => element.getBoundingClientRect().top < 450), "First article should appear on the first mobile screen");
+  assert.equal(await page.locator("#brief").evaluate(element => element.open), false);
+  await page.locator("#brief summary").click();
+  await page.reload();
+  await ready();
+  assert.equal(await page.locator("#brief").evaluate(element => element.open), true);
+  await page.locator("#brief summary").click();
+  await page.locator(".article-card .save-action").first().click();
+  assert.equal(await page.locator("#count-saved").innerText(), "1");
+  await page.locator("#toast button").click();
+  assert.equal(await page.locator("#count-saved").innerText(), "0");
+  await page.locator(".search-box").click();
+  await page.locator("#search-input").fill("zzzz-no-matching-article");
+  await page.waitForFunction(() => document.querySelector("#result-count").textContent.startsWith("0개"));
+  await page.locator(".empty-state button").click();
+  await page.locator(".mobile-bar [data-panel='settings']").click();
+  assert.equal(await page.locator("#settings").evaluate(element => element.open), true);
+  await page.locator("#font-size").selectOption("large");
+  await page.locator("#settings .close").click();
+  await page.locator("#density").click();
+  await page.locator("#theme-toggle").click();
+  await page.reload();
+  await ready();
+  assert.deepEqual(await page.evaluate(() => [
+    document.body.dataset.size, document.body.classList.contains("compact"),
+    document.documentElement.dataset.theme]), ["large", true, "dark"]);
+  await page.locator("#density").click();
+  await page.locator("#theme-toggle").click();
+  await page.locator(".mobile-bar [data-panel='library']").click();
+  await page.locator("#library [data-go='saved']").click();
+  assert.equal(await page.locator("#view-title").innerText(), "저장한 글");
+  await page.locator("[data-view='reading']").click();
+  await page.locator("#health").click();
+  assert.equal(await page.locator("#sources").evaluate(element => element.open), true);
+  assert.ok(await page.locator("#source-list .source-row").count() > 0);
+  await page.locator("#sources .close").click();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();

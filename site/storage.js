@@ -3,6 +3,7 @@ import { applyTheme, showToast } from "./ui.js";
 export function restoreState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (["normal", "small", "large"].includes(saved.fontSize)) state.fontSize = saved.fontSize;
     if (Array.isArray(saved.changes)) {
       state.changes = new Map(saved.changes.filter(pair => Array.isArray(pair) &&
         typeof pair[0] === "string" && Number.isSafeInteger(pair[1])));
@@ -15,7 +16,7 @@ export function restoreState() {
     for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
       if (typeof saved[key] === "string") state[key] = saved[key];
     }
-    for (const key of ["groupStories", "briefOpen"]) {
+    for (const key of ["groupStories", "briefOpen", "mobileBriefOpen", "compact", "collapsed"]) {
       if (typeof saved[key] === "boolean") state[key] = saved[key];
     }
   } catch {
@@ -39,7 +40,9 @@ export function saveState() {
       savedIds: state.savedIds,
       savedArticles: state.savedArticles,
       lastVisit: state.lastVisit || state.previousVisit,
+      compact: state.compact, collapsed: state.collapsed, fontSize: state.fontSize,
       theme: state.theme,
+      mobileBriefOpen: state.mobileBriefOpen,
       sort: state.sort,
       readingTopic: state.readingTopic,
       newsTopic: state.newsTopic,

@@ -23,6 +23,17 @@ class UpdateTests(unittest.TestCase):
                 self.assertEqual(feed.read_feed({"url": "https://example.com"})[1], prefix)
                 self.assertEqual(request.call_count, 2)
 
+    def test_curl_recovers_a_feed_blocked_for_python_on_cloud_runner(self):
+        xml = b"<rss><channel><item><title>Recovered</title></item></channel></rss>"
+        with patch.object(feed.urllib.request, "urlopen",
+                          side_effect=HTTPError("url", 403, "", {}, None)), \
+                patch.object(feed.subprocess, "run",
+                             return_value=type("Result", (), {"stdout": xml})()) as curl:
+            root = feed.fetch_xml("https://www.hankyung.com/feed/finance")
+            self.assertEqual(root.findtext(".//title"), "Recovered")
+            self.assertEqual(curl.call_count, 1)
+            self.assertIn("--max-filesize", curl.call_args.args[0])
+
     def test_malformed_xml_and_empty_feed(self):
         with patch.object(feed, "fetch_xml", side_effect=lambda url: ET.fromstring(url)):
             self.assertIn("XML", feed.read_feed({"url": "<rss>"})[1])

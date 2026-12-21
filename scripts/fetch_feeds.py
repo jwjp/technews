@@ -11,6 +11,7 @@ import http.client
 from html.parser import HTMLParser
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -37,6 +38,8 @@ DC = "{http://purl.org/dc/elements/1.1/}"
 TRACKING_KEYS = {"fbclid", "gclid", "igshid", "mc_cid", "mc_eid", "source"}
 AGGREGATOR_HOSTS = {"velopers.kr", "www.velopers.kr", "news.hada.io", "indieblog.net", "www.indieblog.net"}
 MAX_FEED_BYTES = 5_000_000
+CURL_FALLBACK_HOSTS = {"www.etnews.com", "rss.etnews.com", "www.hankyung.com",
+                       "mss.go.kr", "www.mss.go.kr"}
 MAX_AGE_DAYS = 180
 SECTION_LIMITS = {"reading": 2000, "news": 4000, "economy-blog": 1000, "economy": 4000}
 # Newest articles kept per source before the section limit applies, so that
@@ -131,6 +134,28 @@ def fetch_xml(url: str) -> ET.Element:
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
                 data = response.read(MAX_FEED_BYTES + 1)
+        except (urllib.error.URLError, TimeoutError) as original_error:
+            # Some publishers reject Python's HTTP client on GitHub runners,
+            # while their public RSS still responds to curl from the same runner.
+            if urllib.parse.urlsplit(url).hostname not in CURL_FALLBACK_HOSTS:
+                if attempt:
+                    raise original_error
+                time.sleep(1)
+                continue
+            try:
+                result = subprocess.run(
+                    ["curl", "-4", "-f", "-L", "-sS", "--connect-timeout", "8",
+                     "--max-time", "25", "--max-filesize", str(MAX_FEED_BYTES), url],
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    timeout=30,
+                )
+                data = result.stdout
+            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                if attempt:
+                    raise original_error
+                time.sleep(1)
+                continue
+        try:
             if len(data) > MAX_FEED_BYTES:
                 raise ValueError("feed exceeds 5 MB")
             if re.match(rb"(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+html|html)\b", data[:500], re.IGNORECASE):

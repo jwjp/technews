@@ -16,10 +16,16 @@ export function formatDate(iso) {
   return Number.isNaN(date.valueOf()) ? "날짜 미상" : new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(date);
 }
 
-export function showToast(message) {
+export function showToast(message, undo) {
   const toast = $("#toast");
   toast.textContent = message;
+  if (undo) {
+    const button = make("button", "", "실행 취소");
+    button.onclick = () => { toast.classList.remove("visible"); undo(); };
+    toast.append(button);
+  }
+  ($("dialog[open]") || document.body).append(toast);
   toast.classList.add("visible");
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove("visible"), 3000);
+  showToast.timer = setTimeout(() => { toast.classList.remove("visible"); toast.replaceChildren(); }, 5000);
 }
