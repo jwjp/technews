@@ -130,19 +130,10 @@ def fetch_xml(url: str) -> ET.Element:
         url,
         headers={"User-Agent": "TechNewsPersonalReader/1.0 (RSS reader; https://github.com/jwjp/technews)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},
     )
+    curl_first = urllib.parse.urlsplit(url).hostname in CURL_FALLBACK_HOSTS
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(request, timeout=25) as response:
-                data = response.read(MAX_FEED_BYTES + 1)
-        except (urllib.error.URLError, TimeoutError) as original_error:
-            # Some publishers reject Python's HTTP client on GitHub runners,
-            # while their public RSS still responds to curl from the same runner.
-            if urllib.parse.urlsplit(url).hostname not in CURL_FALLBACK_HOSTS:
-                if attempt:
-                    raise original_error
-                time.sleep(1)
-                continue
-            try:
+            if curl_first:
                 result = subprocess.run(
                     ["curl", "-4", "-f", "-L", "-sS", "--connect-timeout", "8",
                      "--max-time", "25", "--max-filesize", str(MAX_FEED_BYTES), url],
@@ -150,9 +141,24 @@ def fetch_xml(url: str) -> ET.Element:
                     timeout=30,
                 )
                 data = result.stdout
-            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            else:
+                with urllib.request.urlopen(request, timeout=25) as response:
+                    data = response.read(MAX_FEED_BYTES + 1)
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as original_error:
+            if curl_first:
+                print(f"{url}: curl failed ({type(original_error).__name__}: "
+                      f"{getattr(original_error, 'returncode', '')})", file=sys.stderr)
+                try:
+                    with urllib.request.urlopen(request, timeout=12) as response:
+                        data = response.read(MAX_FEED_BYTES + 1)
+                except (OSError, http.client.HTTPException):
+                    if attempt:
+                        raise
+                    time.sleep(1)
+                    continue
+            else:
                 if attempt:
-                    raise original_error
+                    raise
                 time.sleep(1)
                 continue
         try:
