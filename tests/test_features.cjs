@@ -20,6 +20,27 @@ test("archive retries temporary errors and rejects mixed snapshots", async () =>
   assert.equal(calls, 3);
 });
 
+test("four independent filters respect the displayed section on a shared article", async () => {
+  const {state} = await import("../site/state.js");
+  const {filteredArticles, visibleTopics} = await import("../site/filters.js");
+  const shared = {...article, sourceIds:["n", "e"], topics:["보안", "정책"],
+    topicsBySection:{news:["보안"], economy:["정책"]}};
+  const previous = {...state};
+  try {
+    Object.assign(state, {articles:[shared], sources:[{id:"n",type:"news"},{id:"e",type:"economy"}],
+      view:"news", readingTopic:"모바일", newsTopic:"보안", economyTopic:"정책", economyBlogTopic:"부동산"});
+    assert.deepEqual(filteredArticles(), [shared]);
+    assert.deepEqual(visibleTopics(shared), ["보안"]);
+    state.view = "economy";
+    assert.deepEqual(filteredArticles(), [shared]);
+    assert.deepEqual(visibleTopics(shared), ["정책"]);
+    state.economyTopic = "보안";
+    assert.deepEqual(filteredArticles(), []);
+  } finally {
+    Object.assign(state, previous);
+  }
+});
+
 test("recommendations and nearby articles respect filtering", async () => {
   const {state} = await import("../site/state.js");
   const {filteredArticles, relatedIndex} = await import("../site/filters.js");

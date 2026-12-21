@@ -1,8 +1,8 @@
-import { $, state, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./state.js";
+import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./state.js";
 import { restoreState, saveState, savedArticles, validSavedArticle } from "./storage.js";
 import { make, applyTheme, showToast, formatDate } from "./ui.js";
 import { keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
-  filteredArticles, relatedIndex } from "./filters.js";
+  filteredArticles, visibleTopics, relatedIndex } from "./filters.js";
 import { bindSync, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
 
@@ -64,9 +64,7 @@ function articleCard(article, index, related) {
     const source = state.sources.find((item) => item.id === id);
     sources.append(make("span", "source-pill", source?.name || article.sourceNames?.[id] || "이전 구독 소스"));
   }
-  if ((article.topics || []).length) {
-    for (const topic of article.topics || []) sources.append(make("span", "topic-pill", topic));
-  }
+  for (const topic of visibleTopics(article)) sources.append(make("span", "topic-pill", topic));
   top.append(sources, make("time", "article-date", formatDate(article.publishedAt)));
   const title = make("h3", "article-title");
   const link = make("a", "", article.title);
@@ -205,19 +203,18 @@ function render() {
   $("#view-title").textContent = titles[state.view][0];
   $("#view-description").textContent = titles[state.view][1];
   document.querySelectorAll(".nav-item").forEach((item) => { item.classList.toggle("active", item.dataset.view === state.view); item.setAttribute("aria-current", item.dataset.view === state.view ? "page" : "false"); });
-  $("#news-topics").hidden = !["news", "reading"].includes(state.view);
-  $("#economy-blog-topics").hidden = state.view !== "economy-blog";
-  $("#economy-topics").hidden = state.view !== "economy";
   const discovering = state.view === "discover";
   $("#article-toolbar").hidden = discovering;
   $("#discover-panel").hidden = !discovering;
   $("#articles").hidden = discovering;
-  for (const [selector, selected] of [["#news-topics", state.newsTopic], ["#economy-blog-topics", state.economyBlogTopic], ["#economy-topics", state.economyTopic]]) {
-    document.querySelectorAll(`${selector} .topic-button`).forEach((button) => {
-      const active = button.dataset.topic === selected;
+  for (const group of $("#section-topics").children) {
+    group.hidden = group.dataset.section !== state.view;
+    if (group.hidden) continue;
+    for (const button of group.querySelectorAll(".topic-button")) {
+      const active = button.dataset.topic === state[topicKeys[state.view]];
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
-    });
+    }
   }
   const available = state.articles.filter(hasSource);
   const read = new Set(state.readIds);
@@ -242,9 +239,8 @@ function render() {
   const filters = [];
   if (state.sort === "recommended") filters.push("관심 키워드, 저장한 분야, 읽지 않은 글 순으로 우선 표시");
   if (state.query.trim()) filters.push(`검색: ${state.query.trim()}`);
-  if (["news", "reading"].includes(state.view) && state.newsTopic) filters.push(`분야: ${state.newsTopic}`);
-  if (state.view === "economy-blog" && state.economyBlogTopic) filters.push(`분야: ${state.economyBlogTopic}`);
-  if (state.view === "economy" && state.economyTopic) filters.push(`분야: ${state.economyTopic}`);
+  const selected = state[topicKeys[state.view]];
+  if (selected) filters.push(`분야: ${selected}`);
   if (state.interestOnly && keywords(state.favoriteKeywords).length) filters.push("관심 키워드");
   if (keywords(state.hiddenKeywords).length) filters.push("숨길 키워드 적용 중");
   summary.hidden = !filters.length;
@@ -292,19 +288,39 @@ function loadMoreArticles(event) {
   requestAnimationFrame(() => window.scrollTo({ top, left, behavior: "instant" }));
 }
 
+function setupTopics(options) {
+  const container = $("#section-topics");
+  container.replaceChildren();
+  for (const [section, key] of Object.entries(topicKeys)) {
+    const choices = ["", ...options[section], "기타"];
+    if (!choices.includes(state[key])) state[key] = "";
+    const group = make("div", "news-topics");
+    group.dataset.section = section;
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "분야별 보기");
+    group.append(make("span", "news-topics-label", "분야별 보기"));
+    for (const topic of choices) {
+      const button = make("button", "topic-button", topic || "전체");
+      button.type = "button";
+      button.dataset.topic = topic;
+      button.addEventListener("click", () => {
+        state[key] = topic;
+        state.visibleCount = PAGE_SIZE;
+        saveState();
+        render();
+      });
+      group.append(button);
+    }
+    container.append(group);
+  }
+}
+
 function bindEvents() {
   document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => {
     state.view = item.dataset.view;
     state.visibleCount = PAGE_SIZE;
     render();
     $("#main-content").scrollIntoView({ behavior: "smooth", block: "start" });
-  }));
-  document.querySelectorAll(".topic-button").forEach((button) => button.addEventListener("click", () => {
-    const topicKey = button.closest("#economy-blog-topics") ? "economyBlogTopic" : button.closest("#economy-topics") ? "economyTopic" : "newsTopic";
-    state[topicKey] = button.dataset.topic;
-    state.visibleCount = PAGE_SIZE;
-    saveState();
-    render();
   }));
   document.querySelectorAll(".discover-tab").forEach((button) => button.addEventListener("click", () => {
     state.discoverySection = button.dataset.discoverSection;
@@ -411,6 +427,10 @@ async function init() {
     if (!Array.isArray(data.articles) || !Array.isArray(data.sources)) throw new Error("피드 형식이 올바르지 않습니다.");
     state.articles = data.articles;
     state.sources = data.sources;
+    // A cached index from before the migration may still use the old fields.
+    const tech = ["기술", "개발", "소프트웨어", "보안", "AI", "자동차"];
+    const economy = ["주식", "금융", "부동산", "경제", "정책"];
+    setupTopics(data.topicOptions || {reading: tech, news: tech, "economy-blog": economy, economy});
     state.sourceHealth = data.sourceHealth || [];
     state.lastVisit = new Date().toISOString();
     state.savedArticles = savedArticles();

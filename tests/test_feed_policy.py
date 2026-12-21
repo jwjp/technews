@@ -14,7 +14,7 @@ class FeedPolicyTests(unittest.TestCase):
         self.assertEqual(article_topics("전기차 배터리", {"type": "news", "topics": ["AI"]}), ["자동차"])
 
     def test_categories_help_classify(self):
-        self.assertEqual(article_topics("새로운 소식", {}, "클라우드"), ["소프트웨어"])
+        self.assertEqual(article_topics("새로운 소식", {}, "클라우드"), ["인프라·운영"])
 
     def test_source_fallback(self):
         self.assertEqual(article_topics("새로운 소식", {"topics": ["AI"]}), ["AI"])

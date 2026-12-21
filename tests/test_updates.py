@@ -39,11 +39,11 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(feed.failed_health("a", previous, "9", "error")["consecutiveFailures"], 1)
 
     def test_classification(self):
-        self.assertIn("개발", feed.classify_news("Docker로 API를 배포"))
-        self.assertIn("AI", feed.classify_news("Codex를 이용한 작업"))
-        self.assertNotIn("주식", feed.classify_economy("건물주가 바뀐다"))
-        self.assertIn("주식", feed.classify_economy("나스닥 하락"))
-        self.assertIn("부동산", feed.classify_economy("실거래가 공개"))
+        self.assertIn("개발", feed.article_topics("Docker로 API를 배포", {}))
+        self.assertIn("AI", feed.article_topics("Codex를 이용한 작업", {}))
+        self.assertNotIn("주식", feed.article_topics("건물주가 바뀐다", {"type":"economy"}))
+        self.assertIn("주식", feed.article_topics("나스닥 하락", {"type":"economy"}))
+        self.assertIn("부동산", feed.article_topics("실거래가 공개", {"type":"economy"}))
 
     def test_build_preserves_checkpoint(self):
         with tempfile.TemporaryDirectory() as temp:

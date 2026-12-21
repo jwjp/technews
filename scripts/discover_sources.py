@@ -18,7 +18,8 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from fetch_feeds import ROOT, SOURCES, OUTPUT as ARTICLES, clean_text, entries_from, classify_news, classify_economy, child_text, ATOM
+from fetch_feeds import ROOT, SOURCES, OUTPUT as ARTICLES, clean_text, entries_from, child_text, ATOM
+from classification import SECTIONS
 
 
 SEEDS = ROOT / "discovery_seeds.json"
@@ -188,7 +189,11 @@ def inspect_candidate(candidate: dict, existing_article_urls: set[str], now: dat
     if root.tag not in {"rss", f"{ATOM}feed"}:
         return None
     is_economy = candidate["section"] == "economy"
-    source = {"id": "candidate", "type": "economy-blog" if is_economy and candidate["kind"] == "blog" else "economy" if is_economy else "news", "topics": candidate.get("topics", [])}
+    if candidate["kind"] == "blog":
+        section = "economy-blog" if is_economy else "reading"
+    else:
+        section = "economy" if is_economy else "news"
+    source = {"id": "candidate", "type": section, "topics": candidate.get("topics", [])}
     entries = entries_from(root, source)
     cutoff = now - timedelta(days=RECENT_DAYS)
     recent = []
@@ -209,10 +214,9 @@ def inspect_candidate(candidate: dict, existing_article_urls: set[str], now: dat
     feed_title = clean_text(child_text(channel if channel is not None else root, "title", f"{ATOM}title"), 90)
     channel_link = child_text(channel, "link") if channel is not None else ""
     site_url = safe_http_url(candidate.get("siteUrl", "")) or safe_http_url(channel_link) or feed_url
-    topics = set(candidate.get("topics", []))
-    classifier = classify_economy if is_economy else classify_news
+    topics = set(source["topics"]).intersection(SECTIONS[section])
     for entry in sample:
-        topics.update(classifier(entry["title"]))
+        topics.update(entry["topics"])
     score = relevant * 4 + min(len(recent), 10) + max(0, 30 - (now - datetime.fromisoformat(recent[0]["publishedAt"].replace("Z", "+00:00"))).days) // 5
     score += max(0, len(sample) - overlap)
     return {

@@ -12,7 +12,7 @@ export function restoreState() {
     for (const key of ["disabledSources", "readIds", "savedIds"]) {
       if (Array.isArray(saved[key])) state[key] = saved[key].filter((value) => typeof value === "string");
     }
-    for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
+    for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
       if (typeof saved[key] === "string") state[key] = saved[key];
     }
   } catch {
@@ -37,6 +37,7 @@ export function saveState() {
       lastVisit: state.lastVisit || state.previousVisit,
       theme: state.theme,
       sort: state.sort,
+      readingTopic: state.readingTopic,
       newsTopic: state.newsTopic,
       economyBlogTopic: state.economyBlogTopic,
       economyTopic: state.economyTopic,

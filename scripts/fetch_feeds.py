@@ -22,6 +22,11 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 
+if __package__:
+    from .classification import SECTIONS, article_topics, reclassify
+else:
+    from classification import SECTIONS, article_topics, reclassify
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources.json"
 OUTPUT = ROOT / "site" / "data" / "articles.json"
@@ -35,11 +40,6 @@ SECTION_LIMITS = {"reading": 2000, "news": 4000, "economy-blog": 1000, "economy"
 # Newest articles kept per source before the section limit applies, so that
 # monthly publishers are not pushed out by high-volume ones.
 MIN_PER_SOURCE = 20
-NEWS_TOPICS = ("기술", "개발", "소프트웨어", "보안", "AI", "자동차")
-ECONOMY_TOPICS = ("주식", "금융", "부동산", "경제", "정책")
-RULES = json.loads(Path(__file__).with_name("topics.json").read_text(encoding="utf-8"))
-TITLE_TOPICS = RULES["TITLE_TOPICS"]
-ECONOMY_TITLE_TOPICS = RULES["ECONOMY_TITLE_TOPICS"]
 
 
 class NotAFeed(ValueError):
@@ -139,26 +139,6 @@ def fetch_xml(url: str) -> ET.Element:
             time.sleep(1)
 
 
-def ordered_topics(topics: set[str]) -> list[str]:
-    return [topic for topic in NEWS_TOPICS + ECONOMY_TOPICS if topic in topics]
-
-
-def classify_news(title: str) -> list[str]:
-    topics = {topic for topic, pattern in TITLE_TOPICS.items() if re.search(pattern, title, re.IGNORECASE)}
-    return ordered_topics(topics)
-
-
-def classify_economy(title: str) -> list[str]:
-    topics = {topic for topic, pattern in ECONOMY_TITLE_TOPICS.items() if re.search(pattern, title, re.IGNORECASE)}
-    return ordered_topics(topics)
-
-
-def article_topics(title: str, source: dict, categories: str = "") -> list[str]:
-    classifier = classify_economy if source.get("type") in {"economy", "economy-blog"} else classify_news
-    detected = classifier(f"{title} {categories}")
-    return detected or ordered_topics(set(source.get("topics", [])))
-
-
 def entries_from(root: ET.Element, source: dict) -> list[dict]:
     entries = root.findall(".//item") if root.tag != f"{ATOM}feed" else root.findall(f"{ATOM}entry")
     result = []
@@ -179,11 +159,11 @@ def entries_from(root: ET.Element, source: dict) -> list[dict]:
             continue
         categories = " ".join(clean_text(item.text, 100) for item in entry.findall("category"))
         categories += " " + " ".join(item.get("term", "") for item in entry.findall(f"{ATOM}category"))
-        topics = article_topics(title, source, categories)
-        if source.get("classify") and not topics:
-            continue
         description = child_text(entry, "description", f"{ATOM}summary", f"{ATOM}content")
         summary = "" if source.get("type") in {"news", "economy"} else clean_text(description, 280)
+        topics = article_topics(title, source, categories, summary)
+        if source.get("classify") and not topics:
+            continue
         if summary.casefold() == title.casefold():
             summary = ""
         result.append({
@@ -237,11 +217,7 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
         try:
             known_sources = [source_id for source_id in article["sourceIds"] if source_id in source_order]
             if known_sources and cutoff <= datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")) <= now + timedelta(minutes=15):
-                topics: set[str] = set()
-                for source_id in known_sources:
-                    source = next(item for item in sources if item["id"] == source_id)
-                    topics.update(article_topics(article["title"], source, article.get("categories", "")))
-                valid.append({**article, "sourceIds": known_sources, "topics": ordered_topics(topics)})
+                valid.append({**article, "sourceIds": known_sources})
         except (KeyError, ValueError):
             continue
     valid.sort(key=lambda item: item["publishedAt"], reverse=True)
@@ -266,7 +242,8 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
                 match["id"], match["firstSeenAt"] = article["id"], first_seen
             urls = {match["url"], article["url"], *match["aliases"], *article.get("aliases", [])}
             match["sourceIds"] = sorted(set(match["sourceIds"] + article["sourceIds"]), key=source_order.index)
-            match["topics"] = ordered_topics(set(match["topics"] + article["topics"]))
+            if article.get("categories") and article["categories"] not in match["categories"]:
+                match["categories"] = (match["categories"] + " " + article["categories"]).strip()
             if link_quality(article["url"]) > link_quality(match["url"]):
                 match["url"] = article["url"]
             if not match.get("summary") and article.get("summary"):
@@ -275,7 +252,7 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
             by_url[article["url"]] = match
             by_id[article["id"]] = match
         else:
-            copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds", "topics")}
+            copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds")}
             copied["firstSeenAt"] = article.get("firstSeenAt", article["publishedAt"])
             copied["categories"] = article.get("categories", "")
             copied["aliases"] = article.get("aliases", [])
@@ -314,6 +291,7 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
         elif room[section] > 0:
             room[section] -= 1
             kept.append(article)
+    reclassify(kept, sources)
     return kept
 
 
@@ -400,6 +378,7 @@ def main() -> int:
         "sourceHealth": health,
         "retentionStats": retention_stats,
         "retentionHistory": history,
+        "topicOptions": SECTIONS,
         "sources": sources,
         "articles": merged,
     }

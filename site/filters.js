@@ -1,11 +1,16 @@
-import { state } from "./state.js";
+import { state, topicKeys } from "./state.js";
 import { savedArticles } from "./storage.js";
 export function keywords(value) {
   return value.split(",").map((word) => word.trim().toLocaleLowerCase("ko")).filter(Boolean);
 }
 
+export function visibleTopics(article) {
+  return article.topicsBySection?.[state.view] ?? article.topics ?? [];
+}
+
 export function matchesTopic(article, topic) {
-  return topic === "기타" ? !(article.topics || []).length : (article.topics || []).includes(topic);
+  const topics = visibleTopics(article);
+  return topic === "기타" ? topics.length === 0 : topics.includes(topic);
 }
 
 export function hasSource(article) {
@@ -35,10 +40,11 @@ export function isEconomyBlog(article) {
 
 export function searchText(article) {
   const sourceNames = article.sourceIds.map((id) => state.sources.find((source) => source.id === id)?.name || "").join(" ");
-  return `${article.title} ${article.summary} ${sourceNames} ${(article.topics || []).join(" ")}`.toLocaleLowerCase("ko");
+  return `${article.title} ${article.summary} ${sourceNames} ${visibleTopics(article).join(" ")}`.toLocaleLowerCase("ko");
 }
 
 export function filteredArticles() {
+  const selected = state[topicKeys[state.view]];
   const unread = state.view === "unread" ? new Set(state.readIds) : null;
   const excluded = keywords(state.hiddenKeywords);
   const favorites = keywords(state.favoriteKeywords);
@@ -47,11 +53,9 @@ export function filteredArticles() {
     if (state.view !== "saved" && !hasSource(article)) return false;
     if (state.view === "reading" && !isTechBlog(article)) return false;
     if (state.view === "news" && !isNews(article)) return false;
-    if (["news", "reading"].includes(state.view) && state.newsTopic && !matchesTopic(article, state.newsTopic)) return false;
     if (state.view === "economy-blog" && !isEconomyBlog(article)) return false;
-    if (state.view === "economy-blog" && state.economyBlogTopic && !matchesTopic(article, state.economyBlogTopic)) return false;
     if (state.view === "economy" && !isEconomy(article)) return false;
-    if (state.view === "economy" && state.economyTopic && !matchesTopic(article, state.economyTopic)) return false;
+    if (selected && !matchesTopic(article, selected)) return false;
     if (state.view === "new" && (!state.previousVisit || (article.firstSeenAt || article.publishedAt) <= state.previousVisit)) return false;
     if (unread?.has(article.id)) return false;
     const searchable = searchText(article);
@@ -86,7 +90,7 @@ function recommend(articles, favorites) {
   const scores = new Map(articles.map(a => {
     const text = searchText(a);
     return [a, (favorites.some(word => text.includes(word)) ? 4 : 0)
-      + ((a.topics || []).some(t => topics.has(t)) ? 2 : 0) + (read.has(a.id) ? 0 : 1)];
+      + (visibleTopics(a).some(t => topics.has(t)) ? 2 : 0) + (read.has(a.id) ? 0 : 1)];
   }));
   return articles.sort((a, b) => scores.get(b) - scores.get(a));
 }

@@ -6,6 +6,11 @@ import re
 import shutil
 from pathlib import Path
 
+if __package__:
+    from .classification import SECTIONS, reclassify
+else:
+    from classification import SECTIONS, reclassify
+
 
 # Articles older than this load after the first screen.
 RECENT_DAYS = 7
@@ -49,6 +54,9 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
             raise ValueError(filename)
         if name == "articles":
             data.pop("retentionHistory", None)
+            if "sources" in data:
+                reclassify(data[name], data["sources"])
+                data["topicOptions"] = SECTIONS
             for article in data[name]:
                 article.pop("categories", None)
                 article.pop("aliases", None)

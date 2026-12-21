@@ -27,7 +27,15 @@ export const state = {
   visibleCount: PAGE_SIZE,
   query: "",
   sort: "newest",
+  readingTopic: "",
   newsTopic: "",
   economyBlogTopic: "",
   economyTopic: "",
+};
+
+export const topicKeys = {
+  reading: "readingTopic",
+  news: "newsTopic",
+  "economy-blog": "economyBlogTopic",
+  economy: "economyTopic",
 };
