@@ -8,7 +8,11 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-FILE = Path("site/data/articles.json")
+if __package__:
+    from .data_paths import LOCAL_ARTICLES as FILE
+else:
+    from data_paths import LOCAL_ARTICLES as FILE
+
 LIVE = "feed-data"
 BACKUPS = "feed-backups"
 KEEP_DAYS = 14
@@ -90,6 +94,7 @@ def load(restore, prepare):
             backup(live, datetime.now(timezone(timedelta(hours=9))).date())
         # Each Actions job uses a fresh checkout. Save the exact ref for the lease.
         Path(".git/technews-base").write_text(live, encoding="ascii")
+    FILE.parent.mkdir(parents=True, exist_ok=True)
     FILE.write_bytes(raw)
 
 
@@ -99,10 +104,14 @@ def save():
     publish(LIVE, base, {"articles.json": blob})
 
 
-def preview(restore, port):
+def preview(restore, port, local=False):
     from build_site import build
-    raw = (snapshot(fetch(BACKUPS), f"{date.fromisoformat(restore)}.json")
-           if restore else snapshot(fetch(LIVE)))
+    if local:
+        raw = validate(FILE.read_bytes())
+    elif restore:
+        raw = snapshot(fetch(BACKUPS), f"{date.fromisoformat(restore)}.json")
+    else:
+        raw = snapshot(fetch(LIVE))
     with TemporaryDirectory() as temp:
         target = Path(temp) / "site"
         build(Path("site"), target, articles=raw)
@@ -121,14 +130,16 @@ if __name__ == "__main__":
     for action in ("preview", "load", "save"):
         parser = commands.add_parser(action)
         if action != "save":
-            parser.add_argument("--restore", default="", metavar="YYYY-MM-DD")
+            source = parser.add_mutually_exclusive_group()
+            source.add_argument("--restore", default="", metavar="YYYY-MM-DD")
         if action == "preview":
+            source.add_argument("--local", action="store_true", help="Preview the local collection")
             parser.add_argument("--port", type=int, default=8000)
         if action == "load":
             parser.add_argument("--prepare", action="store_true")
     args = cli.parse_args()
     if args.command == "preview":
-        preview(args.restore, args.port)
+        preview(args.restore, args.port, args.local)
     elif args.command == "load":
         load(args.restore, args.prepare)
     else:

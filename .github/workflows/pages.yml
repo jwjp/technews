@@ -54,7 +54,7 @@ jobs:
             python scripts/fetch_feeds.py
           fi
       - name: Build compact Pages artifact
-        run: python scripts/build_site.py
+        run: python scripts/build_site.py --local
       - name: Save collected articles
         run: python scripts/checkpoint.py save
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -79,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          jq -r '.sourceHealth[] | select(.consecutiveFailures >= 8) | .id' site/data/articles.json |
+          jq -r '.sourceHealth[] | select(.consecutiveFailures >= 8) | .id' .local/articles.json |
           while IFS= read -r id; do
             title="[RSS] $id 연속 수집 실패"
             existing=$(gh issue list --state open --limit 1000 --json title | jq -r --arg t "$title" 'any(.[]; .title == $t)')

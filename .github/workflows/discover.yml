@@ -30,7 +30,7 @@ jobs:
       - name: Check and rank candidate feeds
         run: python scripts/discover_sources.py
       - name: Build compact Pages artifact
-        run: python scripts/build_site.py
+        run: python scripts/build_site.py --local
       - name: Save weekly candidates
         run: |
           if ! git diff --quiet -- site/data/candidates.json site/data/source_catalog.json; then

@@ -27,15 +27,16 @@ python scripts/checkpoint.py preview
 
 `http://127.0.0.1:8000/`에서 확인합니다. 다른 포트는 `--port 8080`으로 지정합니다. 실행할 때마다 `origin`의 `feed-data`에서 최신 기사를 읽고 로컬 코드와 후보 목록으로 배포본을 임시 빌드합니다. 작업 중인 파일은 그대로 유지됩니다. 코드를 바꾸거나 최신 기사를 다시 받으려면 Ctrl+C로 종료하고 재실행하세요.
 
-RSS를 직접 수집하며 개발할 때는 아래 명령을 사용합니다.
+RSS를 직접 수집하려면 아래 명령을 사용합니다. 처음부터 운영 이력을 이어서 수집하려면 첫 수집 전에 `python scripts/checkpoint.py load`를 실행하세요. 이 명령은 기존 로컬 수집 결과를 덮어씁니다.
 
 ```sh
 python scripts/fetch_feeds.py
-python scripts/discover_sources.py
-python -m http.server 8000 --directory site
+python scripts/checkpoint.py preview --local
 ```
 
-브라우저에서 `http://localhost:8000`을 엽니다. 수집기 실행 시 `site/data/articles.json`이 갱신됩니다.
+브라우저에서 `http://127.0.0.1:8000/`을 엽니다. 수집 결과는 Git이 무시하는 `.local/articles.json`에 저장됩니다. 다음 수집은 이 파일의 이력을 이어갑니다. 파일이 없으면 빈 이력으로 시작합니다. 후보 소스를 갱신하는 `python scripts/discover_sources.py`는 별도 작업이며 Git에서 관리하는 후보 목록과 카탈로그를 변경합니다.
+
+개발용 샘플 `site/data/articles.json`은 `python -m http.server 8000 --directory site`로 확인할 수 있습니다. 기본 빌드와 브라우저 자동 테스트는 이 샘플을 사용합니다. 수집 결과를 빌드할 때는 `python scripts/build_site.py --local`을 사용합니다. 배포 작업도 이 옵션을 사용하며 수집 파일이 없으면 중단합니다.
 
 ## 주간 새 소스 후보
 

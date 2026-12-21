@@ -1,4 +1,5 @@
 """Build the Pages artifact without modifying the collector's checkpoint."""
+import argparse
 from datetime import datetime, timedelta
 import hashlib
 import json
@@ -7,10 +8,12 @@ import shutil
 from pathlib import Path
 
 if __package__:
+    from .data_paths import LOCAL_ARTICLES
     from .classification import SECTIONS, SLUGS, reclassify
     from .feeds import write_feeds
     from .stories import assign_stories
 else:
+    from data_paths import LOCAL_ARTICLES
     from classification import SECTIONS, SLUGS, reclassify
     from feeds import write_feeds
     from stories import assign_stories
@@ -82,4 +85,7 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
 
 
 if __name__ == "__main__":
-    build(Path("site"), Path("_pages"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local", action="store_true", help="Require the collected articles instead of the sample")
+    args = parser.parse_args()
+    build(Path("site"), Path("_pages"), articles=LOCAL_ARTICLES.read_bytes() if args.local else None)

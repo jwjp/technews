@@ -23,13 +23,15 @@ from pathlib import Path
 
 
 if __package__:
+    from .data_paths import LOCAL_ARTICLES
     from .classification import SECTIONS, article_topics, reclassify
 else:
+    from data_paths import LOCAL_ARTICLES
     from classification import SECTIONS, article_topics, reclassify
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources.json"
-OUTPUT = ROOT / "site" / "data" / "articles.json"
+OUTPUT = ROOT / LOCAL_ARTICLES
 ATOM = "{http://www.w3.org/2005/Atom}"
 DC = "{http://purl.org/dc/elements/1.1/}"
 TRACKING_KEYS = {"fbclid", "gclid", "igshid", "mc_cid", "mc_eid", "source"}

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,12 +15,37 @@ from scripts import fetch_feeds as feed
 
 
 def document(identifier):
-    item = {"id": identifier, "url": "https://example.org/1", "sourceIds": ["s"],
+    item = {"id": identifier, "title": "Example", "summary": "", "url": "https://example.org/1", "sourceIds": ["s"],
             "publishedAt": "2026-12-01T00:00:00Z"}
     return json.dumps({"articles": [item], "sources": [{"id": "s"}]}).encode()
 
 
 class CheckpointTests(unittest.TestCase):
+    def test_sample_and_collected_builds_are_isolated(self):
+        self.assertEqual(feed.OUTPUT, feed.ROOT / cp.FILE)
+        self.assertFalse(feed.OUTPUT.is_relative_to(feed.ROOT / "site"))
+        command = [sys.executable, str(feed.ROOT / "scripts/build_site.py")]
+        for mode in ("sample", "local", "missing"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                data = root / "site/data"
+                data.mkdir(parents=True)
+                (data / "articles.json").write_bytes(document("sample"))
+                (data / "candidates.json").write_text('{"candidates":[]}')
+                if mode != "missing":
+                    (root / cp.FILE).parent.mkdir(parents=True)
+                    (root / cp.FILE).write_bytes(document("local"))
+                result = subprocess.run(command + ([] if mode == "sample" else ["--local"]),
+                                        cwd=root, capture_output=True)
+                output = root / "_pages/data/articles.json"
+                if mode == "missing":
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(output.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(output.read_bytes())["articles"][0]["id"], mode)
+                self.assertEqual((data / "articles.json").read_bytes(), document("sample"))
+
     def test_rotate_restore_and_reject_stale_writer(self):
         # Never push test data to the working repository's origin.
         with tempfile.TemporaryDirectory() as temp:
@@ -42,6 +68,8 @@ class CheckpointTests(unittest.TestCase):
                 first = cp.fetch(cp.LIVE)
                 day = date(2026, 12, 1)
                 cp.backup(first, day)
+                cp.FILE.unlink()
+                cp.FILE.parent.rmdir()
                 with patch.object(cp, "backup") as rotate:
                     cp.load("", True)
                     rotate.assert_called_once()
