@@ -99,6 +99,24 @@ async function check(browser) {
     await page.locator(".article-card").first().waitFor();
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), section);
   }
+  assert.ok(recent.highlights.length > 0, "The sample should contain top stories");
+  await page.locator('.nav-item[data-view="top"]').click();
+  await page.locator('[data-top-period="168"]').click();
+  await page.locator(".top-story").first().waitFor();
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "top");
+  const reports = page.locator(".top-reports").first();
+  await reports.locator("summary").click();
+  assert.ok(await reports.locator("a").count() >= 2);
+  await page.reload();
+  await ready();
+  await page.locator("#brief summary").click();
+  await page.locator("#brief-more").click();
+  assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
+  assert.equal(await page.locator('[data-top-period="168"]').getAttribute("aria-pressed"), "true");
+  await page.locator('[data-top-section="economy"]').click();
+  assert.equal(await page.locator('.top-column[data-column="news"]').count(), 0);
+  await page.locator('[data-view="news"]').click();
+  await page.locator("#brief summary").click();
   const grouped = page.locator("article:has(.story)").first();
   const more = page.locator("#load-more");
   while (!await grouped.count() && await more.isVisible()) {
@@ -130,7 +148,7 @@ async function check(browser) {
   await ready();
   assert.doesNotMatch(await page.locator("#updated-at").innerText(), /저장된 목록/);
   assert.deepEqual(errors, []);
-  console.log("Browser passed:", total, "articles, 4 sections, grouped reads, preferences, offline, partial refresh, HTTP 503, recovery");
+  console.log("Browser passed:", total, "articles, 4 sections, top stories, grouped reads, preferences, offline, partial refresh, HTTP 503, recovery");
 }
 
 server.listen(0, "127.0.0.1", async () => {

@@ -60,6 +60,30 @@ class ClassificationTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertIn(expected, article_topics(title, {"type": section}))
 
+    def test_words_inside_other_words(self):
+        for section, title, wrong in [
+            ("economy", "스마트조끼로 돌봄 지원", "생활경제"),
+            ("economy", "체중 줄여야 산다", "정책"),
+            ("news", "언론사 뉴스룸 혁신", "과학·사회"),
+            ("economy-blog", "코어위브 실적 정리", "부동산"),
+        ]:
+            with self.subTest(title=title):
+                self.assertNotIn(wrong, article_topics(title, {"type": section}))
+
+    def test_vague_cues_only_fill_gaps(self):
+        # A donation is about the company, whatever it sells.
+        self.assertEqual(article_topics("OO증권, 취약계층에 생필품 기탁", {"type": "economy"}), ["기업·산업"])
+        # A specific source default beats a vague cue, but the general one does not.
+        title = "코어위브가 빠졌다"
+        self.assertEqual(article_topics(title, {"type": "economy-blog", "topics": ["부동산"]}), ["부동산"])
+        self.assertEqual(article_topics(title, {"type": "economy-blog", "topics": ["경제"]}), ["주식"])
+
+    def test_at_most_three_labels_and_incidents_stay(self):
+        title = "AI 반도체 로봇 자동차 통신사 게임 해킹"
+        labels = article_topics(title, {"type": "news"})
+        self.assertEqual(len(labels), 3)
+        self.assertIn("보안", labels)
+
     def test_precedence_and_no_wrapper_matches(self):
         self.assertEqual(article_topics("SwiftUI", {}, "AI", "Docker"), ["모바일"])
         self.assertEqual(article_topics("회고록", {"type": "news"}, "반도체"), ["반도체·기기"])

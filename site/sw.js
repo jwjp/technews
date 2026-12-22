@@ -3,6 +3,8 @@ const VERSION = "__VERSION__";
 const ASSETS = "__ASSETS__";
 const SHELL_CACHE = `moaread-shell-${VERSION}`;
 const DATA_CACHE = "moaread-data";
+// Font files keep their names between releases. Raise the number when they are replaced.
+const FONT_CACHE = "moaread-fonts-1";
 const LISTS = ["./data/articles.json", "./data/archive.json", "./data/candidates.json"];
 
 self.addEventListener("install", (event) => {
@@ -16,7 +18,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys()
     .then((names) => Promise.all(names
-      .filter((name) => name.startsWith("moaread-") && ![SHELL_CACHE, DATA_CACHE].includes(name))
+      .filter((name) => name.startsWith("moaread-") && ![SHELL_CACHE, DATA_CACHE, FONT_CACHE].includes(name))
       .map((name) => caches.delete(name))))
     .then(() => self.clients.claim()));
 });
@@ -124,6 +126,18 @@ async function fresh(request, cacheName, key = request) {
   return response;
 }
 
+// Pages use a few of the many font files, so keep only the ones that were read.
+async function font(request) {
+  const saved = await caches.match(request);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok) {
+    const copy = response.clone();
+    await caches.open(FONT_CACHE).then((cache) => cache.put(request, copy)).catch((error) => console.warn(error));
+  }
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -134,6 +148,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fresh(request, SHELL_CACHE, root.href));
   } else if (LISTS.includes("./" + path) && !url.search) {
     event.respondWith(fresh(request, DATA_CACHE));
+  } else if (path.startsWith("fonts/") && path.endsWith(".woff2")) {
+    event.respondWith(font(request));
   } else if (url.searchParams.has("v")) {
     event.respondWith(caches.match(request).then((saved) => saved || fetch(request)));
   }

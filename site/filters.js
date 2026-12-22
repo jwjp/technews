@@ -1,4 +1,4 @@
-import { state, topicKeys } from "./state.js";
+import { state, topicKeys, topPeriods } from "./state.js";
 import { savedArticles } from "./storage.js";
 export function keywords(value) {
   return value.split(",").map((word) => word.trim().toLocaleLowerCase("ko")).filter(Boolean);
@@ -40,7 +40,7 @@ export function isEconomyBlog(article) {
 
 export function searchText(article) {
   const sourceNames = article.sourceIds.map((id) => state.sources.find((source) => source.id === id)?.name || "").join(" ");
-  return `${article.title} ${article.summary} ${sourceNames} ${visibleTopics(article).join(" ")}`.toLocaleLowerCase("ko");
+  return `${article.title} ${article.summary || ""} ${sourceNames} ${visibleTopics(article).join(" ")}`.toLocaleLowerCase("ko");
 }
 
 export function filteredArticles() {
@@ -149,28 +149,23 @@ export function publisher(id) {
   return (state.sources.find((source) => source.id === id)?.name || id).split(" · ")[0];
 }
 
-// News carried by several publishers during the day before the last collection.
-export function topStories(limit = 5) {
-  const end = Date.parse(state.generatedAt);
+// The build ranks last week's stories. Here they only follow the reader's period and hidden sources.
+export function topStories(limit = topPeriods[state.topPeriod].limit, query = "") {
+  const since = Date.parse(state.generatedAt) - Number(state.topPeriod) * 3600000;
   const excluded = keywords(state.hiddenKeywords);
-  const recent = state.articles.filter((article) => typeof article.story === "string" && hasSource(article)
-    && (isNews(article) || isEconomy(article)) && end - Date.parse(article.publishedAt) <= 86400000
-    && !excluded.some((word) => searchText(article).includes(word)))
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const { leads, companions } = groupStories(recent);
+  const wanted = query.trim().toLocaleLowerCase("ko");
   const result = { news: [], economy: [] };
-  for (const lead of leads) {
-    const articles = [lead, ...companions.get(lead)];
+  for (const story of state.highlights) {
+    const list = result[story.section];
+    if (!list || list.length >= limit || Date.parse(story.latestAt) < since) continue;
+    const articles = story.articles.filter((article) => hasSource(article)
+      && !excluded.some((word) => searchText(article).includes(word)));
     const ids = articles.flatMap((article) => article.sourceIds).filter((id) => !state.disabledSources.includes(id));
     const publishers = [...new Set(ids.map(publisher))];
     if (publishers.length < 2) continue;
-    const economy = articles.filter(isEconomy).length * 2 > articles.length;
-    result[economy ? "economy" : "news"].push({ articles, publishers });
-  }
-  for (const [key, stories] of Object.entries(result)) {
-    // Stable sort keeps newer stories first when the coverage is equal.
-    result[key] = stories.sort((a, b) => b.publishers.length - a.publishers.length
-      || b.articles.length - a.articles.length).slice(0, limit);
+    if (wanted && !`${story.topic} ${articles.map(searchText).join(" ")}`.toLocaleLowerCase("ko").includes(wanted)) continue;
+    list.push({ articles, publishers, topic: story.topic, latestAt: story.latestAt,
+      coverage: story.coverage - story.articles.length + articles.length });
   }
   return result;
 }

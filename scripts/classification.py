@@ -8,6 +8,17 @@ SECTIONS = _RULES["sections"]
 # File names of the topic feeds. Changing one breaks existing subscriptions.
 SLUGS = _RULES["slugs"]
 _PATTERNS = {name: re.compile(pattern, re.I) for name, pattern in _RULES["patterns"].items()}
+# Donations and awards name a company, but say nothing about its market.
+_OVERRIDES = {section: {name: re.compile(pattern, re.I) for name, pattern in cues.items()}
+              for section, cues in _RULES["overrides"].items()}
+# Some blogs put the same categories on every post.
+_NO_CATEGORIES = set(_RULES["ignoreCategories"])
+# Company blogs carry a name such as "[Example Cloud]" that is not a subject.
+_COMPANY_TAG = re.compile(r"^\[[^\]]*(?:클라우드|오픈소스컨설팅)[^\]]*\]\s*")
+# Cues that are too vague to add a label next to a specific one.
+_WEAK = {section: {name: re.compile(pattern, re.I) for name, pattern in cues.items()}
+         for section, cues in _RULES["weak"].items()}
+MAX_TOPICS = 3
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
 
 
@@ -26,13 +37,35 @@ def detect(section, text):
     if "세금·연금" in matches and "정책" in matches and not re.search(
             r"개정|법안|정부|제도|정책|규제", text):
         matches.remove("정책")
+    if len(matches) > MAX_TOPICS:
+        # Headlines lead with their subject, so keep the labels mentioned first.
+        # An incident stays a security story whatever it affected.
+        first = sorted(matches, key=lambda name: (name != "보안", _PATTERNS[name].search(text).start()))[:MAX_TOPICS]
+        matches = [name for name in matches if name in first]
     return matches
+
+
+def detect_weak(section, title):
+    """Return the one topic whose vague cue comes first."""
+    found = [(match.start(), order, name) for order, (name, pattern) in enumerate(_WEAK[section].items())
+             if (match := pattern.search(title))]
+    return [min(found)[2]] if found else []
 
 
 def classify(sources, title, categories="", summary=""):
     section = sources[0].get("type") or "reading"
+    if section == "reading":
+        title = _COMPANY_TAG.sub("", title)
+    for name, pattern in _OVERRIDES.get(section, {}).items():
+        if pattern.search(title):
+            return [name]
     # A generic RSS category must not override a specific headline.
-    matches = detect(section, title) or detect(section, categories)
+    matches = detect(section, title)
+    if not matches and section == "economy":
+        # Economy feeds tag articles by newspaper section, which says less than a vague cue.
+        matches = detect_weak(section, title)
+    if not matches and section not in _NO_CATEGORIES:
+        matches = detect(section, categories)
     if not matches and section == "reading" and summary:
         # RSS wrappers append navigation links and translation credits.
         excerpt = re.split(r"🔤|🔗|https?://|Read more:", _TRANSLATION.sub("", summary), maxsplit=1)[0]
@@ -41,8 +74,12 @@ def classify(sources, title, categories="", summary=""):
         return ["도구·오픈소스"]
     if matches:
         return matches
-    defaults = {topic for source in sources for topic in source.get("topics", [])}
-    return [name for name in SECTIONS[section] if name in defaults]
+    wanted = {topic for source in sources for topic in source.get("topics", [])}
+    defaults = [name for name in SECTIONS[section] if name in wanted]
+    # The last topic of a section is the general one, so any cue says more than it does.
+    if not defaults or defaults == SECTIONS[section][-1:]:
+        return detect_weak(section, title) or defaults
+    return defaults
 
 
 def sections_of(types):

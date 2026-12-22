@@ -83,7 +83,7 @@ def backup(live, today):
     publish(BACKUPS, previous, files)
 
 
-def load(restore, prepare):
+def load(restore, prepare, base=False):
     live = fetch(LIVE)
     if restore:
         raw = snapshot(fetch(BACKUPS), f"{date.fromisoformat(restore)}.json")
@@ -92,6 +92,7 @@ def load(restore, prepare):
     if prepare:
         if live and not restore:
             backup(live, datetime.now(timezone(timedelta(hours=9))).date())
+    if prepare or base:
         # Each Actions job uses a fresh checkout. Save the exact ref for the lease.
         Path(".git/technews-base").write_text(live, encoding="ascii")
     FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -101,6 +102,8 @@ def load(restore, prepare):
 def save():
     base = Path(".git/technews-base").read_text(encoding="ascii")
     blob = git("hash-object", "-w", "--stdin", data=validate(FILE.read_bytes())).decode().strip()
+    if base and git("rev-parse", f"{base}:articles.json").decode().strip() == blob:
+        return
     publish(LIVE, base, {"articles.json": blob})
 
 
@@ -136,11 +139,12 @@ if __name__ == "__main__":
             source.add_argument("--local", action="store_true", help="Preview the local collection")
             parser.add_argument("--port", type=int, default=8000)
         if action == "load":
-            parser.add_argument("--prepare", action="store_true")
+            parser.add_argument("--prepare", action="store_true", help="Keep a daily backup and allow saving")
+            parser.add_argument("--base", action="store_true", help="Allow saving without another backup")
     args = cli.parse_args()
     if args.command == "preview":
         preview(args.restore, args.port, args.local)
     elif args.command == "load":
-        load(args.restore, args.prepare)
+        load(args.restore, args.prepare, args.base)
     else:
         save()

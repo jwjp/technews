@@ -39,5 +39,29 @@ def main():
                   f"relevant tags {sum(map(len, hits))}/{sum(len(r[field]) for r in reviewed)}")
 
 
+
+def score_labels():
+    """Score the later labels, which were written before seeing any prediction."""
+    with (REPORTS / "topic-labels.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = [{field: set(filter(None, value.split("|"))) if field in {"main", "also", "before", "after"} else value
+                 for field, value in row.items()} for row in csv.DictReader(stream)]
+    for split in ("dev", "test"):
+        for section in [*dict.fromkeys(row["section"] for row in rows), "all"]:
+            group = [row for row in rows if row["split"] == split and section in ("all", row["section"])]
+            for field in ("before", "after"):
+                hit = clean = tags = right = 0
+                for row in group:
+                    accepted = row["main"] | row["also"]
+                    # A title without a subject is right when it gets no wrong label.
+                    found = bool(row["main"] & row[field]) if row["main"] else row[field] <= accepted
+                    hit += found
+                    clean += found and row[field] <= accepted
+                    tags += len(row[field])
+                    right += len(row[field] & accepted)
+                print(f"{split:4} {section:13} {field:6} hit {hit}/{len(group)}, clean {clean}/{len(group)}, "
+                      f"relevant tags {right}/{tags}")
+
+
 if __name__ == "__main__":
     main()
+    score_labels()

@@ -5,22 +5,25 @@ import hashlib
 import json
 import re
 import shutil
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 if __package__:
     from .data_paths import LOCAL_ARTICLES
     from .classification import SECTIONS, SLUGS, reclassify
     from .feeds import write_feeds
+    from .highlights import highlights
     from .stories import assign_stories
 else:
     from data_paths import LOCAL_ARTICLES
     from classification import SECTIONS, SLUGS, reclassify
     from feeds import write_feeds
+    from highlights import highlights
     from stories import assign_stories
 
 
 # Articles older than this load after the first screen.
-RECENT_DAYS = 7
+RECENT_DAYS = 3
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -54,7 +57,7 @@ def version_assets(target: Path) -> None:
         page.write_text(re.sub(r'(\./[\w-]+\.(?:js|css))\?v=[\w-]+', rf'\1?v={version}', html), encoding="utf-8")
 
 
-def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
+def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
     shutil.copytree(source, target, ignore=shutil.ignore_patterns("data"))
     version_assets(target)
     (target / "data").mkdir()
@@ -70,6 +73,7 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
                 reclassify(data[name], data["sources"])
                 data["topicOptions"] = SECTIONS
                 assign_stories(data[name], data["sources"])
+                data["highlights"] = highlights(data[name], data["sources"])
                 if data.get("generatedAt"):
                     write_feeds(target / "feeds", data, SECTIONS, SLUGS)
                     data["feedSlugs"] = SLUGS
@@ -82,6 +86,23 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
         else:
             data.pop("archive", None)
         write_json(target / "data" / filename, data)
+
+
+def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
+    """Build beside the destination, then replace it only after a successful build."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="technews-build-", dir=target.parent) as temporary:
+        staging = Path(temporary) / "site"
+        previous = Path(temporary) / "previous"
+        _build(source, staging, articles=articles)
+        if target.exists():
+            target.rename(previous)
+        try:
+            staging.rename(target)
+        except OSError:
+            if previous.exists():
+                previous.rename(target)
+            raise
 
 
 if __name__ == "__main__":

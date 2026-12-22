@@ -16,6 +16,21 @@ export function formatDate(iso) {
   return Number.isNaN(date.valueOf()) ? "날짜 미상" : new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(date);
 }
 
+export function relativeTime(iso) {
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+  if (!(minutes >= 0 && minutes < 10080)) return formatDate(iso);
+  if (minutes < 1) return "방금";
+  if (minutes < 60) return `${minutes}분 전`;
+  return minutes < 1440 ? `${Math.floor(minutes / 60)}시간 전` : `${Math.floor(minutes / 1440)}일 전`;
+}
+
+export function monogram(name) {
+  const mark = make("span", "monogram", name.slice(0, 1).toUpperCase());
+  mark.setAttribute("aria-hidden", "true");
+  mark.dataset.tone = name.charCodeAt(0) % 5;
+  return mark;
+}
+
 export function showToast(message, undo) {
   const toast = $("#toast");
   toast.textContent = message;

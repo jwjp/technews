@@ -76,6 +76,13 @@ class CheckpointTests(unittest.TestCase):
                 cp.FILE.write_bytes(document("second"))
                 cp.save()
                 second = cp.fetch(cp.LIVE)
+                with patch.object(cp, "backup") as rotate:
+                    cp.load("", False, base=True)
+                    rotate.assert_not_called()
+                self.assertEqual(base.read_text(), second)
+                cp.save()
+                self.assertEqual(cp.fetch(cp.LIVE), second, "An unchanged collection needs no new commit")
+                base.write_text(first)
                 cp.backup(second, day)
                 cp.load(day.isoformat(), False)
                 self.assertEqual(cp.FILE.read_bytes(), document("first"))
