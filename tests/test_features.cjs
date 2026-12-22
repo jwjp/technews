@@ -73,6 +73,23 @@ test("sync retains offline edits, handles removal and rejects malformed links", 
   assert.throws(() => mergeSnapshots(merged, {...merged, savedArticles:[{...article,url:"javascript:x"}]}, validSavedArticle));
 });
 
+test("old read marks expire and other devices cannot restore them", async () => {
+  const {expireReads, mergeSnapshots, snapshot} = await import("../site/sync.js");
+  const {validSavedArticle} = await import("../site/storage.js");
+  const day = 86400000, old = Date.now() - 200 * day, recent = Date.now() - 100 * day;
+  const device = () => ({readIds:["old", "recent", "legacy", "plain"], savedIds:["kept"], savedArticles:[{...article, id:"kept"}],
+    changes:new Map([["readIds/old", old], ["readIds/undone", -old], ["readIds/recent", recent],
+      ["readIds/legacy", 1], ["savedIds/kept", old], ["savedIds/removed", -old]])});
+  const left = device(), right = snapshot(device());
+  expireReads(left);
+  assert.deepEqual(left.readIds, ["recent", "legacy", "plain"]);
+  assert.deepEqual([...left.changes.keys()], ["readIds/recent", "readIds/legacy", "savedIds/kept", "savedIds/removed"]);
+  const merged = new Map(mergeSnapshots(snapshot(left), right, validSavedArticle).changes);
+  assert.equal(merged.has("readIds/old"), false);
+  assert.equal(merged.get("savedIds/removed"), -old);
+  assert.equal(merged.get("savedIds/kept"), old);
+});
+
 test("stories group visible articles and rank news by publisher", async () => {
   const {state} = await import("../site/state.js");
   const {groupStories, topStories} = await import("../site/filters.js");

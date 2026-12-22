@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 
 from scripts import fetch_feeds as feed
 from scripts.build_site import build
+from scripts.report_failures import reports
 
 
 class UpdateTests(unittest.TestCase):
@@ -35,8 +36,54 @@ class UpdateTests(unittest.TestCase):
             request.assert_not_called()
             self.assertIn("--max-filesize", curl.call_args.args[0])
 
+    def test_curl_errors_keep_their_cause(self):
+        url = "https://rss.etnews.com/03.xml"
+        for code, message, expected in [
+            (22, b"curl: (22) The requested URL returned error: 403", "HTTP 403"),
+            (28, b"curl: (28) Connection timed out", "시간 초과"),
+            (35, b"curl: (35) TLS error", "연결 오류"),
+        ]:
+            error = feed.subprocess.CalledProcessError(code, "curl", stderr=message)
+            with self.subTest(code=code), patch.object(feed.subprocess, "run", side_effect=error) as curl, \
+                    patch.object(feed.urllib.request, "urlopen") as request, \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(feed.read_feed({"url": url}, True)[1], expected)
+                self.assertEqual(curl.call_count, 1)
+                request.assert_not_called()
+
+    def test_refused_site_gets_quick_checks_until_it_answers(self):
+        answers = {"a1": "HTTP 403", "a2": "시간 초과", "a3": "", "a4": "XML 오류 (행 1)", "a5": "", "b1": ""}
+        calls = {}
+
+        def read(source, quick):
+            calls[source["id"]] = quick
+            return [], answers[source["id"]]
+
+        sources = [{"id": sid, "url": f"https://{sid[0]}.example/{sid}"} for sid in answers]
+        with patch.object(feed.time, "sleep"), patch.object(feed, "read_feed", side_effect=read):
+            results = feed.read_feeds(sources)
+        self.assertEqual([error for _, error in results], list(answers.values()))
+        self.assertEqual(calls, {"a1": False, "a2": True, "a3": True, "a4": False, "a5": False, "b1": False})
+
+    def test_intermittent_failures_are_reported_once_per_site(self):
+        item = {}
+        for check in range(30):
+            item = feed.track_recent({"id": "a", "ok": check % 3 != 2}, item)
+        self.assertEqual((len(item["recentChecks"]), item["recentFailures"]), (24, 8))
+        failing = {**item, "ok": False}
+        document = {
+            "sources": [{"id": sid, "url": url} for sid, url in [
+                ("a", "https://one.example/1"), ("b", "https://one.example/2"),
+                ("c", "https://two.example/"), ("d", "https://three.example/")]],
+            "sourceHealth": [failing, {**failing, "id": "b"}, {**item, "id": "c", "ok": True},
+                             {"id": "d", "ok": False, "recentChecks": "0", "recentFailures": 1}],
+        }
+        (title, body), = reports(document)
+        self.assertIn("one.example", title)
+        self.assertIn("a 8/24회, b 8/24회", body)
+
     def test_malformed_xml_and_empty_feed(self):
-        with patch.object(feed, "fetch_xml", side_effect=lambda url: ET.fromstring(url)):
+        with patch.object(feed, "fetch_xml", side_effect=lambda url, quick: ET.fromstring(url)):
             self.assertIn("XML", feed.read_feed({"url": "<rss>"})[1])
             self.assertIn("유효", feed.read_feed({"url": "<rss/>"})[1])
 
@@ -83,13 +130,14 @@ class UpdateTests(unittest.TestCase):
             with patch.object(feed, "SOURCES", sources), patch.object(feed, "OUTPUT", output), \
                     patch.object(feed, "read_feed") as read, patch("sys.argv", ["fetch"]), \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                read.side_effect = lambda source: ([], "failure") if source["id"] == "a" else ([entry], "")
+                read.side_effect = lambda source, quick: ([], "failure") if source["id"] == "a" else ([entry], "")
                 self.assertEqual(feed.main(), 0)
                 checkpoint = output.read_bytes()
                 health = json.loads(checkpoint)["sourceHealth"]
                 self.assertEqual([item["id"] for item in health], ["a", "b"])
                 self.assertEqual(health[0]["consecutiveFailures"], 1)
                 self.assertTrue(health[1]["ok"])
-                read.side_effect = lambda source: ([], "failure")
+                self.assertEqual([item["recentChecks"] for item in health], ["0", "1"])
+                read.side_effect = lambda source, quick: ([], "failure")
                 self.assertEqual(feed.main(), 1)
                 self.assertEqual(output.read_bytes(), checkpoint)

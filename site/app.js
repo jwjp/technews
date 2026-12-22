@@ -3,7 +3,7 @@ import { restoreState, saveState, savedArticles, validSavedArticle } from "./sto
 import { make, applyTheme, showToast, formatDate } from "./ui.js";
 import { keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
   filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, topStories } from "./filters.js";
-import { bindSync, recordChange } from "./sync.js";
+import { bindSync, expireReads, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
 import { registerWorker } from "./pwa.js";
 
@@ -546,6 +546,7 @@ function showArticleCount() {
 async function init() {
   registerWorker();
   restoreState();
+  expireReads(state);
   setupReader();
   bindEvents();
   $("#today-date").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date());
@@ -569,7 +570,7 @@ async function init() {
     status.replaceChildren();
     for (const health of state.sourceHealth.filter((source) => !source.ok)) {
       const name = state.sources.find((source) => source.id === health.id)?.name || health.id;
-      status.append(make("p", "field-help", `${name}: ${health.error || "수집 실패"} · 연속 실패 ${health.consecutiveFailures || 1}회 · 마지막 성공 ${health.lastSuccessAt ? formatDate(health.lastSuccessAt) : "기록 없음"}`));
+      status.append(make("p", "field-help", `${name}: ${health.error || "수집 실패"} · 연속 실패 ${health.consecutiveFailures || 1}회${health.recentChecks ? ` · 최근 ${health.recentChecks.length}회 중 ${health.recentFailures}회 실패` : ""} · 마지막 성공 ${health.lastSuccessAt ? formatDate(health.lastSuccessAt) : "기록 없음"}`));
     }
     if (!status.children.length) status.append(make("p", "field-help", "모든 소스를 정상적으로 확인했습니다."));
     for (const metric of data.retentionStats || []) {

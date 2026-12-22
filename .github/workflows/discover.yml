@@ -10,8 +10,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  browser:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/browser.yml
+    with:
+      ref: main
+
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -48,8 +56,9 @@ jobs:
           path: _pages
 
   deploy:
-    needs: discover
+    needs: [discover, browser]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write

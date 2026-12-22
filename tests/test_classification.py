@@ -37,6 +37,10 @@ class ClassificationTests(unittest.TestCase):
             ("news", "제네시스코텍스에이아이 서비스 공개", "자동차"),
             ("economy", "장관회의에 국장 보내는 중국", "주식"),
             ("economy", "경제공동체는 미래의 보험", "금융"),
+            ("economy", "[장외시황] 공모청약 일정 변경", "부동산"),
+            ("news", "AI 서비스 PC 연결 지원", "반도체·기기"),
+            ("economy-blog", "등기부등본 열람료 인상", "기업·산업"),
+            ("news", "과기부총리 표창 수상", "기업·산업"),
         ]:
             with self.subTest(title=title):
                 self.assertNotIn(wrong, article_topics(title, {"type": section}))
@@ -47,6 +51,11 @@ class ClassificationTests(unittest.TestCase):
             ("news", "제네시스, G90 공개", "자동차"),
             ("economy-blog", "오늘 우리 국장은?", "주식"),
             ("economy", "보험 가입 증가", "금융"),
+            ("economy", "아파트 청약 경쟁률", "부동산"),
+            ("economy", "[장외시황] 공모청약 일정 변경", "주식"),
+            ("economy-blog", "미장에 삼각파도가 덮쳤다", "주식"),
+            ("economy", "국제선 정기편 재개", "생활경제"),
+            ("economy", "청년 의식한 정년연장", "정책"),
         ]:
             with self.subTest(title=title):
                 self.assertIn(expected, article_topics(title, {"type": section}))

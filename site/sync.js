@@ -1,6 +1,24 @@
 // Positive timestamps add an ID, negative timestamps remove it. Legacy IDs
 // start at 1 so an imported backup cannot resurrect a newer deletion.
 const fields = ["readIds", "savedIds"];
+// Articles leave the feed after 180 days, so older read marks match nothing.
+const READ_LIFETIME = 190 * 86400000;
+
+// Marks without a real time (stamp 1) and bookmark deletions are always kept.
+function expired(key, stamp) {
+  const time = Math.abs(stamp);
+  return key.startsWith("readIds/") && time > 1 && time < Date.now() - READ_LIFETIME;
+}
+
+export function expireReads(state) {
+  const old = new Set();
+  for (const [key, stamp] of state.changes) {
+    if (!expired(key, stamp)) continue;
+    state.changes.delete(key);
+    old.add(key.slice("readIds/".length));
+  }
+  if (old.size) state.readIds = state.readIds.filter(id => !old.has(id));
+}
 
 export function snapshot(state) {
   const changes = new Map(state.changes);
@@ -29,6 +47,8 @@ export function mergeSnapshots(local, remote, valid) {
         !Number.isSafeInteger(stamp) || !stamp || Math.abs(stamp) > Date.now() + 86400000) {
       throw Error("잘못된 변경 기록");
     }
+    // Another device's file must not bring back marks removed here.
+    if (expired(key, stamp)) continue;
     const old = changes.get(key) || 0;
     if (Math.abs(stamp) > Math.abs(old) || (stamp < 0 && stamp === -old)) changes.set(key, stamp);
   }

@@ -15,6 +15,7 @@ jobs:
       github.event.issue.user.login == github.repository_owner &&
       (startsWith(github.event.issue.title, '[구독] ') || startsWith(github.event.issue.title, '[구독 해제] '))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     outputs:
@@ -61,6 +62,7 @@ jobs:
     needs: [manage, publish]
     if: always() && needs.manage.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:

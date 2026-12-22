@@ -25,8 +25,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  browser:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/browser.yml
+    with:
+      ref: main
+
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -66,6 +74,7 @@ jobs:
     needs: build
     if: vars.FEED_ISSUES == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       issues: write
@@ -79,18 +88,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          jq -r '.sourceHealth[] | select(.consecutiveFailures >= 8) | .id' .local/articles.json |
-          while IFS= read -r id; do
-            title="[RSS] $id 연속 수집 실패"
+          python3 scripts/report_failures.py > "$RUNNER_TEMP/reports.tsv"
+          while IFS=$'\t' read -r title body; do
             existing=$(gh issue list --state open --limit 1000 --json title | jq -r --arg t "$title" 'any(.[]; .title == $t)')
             if [ "$existing" = false ]; then
-              gh issue create --title "$title" --body "8회 이상 수집에 실패했습니다. 수집 상태와 보관 현황을 확인하세요."
+              gh issue create --title "$title" --body "$body"
             fi
-          done
+          done < "$RUNNER_TEMP/reports.tsv"
 
   deploy:
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       published: ${{ steps.deployment.outcome }}
     permissions:

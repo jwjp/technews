@@ -119,7 +119,7 @@ class RequestTests(unittest.TestCase):
         sources = [{"id": str(i), "url": f"https://site{i % 3}.example/{i}"} for i in range(9)]
         active, most, lock = {}, {}, threading.Lock()
 
-        def read(source):
+        def read(source, quick):
             host = source["url"].split("/")[2]
             with lock:
                 active[host] = active.get(host, 0) + 1

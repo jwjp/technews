@@ -46,6 +46,10 @@ SECTION_LIMITS = {"reading": 2000, "news": 4000, "economy-blog": 1000, "economy"
 # monthly publishers are not pushed out by high-volume ones.
 MIN_PER_SOURCE = 20
 HOST_DELAY_SECONDS = 1
+# Three days of scheduled runs. Some sites refuse only part of the runners, so
+# a streak alone would miss feeds that keep failing every few runs.
+RECENT_CHECKS = 24
+REPORT_FAILURES = 8
 
 
 class NotAFeed(ValueError):
@@ -125,50 +129,58 @@ def canonical_url(raw: str) -> str | None:
         return None
 
 
-def fetch_xml(url: str) -> ET.Element:
+def curl_bytes(url: str) -> bytes:
+    """Read with curl, reporting failures as the errors urllib would raise."""
+    try:
+        return subprocess.run(
+            ["curl", "-4", "-f", "-L", "-sS", "--connect-timeout", "8",
+             "--max-time", "25", "--max-filesize", str(MAX_FEED_BYTES), url],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+        ).stdout
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError("curl timed out") from exc
+    except subprocess.CalledProcessError as exc:
+        status = re.search(rb"returned error: (\d{3})", exc.stderr or b"")
+        if status:
+            raise urllib.error.HTTPError(url, int(status[1]), "curl", None, None) from exc
+        if exc.returncode == 28:
+            raise TimeoutError("curl timed out") from exc
+        raise ConnectionError(f"curl exit {exc.returncode}") from exc
+
+
+def python_bytes(url: str, timeout: int) -> bytes:
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "TechNewsPersonalReader/1.0 (RSS reader; https://github.com/jwjp/technews)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},
     )
-    curl_first = urllib.parse.urlsplit(url).hostname in CURL_FALLBACK_HOSTS
-    for attempt in range(2):
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(MAX_FEED_BYTES + 1)
+
+
+def download(url: str, quick: bool) -> bytes:
+    if urllib.parse.urlsplit(url).hostname not in CURL_FALLBACK_HOSTS:
+        return python_bytes(url, 8 if quick else 25)
+    try:
+        return curl_bytes(url)
+    except OSError as exc:
+        print(f"{url}: curl failed ({exc!r})", file=sys.stderr)
+        if quick:
+            raise
+        return python_bytes(url, 12)
+
+
+def fetch_xml(url: str, quick: bool = False) -> ET.Element:
+    """Try twice, or only once when the same site has just refused another feed."""
+    for last in ([True] if quick else [False, True]):
         try:
-            if curl_first:
-                result = subprocess.run(
-                    ["curl", "-4", "-f", "-L", "-sS", "--connect-timeout", "8",
-                     "--max-time", "25", "--max-filesize", str(MAX_FEED_BYTES), url],
-                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                    timeout=30,
-                )
-                data = result.stdout
-            else:
-                with urllib.request.urlopen(request, timeout=25) as response:
-                    data = response.read(MAX_FEED_BYTES + 1)
-        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as original_error:
-            if curl_first:
-                print(f"{url}: curl failed ({type(original_error).__name__}: "
-                      f"{getattr(original_error, 'returncode', '')})", file=sys.stderr)
-                try:
-                    with urllib.request.urlopen(request, timeout=12) as response:
-                        data = response.read(MAX_FEED_BYTES + 1)
-                except (OSError, http.client.HTTPException):
-                    if attempt:
-                        raise
-                    time.sleep(1)
-                    continue
-            else:
-                if attempt:
-                    raise
-                time.sleep(1)
-                continue
-        try:
+            data = download(url, quick)
             if len(data) > MAX_FEED_BYTES:
                 raise ValueError("feed exceeds 5 MB")
             if re.match(rb"(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+html|html)\b", data[:500], re.IGNORECASE):
                 raise NotAFeed("HTML page instead of a feed")
             return ET.fromstring(data)
         except (OSError, http.client.HTTPException, ET.ParseError, ValueError):
-            if attempt:
+            if last:
                 raise
             time.sleep(1)
 
@@ -329,9 +341,13 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
     return kept
 
 
-def read_feed(source: dict) -> tuple[list[dict], str]:
+def read_feed(source: dict, quick: bool = False) -> tuple[list[dict], str]:
     try:
-        entries = entries_from(fetch_xml(source["url"]), source)
+        root = fetch_xml(source["url"], quick)
+        entries = entries_from(root, source)
+        if not entries:
+            print(f"{source.get('id')}: no usable entries in <{root.tag[:80]}> "
+                  f"with {len(root.findall('.//item'))} items", file=sys.stderr)
         return entries, "" if entries else "유효한 글 없음"
     except urllib.error.HTTPError as exc:
         return [], f"HTTP {exc.code}"
@@ -347,6 +363,10 @@ def read_feed(source: dict) -> tuple[list[dict], str]:
         return [], f"피드 처리 오류 ({type(exc).__name__})"
 
 
+def site_refused(error: str) -> bool:
+    return error in {"시간 초과", "연결 오류", "HTTP 403", "HTTP 429"}
+
+
 def read_feeds(sources: list[dict]) -> list[tuple[list[dict], str]]:
     """Read different sites in parallel, but ask each site for one feed at a time."""
     hosts: dict[str, list[int]] = {}
@@ -356,10 +376,12 @@ def read_feeds(sources: list[dict]) -> list[tuple[list[dict], str]]:
     results: dict[int, tuple[list[dict], str]] = {}
 
     def read_host(positions: list[int]) -> None:
+        refused = False
         for turn, position in enumerate(positions):
             if turn:
                 time.sleep(HOST_DELAY_SECONDS)
-            results[position] = read_feed(sources[position])
+            results[position] = read_feed(sources[position], refused)
+            refused = site_refused(results[position][1])
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         # Start the longest queues first. list() re-raises errors from the workers.
@@ -373,6 +395,12 @@ def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
             "lastSuccessAt": previous.get("lastSuccessAt"),
             "failedSince": streak.get("failedSince", now),
             "consecutiveFailures": streak.get("consecutiveFailures", 0) + 1}
+
+
+def track_recent(item: dict, previous: dict) -> dict:
+    """Record the latest results, oldest first: 1 for success and 0 for failure."""
+    recent = (previous.get("recentChecks", "") + ("1" if item["ok"] else "0"))[-RECENT_CHECKS:]
+    return {**item, "recentChecks": recent, "recentFailures": recent.count("0")}
 
 
 def main() -> int:
@@ -391,16 +419,19 @@ def main() -> int:
         sid = source["id"]
         if error:
             failures.append(sid)
-            item = failed_health(sid, previous_health.get(sid, {}), checked_at, error)
+            previous = previous_health.get(sid, {})
+            item = track_recent(failed_health(sid, previous, checked_at, error), previous)
             health.append(item)
             print(f"{sid}: {error}", file=sys.stderr)
-            if item["consecutiveFailures"] >= 8:
-                print(f"::warning::Feed {sid} failed {item['consecutiveFailures']} times")
+            if item["recentFailures"] >= REPORT_FAILURES:
+                print(f"::warning::Feed {sid} failed {item['recentFailures']} of the last "
+                      f"{len(item['recentChecks'])} checks")
             continue
         for entry in entries:
             entry["firstSeenAt"] = checked_at
         incoming.extend(entries)
-        health.append({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at})
+        health.append(track_recent({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at},
+                                   previous_health.get(sid, {})))
         print(f"{sid}: {len(entries)} entries")
     if not incoming or (args.require_all and failures):
         return 1

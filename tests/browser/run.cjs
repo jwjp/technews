@@ -10,7 +10,7 @@ const read = name => JSON.parse(fs.readFileSync(path.join(root, "data", name + "
 const recent = read("articles");
 const total = recent.articles.length + read("archive").articles.length;
 const types = {html:"text/html; charset=utf-8", js:"text/javascript", css:"text/css",
-  json:"application/json", webmanifest:"application/manifest+json", svg:"image/svg+xml", png:"image/png"};
+  json:"application/json", webmanifest:"application/manifest+json", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
 let mode = "normal";
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -34,12 +34,23 @@ async function check(browser) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (/Content Security Policy/i.test(message.text())) errors.push(message.text());
+  });
+  page.on("request", request => {
+    if (!/^(http:\/\/127\.0\.0\.1:|data:)/.test(request.url())) errors.push("External request " + request.url());
+  });
   page.setDefaultTimeout(15000);
   const ready = (count = total) => page.waitForFunction(n =>
     document.querySelector("#article-count")?.textContent.startsWith(n + "개의 글"), count.toLocaleString("ko-KR"));
   const reads = () => page.evaluate(() => JSON.parse(localStorage.getItem("moaread-state-v1")).readIds.length);
   await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
   await ready();
+  assert.ok(await page.evaluate(async () => {
+    await document.fonts.ready;
+    return ["DM Sans Variable", "Noto Sans KR Variable"].every(name =>
+      [...document.fonts].some(font => font.family.replaceAll('"', "") === name && font.status === "loaded"));
+  }), "Self-hosted fonts should load");
   assert.ok(await page.locator(".article-card").first().evaluate(
     element => element.getBoundingClientRect().top < 450), "First article should appear on the first mobile screen");
   assert.equal(await page.locator("#brief").evaluate(element => element.open), false);
