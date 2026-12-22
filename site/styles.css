@@ -483,6 +483,16 @@ dialog .source-group-title { grid-column:1/-1; }
 
 /* Top stories: a ranked front page, one column per section. */
 .is-top>.top-panel,.is-top>.content-title-row,.is-top>#view-description { grid-column:1 / -1; }
+.top-live { display:flex; align-items:center; gap:9px; min-height:37px; margin:0 0 12px; color:var(--soft); font-size:12px; }
+.top-live #top-live-text { flex:1; min-width:0; }
+.top-live-dot { width:7px; height:7px; flex:none; border-radius:50%; background:var(--sage); box-shadow:0 0 0 4px color-mix(in srgb,var(--sage) 12%,transparent); }
+.top-live-dot.has-update { background:var(--accent); animation:top-pulse 1.8s ease-in-out infinite; }
+.top-live-dot.is-offline { background:var(--muted); box-shadow:none; animation:none; }
+.top-live button { margin-left:auto; padding:6px 10px; border:1px solid var(--accent); border-radius:7px; background:var(--card); color:var(--accent); font-size:12px; font-weight:700; white-space:nowrap; }
+.top-live button:hover { background:var(--chip); }
+.top-live button[hidden] { display:none; }
+@keyframes top-pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 10%,transparent); } }
+@media (prefers-reduced-motion:reduce) { .top-live-dot.has-update { animation:none; } }
 .top-controls { display:flex; flex-wrap:wrap; gap:10px 14px; margin:4px 0 28px; }
 .segmented { display:inline-flex; gap:2px; padding:3px; border-radius:10px; background:var(--chip); }
 .segmented button { min-height:32px; padding:0 14px; border:0; border-radius:8px; background:transparent; color:var(--soft); font-size:12px; font-weight:600; white-space:nowrap; }
@@ -499,6 +509,7 @@ dialog .source-group-title { grid-column:1/-1; }
 .top-story:nth-child(-n+3) .top-rank { color:var(--accent); font-weight:800; }
 .top-meta { display:flex; align-items:center; gap:8px; min-height:22px; color:var(--soft); font-size:11px; }
 .top-topic { color:var(--accent); font-weight:700; }
+.top-fresh { padding:2px 6px; border-radius:4px; background:var(--chip); color:var(--accent); font-weight:700; }
 .top-title { margin:3px 0 0; font-size:16px; font-weight:700; line-height:1.48; letter-spacing:-.035em; word-break:keep-all; overflow-wrap:anywhere; }
 .top-title a { text-decoration:none; }
 .top-title a:hover { color:var(--accent); }
