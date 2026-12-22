@@ -17,6 +17,9 @@ PER_SECTION = 60
 SHOWN_ARTICLES = 6
 # Reports of one event a few days apart join; looser matches only count as follow-ups.
 SAME_EVENT = 0.42
+# Headlines from the same hours that quote the same figure may differ more.
+SAME_HOURS_EVENT = 0.27
+SAME_HOURS = 6
 FOLLOW_UP = 0.30
 FOLLOW_UP_HOURS = 72
 # An issue without matching headlines needs reports from this many publishers.
@@ -26,6 +29,9 @@ ISSUE_IMPORTANCE = 0.7
 MIN_SCORE = 2.4
 # A topic that fills the list pushes everything else out.
 SAME_TOPIC_COST = 0.35
+# Two sides of one matter should not follow each other.
+RELATED = 0.2
+RELATED_COST = 1.0
 
 # Several publishers printing one announcement does not make it news.
 _ANNOUNCEMENT = re.compile(
@@ -38,6 +44,8 @@ _ANNOUNCEMENT = re.compile(
 _DAILY = re.compile(
     r"특징주|시황|핫스탁|순매[수도]|팔자|사자|장중|장 ?초반|급등주|목표 ?주?가|마감|[상하]한가|"
     r"(?:코스피|코스닥|증시|나스닥|다우|환율|닛케이|비트코인|국제유가|삼전|하닉).*(?:상승|하락|약세|강세|반등|급등|급락|보합|출발|[↑↓]|\d선)")
+# Notices and captions share words with the news but do not report it.
+_NOT_A_REPORT = re.compile(r"^\s*\[(?:포토|사진|인사|부고|카드뉴스|표)\]")
 _TECHNOLOGY = {"AI", "반도체·기기", "로봇·자동화", "자동차", "보안"}
 _MARKET = re.compile(r"[가-힣]주(?![가-힣])|ETF|물가|EDCF|레버리지|주가|주식|자사주|증시|지분|인수|대출|금융지원|펀드|공급망|단지|주택|재건축")
 _WEIGHTS = [(re.compile(pattern, re.I), weight) for pattern, weight in [
@@ -51,6 +59,8 @@ _WEIGHTS = [(re.compile(pattern, re.I), weight) for pattern, weight in [
     (r"\d+(?:\.\d+)?조|\d{3}억 ?달러|역대 ?(?:최대|최고|최저)|세계 최초|사상 (?:첫|최대)|전국|국민", 0.7),
     (r"오픈AI|앤트로픽|구글|엔비디아|애플|메타|테슬라|삼성전자|하이닉스|SK하닉|현대차|네이버|카카오|TSMC|MS(?![a-z])", 0.6),
     (r"출시|공개|선보|첫선|신차", -0.5),
+    # Companies presenting themselves.
+    (r"시연|CES ?(?:20)?\d\d|트렌드 발표|접근성|합류|협의체.{0,3} 참여|가입 ?지원|수출 탄력|레이싱", -1.5),
 ]]
 
 
@@ -80,9 +90,11 @@ def rank(articles, sources):
     if not news:
         return []
     end = max(moment(item["publishedAt"]) for item in news)
-    news = sorted((item for item in news if end - moment(item["publishedAt"]) <= DAYS * 24),
+    news = sorted((item for item in news if end - moment(item["publishedAt"]) <= DAYS * 24
+                   and not _NOT_A_REPORT.search(item["title"])),
                   key=lambda item: (item["publishedAt"], item["id"]))
     words = [tokens(item["title"]) for item in news]
+    figures = [set(re.findall(r"\d+", item["title"])) for item in news]
     hours = [moment(item["publishedAt"]) for item in news]
     outlets = [{publisher(by_id[sid]) for sid in item["sourceIds"]} for item in news]
     counts = Counter(word for group in words for word in group)
@@ -104,13 +116,19 @@ def rank(articles, sources):
     groups = [group for group in groups.values() if not routine([news[member]["title"] for member in group])]
     # Stories are cut after 48 hours. Join the parts that still describe one event.
     joined = []
+
+    def same_event(group, other, score):
+        return score >= SAME_EVENT or score >= SAME_HOURS_EVENT and any(
+            abs(hours[a] - hours[b]) <= SAME_HOURS and figures[a] & figures[b] for a in group for b in other)
+
     for group in sorted(groups, key=lambda group: (-len(group), group)):
         profile = vector(group)
-        best = max(((similarity(profile, vector(other)), -index) for index, other in enumerate(joined)
+        best = max(((score, -index) for index, other in enumerate(joined)
                     if abs(hours[group[0]] - hours[other[0]]) <= FOLLOW_UP_HOURS
+                    and same_event(group, other, score := similarity(profile, vector(other)))
                     and not any(conflicts(news[a]["title"], news[b]["title"]) for a in group for b in other)),
-                   default=(0, 0))
-        if best[0] >= SAME_EVENT:
+                   default=None)
+        if best:
             joined[-best[1]].extend(group)
         else:
             joined.append(list(group))
@@ -168,10 +186,10 @@ def rank(articles, sources):
         lead = max(group, key=lambda member: (not news[member]["title"].startswith("["), similarity(profile, vector([member])), hours[member], news[member]["id"]))
         rest = sorted((member for member in group if member != lead), key=lambda m: (-hours[m], news[m]["id"]))
         ranked.append({"section": section, "topic": story_topic([news[member] for member in group], section),
-                       "score": round(score, 2), "coverage": len(group) + len(related),
+                       "score": round(score, 2), "profile": profile, "coverage": len(group) + len(related),
                        "latestAt": max(news[member]["publishedAt"] for member in group),
                        "articles": [news[member] for member in (lead, *rest)]})
-    return spread(ranked)
+    return spread(ranked, similarity)
 
 
 def technical(titles):
@@ -197,13 +215,20 @@ def story_topic(articles, section):
     return max(names, key=lambda name: (name != SECTIONS[section][-1], votes[name] + 0.3 * (name == "보안")), default="")
 
 
-def spread(stories):
-    """Order by score, but let each further story on one topic wait a little."""
+def spread(stories, similarity):
+    """Order by score, but let each further story on one topic or matter wait a little."""
     result, used = [], Counter()
     waiting = sorted(stories, key=lambda story: (-story["score"], story["articles"][0]["id"]))
+    # Each story remembers its closest one among those already placed.
+    related = {id(story): 0.0 for story in waiting}
     while waiting:
-        best = max(waiting, key=lambda story: story["score"] - SAME_TOPIC_COST * used[story["section"], story["topic"]])
+        best = max(waiting, key=lambda story: story["score"] - SAME_TOPIC_COST * used[story["section"], story["topic"]]
+                   - RELATED_COST * (related[id(story)] >= RELATED))
         waiting.remove(best)
+        profile = best.pop("profile")
+        for story in waiting:
+            if story["section"] == best["section"]:
+                related[id(story)] = max(related[id(story)], similarity(profile, story["profile"]))
         used[best["section"], best["topic"]] += 1
         result.append(best)
     return result

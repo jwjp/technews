@@ -2,11 +2,15 @@ import contextlib
 import io
 import json
 from datetime import datetime, timezone
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
+from uuid import uuid4
 from xml.etree import ElementTree as ET
 
 from scripts import fetch_feeds as feed
@@ -134,6 +138,25 @@ class UpdateTests(unittest.TestCase):
             candidates.write_text('{"candidates":[]}', encoding="utf-8")
             build(site, target)
             self.assertFalse((target / "old-file").exists())
+            self.assertEqual({path.name for path in Path(temp).iterdir()}, {"site", "public"})
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows access rules")
+    def test_build_output_keeps_the_access_rules_of_its_folder(self):
+        # A folder from tempfile has its own rules, so the check needs a normal one.
+        folder = Path(tempfile.gettempdir()) / f"technews-test-{uuid4().hex[:8]}"
+        folder.mkdir()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        site, target = folder / "site", folder / "public"
+        (site / "data").mkdir(parents=True)
+        for name in ("articles", "candidates"):
+            (site / f"data/{name}.json").write_text(json.dumps({name: []}), encoding="utf-8")
+        build(site, target)
+
+        def rules(path):
+            output = subprocess.run(["icacls", str(path)], capture_output=True, check=True).stdout
+            return output.replace(str(path).encode("mbcs"), b"").split()
+
+        self.assertEqual(rules(target), rules(site))
 
     def test_partial_failure_and_empty_run(self):
         with tempfile.TemporaryDirectory() as temp:

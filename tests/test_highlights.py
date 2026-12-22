@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 import unittest
 
 from scripts.classification import reclassify
-from scripts.highlights import PER_SECTION, SHOWN_ARTICLES, highlights
+from scripts.highlights import PER_SECTION, SHOWN_ARTICLES, highlights, spread
 from scripts.stories import assign_stories
 
 START = datetime(2026, 12, 18, tzinfo=timezone.utc)
@@ -40,6 +40,35 @@ class HighlightTests(unittest.TestCase):
                       "코스피 외국인 매도 4000선 하락 마감"):
             with self.subTest(title=title):
                 self.assertEqual(run(*((title, f"economy{i}", i) for i in range(4))), [])
+
+    def test_company_promotion_scores_low(self):
+        title = "가나보안 내년 보안 트렌드 발표 자율 방어체계 부상"
+        self.assertEqual(run((title, "news0", 0), (title, "news1", 1)), [])
+
+    def test_notices_are_not_follow_ups(self):
+        story, = run((LEAK, "news0", 0), (LEAK, "news1", 1), ("[인사]가나은행", "news2", 2))
+        self.assertEqual(story["coverage"], 2)
+
+    def test_same_hours_and_figure_join_stories(self):
+        first, second = "정부 대미투자 1호에 76억달러 추가 송금 확정", "정부 텍사스 발전소 투자금 76억달러 송금 승인"
+
+        def count(second, hours):
+            return len(run(*((title, "news3", 0) for title in FILLER), (first, "economy0", 0), (first, "economy1", 1),
+                           (second, "economy2", hours), (second, "economy0", hours + 1)))
+
+        self.assertEqual(count(second, 1), 1)
+        self.assertEqual(count(second, 25), 2)
+        self.assertEqual(count(second.replace("76", "31"), 1), 2)
+
+    def test_related_stories_do_not_follow_each_other(self):
+        def story(name, score, **profile):
+            return {"section": "news", "topic": name, "score": score, "profile": profile, "articles": [{"id": name}]}
+
+        def similarity(a, b):
+            return 0.5 * bool(a.keys() & b.keys())
+
+        order = spread([story("a", 5, gtx=1), story("b", 4.8, gtx=1), story("c", 4.5, bank=1)], similarity)
+        self.assertEqual([item["topic"] for item in order], ["a", "c", "b"])
 
     def test_wide_coverage_and_impact_rank_first(self):
         stories = run((LEAK, "news0", 0), (LEAK, "news1", 1), (LEAK, "news2", 1),

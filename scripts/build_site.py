@@ -5,8 +5,8 @@ import hashlib
 import json
 import re
 import shutil
-from tempfile import TemporaryDirectory
 from pathlib import Path
+from uuid import uuid4
 
 if __package__:
     from .data_paths import LOCAL_ARTICLES
@@ -91,9 +91,12 @@ def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None
 def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
     """Build beside the destination, then replace it only after a successful build."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="technews-build-", dir=target.parent) as temporary:
-        staging = Path(temporary) / "site"
-        previous = Path(temporary) / "previous"
+    # On Windows a folder from tempfile is closed to other accounts, and the build would stay closed after the move.
+    temporary = target.parent / f"technews-build-{uuid4().hex[:8]}"
+    temporary.mkdir()
+    try:
+        staging = temporary / "site"
+        previous = temporary / "previous"
         _build(source, staging, articles=articles)
         if target.exists():
             target.rename(previous)
@@ -103,6 +106,8 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
             if previous.exists():
                 previous.rename(target)
             raise
+    finally:
+        shutil.rmtree(temporary, ignore_errors=True)
 
 
 if __name__ == "__main__":
