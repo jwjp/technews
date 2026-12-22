@@ -1,0 +1,125 @@
+import { $, state, topPeriods } from "./state.js";
+import { make, formatDate, relativeTime, monogram } from "./ui.js";
+import { topStories, publisher } from "./filters.js";
+import { chooseBrief, icon } from "./reader.js";
+
+export function createTopViews({ articleLink, markRead, toggleId }) {
+  const topSections = [["news", "기술"], ["economy", "경제"]];
+  const openReports = new Set();
+
+  function renderBrief() {
+    const panel = $("#brief");
+    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5);
+    panel.hidden = !stories.news.length && !stories.economy.length;
+    if (panel.hidden) return;
+    panel.open = matchMedia("(max-width: 1080px)").matches ? state.mobileBriefOpen : state.briefOpen;
+    $("#brief-period").textContent = `최근 ${topPeriods[state.topPeriod].label}`;
+    const section = state.view.startsWith("economy") ? "economy" : "news";
+    if (panel.dataset.briefView !== state.view || !stories[panel.dataset.tab]?.length) {
+      chooseBrief(stories[section].length ? section : section === "news" ? "economy" : "news");
+      panel.dataset.briefView = state.view;
+    }
+    for (const tab of panel.querySelectorAll("[data-brief]")) tab.hidden = !stories[tab.dataset.brief].length;
+    const columns = $("#brief-columns");
+    columns.replaceChildren();
+    for (const [key, label] of topSections) {
+      if (!stories[key].length) continue;
+      const column = make("div");
+      column.dataset.column = key;
+      column.append(make("h3", "", label));
+      const list = make("ol");
+      for (const { articles, publishers } of stories[key]) {
+        const item = make("li", state.readIds.includes(articles[0].id) ? "is-read" : "");
+        const count = make("small", "", `매체 ${publishers.length}곳`);
+        count.title = publishers.join(", ");
+        item.append(articleLink(articles[0], articles[0].title, () => markRead([articles[0]])), count);
+        list.append(item);
+      }
+      column.append(list);
+      columns.append(column);
+    }
+  }
+
+  function renderTop() {
+    const period = topPeriods[state.topPeriod];
+    for (const button of document.querySelectorAll("[data-top-period],[data-top-section]")) {
+      const { topPeriod, topSection } = button.dataset;
+      button.setAttribute("aria-pressed", String(topPeriod === undefined ? topSection === state.topSection : topPeriod === state.topPeriod));
+    }
+    const stories = topStories(period.limit, state.query);
+    const shown = topSections.filter(([key]) => (!state.topSection || state.topSection === key) && stories[key].length);
+    $("#result-count").textContent = `소식 ${shown.reduce((sum, [key]) => sum + stories[key].length, 0)}건`;
+    const columns = $("#top-columns");
+    columns.dataset.count = shown.length;
+    // The archive can bring summaries and save buttons later, so look the articles up each time.
+    const known = new Map(state.articles.map((article) => [article.id, article]));
+    columns.replaceChildren(...shown.map(([key, label]) => {
+      const column = make("section", "top-column");
+      column.dataset.column = key;
+      const heading = make("h2", "", label);
+      heading.append(make("small", "", `최근 ${period.label}`));
+      const list = make("ol", "top-list");
+      list.setAttribute("role", "list");
+      stories[key].forEach((story, index) => list.append(topStory(story, index, known)));
+      column.append(heading, list);
+      return column;
+    }));
+    if (shown.length) return;
+    const empty = make("div", "empty-state");
+    empty.append(make("div", "empty-symbol", "✳"), make("h3", "", "조건에 맞는 주요 소식이 없어요."),
+      make("p", "", state.query.trim() ? "검색어를 바꾸거나 기간을 늘려 보세요." : "기간을 늘리거나 숨긴 소스와 키워드를 확인해 보세요."));
+    columns.append(empty);
+  }
+
+  function topStory({ articles, publishers, topic, latestAt, coverage }, index, known) {
+    const lead = articles[0];
+    const full = known.get(lead.id);
+    const item = make("li", `top-story${index ? "" : " is-lead"}${state.readIds.includes(lead.id) ? " is-read" : ""}`);
+    item.dataset.articleId = lead.id;
+    const rank = make("span", "top-rank", String(index + 1));
+    const body = make("div", "top-body");
+    const meta = make("div", "top-meta");
+    const time = make("time", "", relativeTime(latestAt));
+    time.dateTime = latestAt;
+    time.title = `최근 보도 ${formatDate(latestAt)}`;
+    if (topic) meta.append(make("span", "top-topic", topic));
+    meta.append(time);
+    const title = make("h3", "top-title");
+    title.append(articleLink(lead, lead.title, () => markRead([lead])));
+    body.append(meta, title);
+    const excerpt = index ? "" : articles.map((article) => known.get(article.id)?.summary).find((text) => text && text !== lead.title);
+    if (excerpt) body.append(make("p", "top-summary", excerpt));
+    const reports = make("details", "top-reports");
+    reports.open = openReports.has(lead.id);
+    reports.addEventListener("toggle", () => openReports[reports.open ? "add" : "delete"](lead.id));
+    const summary = make("summary");
+    const stack = make("span", "top-stack");
+    for (const name of publishers.slice(0, 4)) stack.append(monogram(name));
+    summary.append(stack, make("span", "", `매체 ${publishers.length}곳 · 기사 ${coverage}건`), icon("down"));
+    summary.title = publishers.join(", ");
+    reports.append(summary);
+    for (const article of articles) {
+      const link = articleLink(article, "", () => markRead([article]));
+      link.append(make("b", "", publisher(article.sourceIds.find((id) => !state.disabledSources.includes(id)))), article.title);
+      if (state.readIds.includes(article.id)) link.classList.add("is-read");
+      reports.append(link);
+    }
+    const foot = make("div", "top-foot");
+    foot.append(reports);
+    if (full) {
+      const saved = state.savedIds.includes(lead.id);
+      const save = make("button", `save-action${saved ? " saved" : ""}`);
+      save.type = "button";
+      save.title = saved ? "저장 취소" : "저장";
+      save.setAttribute("aria-label", `${lead.title} ${save.title}`);
+      save.append(icon("saved"));
+      save.addEventListener("click", () => toggleId("savedIds", lead.id));
+      foot.append(save);
+    }
+    body.append(foot);
+    item.append(rank, body);
+    return item;
+  }
+
+  return { renderBrief, renderTop };
+}
