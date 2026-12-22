@@ -88,6 +88,11 @@
           <div id="articles" class="articles" aria-live="polite"><div class="loading-state"><span class="skeleton"></span><p>오늘의 글을 모으는 중...</p></div></div>
           <button id="load-more" class="load-more" type="button" hidden>글 더 보기 <span>↓</span></button>
           <section id="top-panel" class="top-panel" aria-label="주요 소식" hidden>
+            <div class="top-live" role="status">
+              <span class="top-live-dot" aria-hidden="true"></span>
+              <span id="top-live-text">수집 시각 확인 중</span>
+              <button id="top-refresh" type="button" hidden>새 목록 보기 →</button>
+            </div>
             <div class="top-controls">
               <div class="segmented" role="group" aria-label="기간">
                 <button type="button" data-top-period="24">24시간</button>

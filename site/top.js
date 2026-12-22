@@ -6,6 +6,60 @@ import { chooseBrief, icon } from "./reader.js";
 export function createTopViews({ articleLink, markRead, toggleId }) {
   const topSections = [["news", "기술"], ["economy", "경제"]];
   const openReports = new Set();
+  const CHECK_INTERVAL = 5 * 60 * 1000;
+  let lastCheck = 0;
+  let checking = false;
+  let availableAt = null;
+
+  function collectionTime(iso) {
+    const date = new Date(iso);
+    return Number.isNaN(date.valueOf()) ? "확인 시각 미상" : new Intl.DateTimeFormat("ko-KR", {
+      month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul",
+    }).format(date);
+  }
+
+  function renderLiveStatus() {
+    const offline = navigator.onLine === false;
+    const dot = $(".top-live-dot");
+    dot.classList.toggle("is-offline", offline);
+    dot.classList.toggle("has-update", !!availableAt && !offline);
+    $("#top-live-text").textContent = availableAt && !offline
+      ? `${collectionTime(availableAt)} 새 목록이 준비됐어요`
+      : `${offline ? "오프라인 저장본" : "마지막 수집"} ${collectionTime(state.generatedAt)} · 약 3시간마다 갱신`;
+    $("#top-refresh").hidden = !availableAt || offline;
+  }
+
+  async function checkLiveUpdates() {
+    if (state.view !== "top" || document.hidden || navigator.onLine === false || !state.generatedAt
+        || checking || Date.now() - lastCheck < CHECK_INTERVAL) return;
+    checking = true;
+    lastCheck = Date.now();
+    try {
+      const response = await fetch("./data/articles.json", { cache: "no-cache" });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (Array.isArray(data.articles) && Array.isArray(data.highlights)
+          && Date.parse(data.generatedAt) > Date.parse(state.generatedAt)) {
+        availableAt = data.generatedAt;
+        renderLiveStatus();
+      }
+    } catch (error) {
+      console.warn("주요 소식 갱신 확인 실패", error);
+    } finally {
+      checking = false;
+    }
+  }
+
+  function startLiveWatch() {
+    $("#top-refresh").addEventListener("click", () => {
+      try { sessionStorage.setItem("moaread-refresh-top", "1"); } catch { /* Storage may be unavailable. */ }
+      window.location.reload();
+    });
+    document.addEventListener("visibilitychange", checkLiveUpdates);
+    window.addEventListener("online", () => { renderLiveStatus(); checkLiveUpdates(); });
+    window.addEventListener("offline", renderLiveStatus);
+    setInterval(() => { if (state.view === "top") { renderLiveStatus(); checkLiveUpdates(); } }, 60_000);
+  }
 
   function renderBrief() {
     const panel = $("#brief");
@@ -41,6 +95,8 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
   }
 
   function renderTop() {
+    renderLiveStatus();
+    checkLiveUpdates();
     const period = topPeriods[state.topPeriod];
     for (const button of document.querySelectorAll("[data-top-period],[data-top-section]")) {
       const { topPeriod, topSection } = button.dataset;
@@ -82,6 +138,8 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     const time = make("time", "", relativeTime(latestAt));
     time.dateTime = latestAt;
     time.title = `최근 보도 ${formatDate(latestAt)}`;
+    const age = Date.now() - Date.parse(latestAt);
+    if (age >= 0 && age <= 3 * 60 * 60 * 1000) meta.append(make("span", "top-fresh", "최근 3시간"));
     if (topic) meta.append(make("span", "top-topic", topic));
     meta.append(time);
     const title = make("h3", "top-title");
@@ -121,5 +179,5 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     return item;
   }
 
-  return { renderBrief, renderTop };
+  return { renderBrief, renderTop, startLiveWatch };
 }

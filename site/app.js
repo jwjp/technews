@@ -11,7 +11,7 @@ import { icon, setupReader, showPanel } from "./reader.js";
 import { createTopViews } from "./top.js";
 
 let companions = new Map();
-const { renderBrief, renderTop } = createTopViews({ articleLink, markRead, toggleId });
+const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, toggleId });
 
 function subscriptionIssue(title, body) {
   const url = new URL(`${REPOSITORY_URL}/issues/new`);
@@ -520,6 +520,12 @@ function showArticleCount() {
 async function init() {
   registerWorker();
   restoreState();
+  try {
+    if (sessionStorage.getItem("moaread-refresh-top") === "1") {
+      sessionStorage.removeItem("moaread-refresh-top");
+      state.view = "top";
+    }
+  } catch { /* Storage may be unavailable. */ }
   expireReads(state);
   setupReader();
   bindEvents();
@@ -558,6 +564,7 @@ async function init() {
     $("#health").classList.toggle("warning", state.sourceHealth.some(item => !item.ok));
     $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상` : "수집 상태 확인 중"}${navigator.onLine === false ? " · 오프라인" : response.headers?.get("X-Moaread-Cache") ? " · 저장된 목록" : ""}`;
     bindSync(state, validSavedArticle, saveState, render);
+    startLiveWatch();
     renderSources();
     render();
     if (data.hasArchive) {

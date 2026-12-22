@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(200, {"Content-Type":types[file.split(".").pop()] || "application/octet-stream",
     "Cache-Control":"no-store"});
-  if (mode === "partial" && file === "data/articles.json") {
+  if ((mode === "partial" || mode === "newer") && file === "data/articles.json") {
     return res.end(JSON.stringify({...recent, generatedAt:new Date(Date.parse(recent.generatedAt) + 60000).toISOString()}));
   }
   fs.createReadStream(target).pipe(res);
@@ -100,7 +100,14 @@ async function check(browser) {
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), section);
   }
   assert.ok(recent.highlights.length > 0, "The sample should contain top stories");
+  mode = "newer";
   await page.locator('.nav-item[data-view="top"]').click();
+  await page.locator("#top-refresh").waitFor({state:"visible"});
+  assert.match(await page.locator("#top-live-text").innerText(), /새 목록이 준비됐어요/);
+  mode = "normal";
+  await page.locator("#top-refresh").click();
+  await ready();
+  assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
   await page.locator('[data-top-period="168"]').click();
   await page.locator(".top-story").first().waitFor();
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "top");
