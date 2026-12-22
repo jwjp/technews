@@ -118,6 +118,23 @@ class UpdateTests(unittest.TestCase):
                              {"articles": [{"title": "t", "publishedAt": "2026-12-01T00:00:00Z"}], "hasArchive": False})
             self.assertEqual(json.loads((target / "data/candidates.json").read_bytes()), {"candidates": []})
 
+    def test_build_replaces_previous_output_only_after_success(self):
+        with tempfile.TemporaryDirectory() as temp:
+            site, target = Path(temp) / "site", Path(temp) / "public"
+            (site / "data").mkdir(parents=True)
+            (site / "data/articles.json").write_text('{"articles":[]}', encoding="utf-8")
+            candidates = site / "data/candidates.json"
+            candidates.write_text('{"candidates":[]}', encoding="utf-8")
+            build(site, target)
+            (target / "old-file").write_text("old", encoding="utf-8")
+            candidates.write_text("invalid JSON", encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                build(site, target)
+            self.assertTrue((target / "old-file").exists())
+            candidates.write_text('{"candidates":[]}', encoding="utf-8")
+            build(site, target)
+            self.assertFalse((target / "old-file").exists())
+
     def test_partial_failure_and_empty_run(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
@@ -141,3 +158,48 @@ class UpdateTests(unittest.TestCase):
                 read.side_effect = lambda source, quick: ([], "failure")
                 self.assertEqual(feed.main(), 1)
                 self.assertEqual(output.read_bytes(), checkpoint)
+
+    def test_retry_reads_only_failed_feeds(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sources, output = Path(temp) / "sources.json", Path(temp) / "articles.json"
+            sources.write_text('[{"id":"a"},{"id":"b"},{"id":"c"}]')
+            now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            working = {"b"}
+            calls = []
+
+            def read(source, quick):
+                sid = source["id"]
+                calls.append(sid)
+                return ([dict(id=sid, sourceIds=[sid], url=f"https://example.org/{sid}", title=f"Article {sid}",
+                              publishedAt=now, summary="")], "") if sid in working else ([], "HTTP 403")
+
+            def run(*args):
+                calls.clear()
+                with patch("sys.argv", ["fetch", *args]):
+                    self.assertEqual(feed.main(), 0)
+                return json.loads(output.read_bytes())
+
+            with patch.object(feed, "SOURCES", sources), patch.object(feed, "OUTPUT", output), \
+                    patch.object(feed, "read_feed", side_effect=read), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                run()
+                first = run()
+                before = output.read_bytes()
+                run("--retry-failed")
+                self.assertEqual(sorted(calls), ["a", "c"])
+                self.assertEqual(output.read_bytes(), before)
+                working.add("a")
+                document = run("--retry-failed")
+                health = document["sourceHealth"]
+                self.assertEqual([item["id"] for item in health], ["a", "b", "c"])
+                self.assertEqual([item["ok"] for item in health], [True, True, False])
+                self.assertEqual([item["recentChecks"] for item in health], ["01", "11", "00"])
+                self.assertEqual(health[0]["recentFailures"], 1)
+                self.assertEqual(health[1:], first["sourceHealth"][1:])
+                self.assertEqual({item["id"] for item in document["articles"]}, {"a", "b"})
+                working.add("c")
+                run("--retry-failed")
+                before = output.read_bytes()
+                run("--retry-failed")
+                self.assertEqual(calls, [])
+                self.assertEqual(output.read_bytes(), before)

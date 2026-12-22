@@ -90,9 +90,8 @@ test("old read marks expire and other devices cannot restore them", async () => 
   assert.equal(merged.get("savedIds/kept"), old);
 });
 
-test("stories group visible articles and rank news by publisher", async () => {
-  const {state} = await import("../site/state.js");
-  const {groupStories, topStories} = await import("../site/filters.js");
+test("stories group visible articles in the current order", async () => {
+  const {groupStories} = await import("../site/filters.js");
   const item = (id, source, story, hour) => ({...article, id, story, sourceIds:[source],
     publishedAt:`2026-10-02T${hour}:00:00Z`});
   const list = [item("a", "k1", "s", "09"), item("b", "k2", "s", "08"), item("c", "m", "s", "07"),
@@ -100,18 +99,35 @@ test("stories group visible articles and rank news by publisher", async () => {
   const {leads, companions} = groupStories(list);
   assert.deepEqual(leads.map(a => a.id), ["a", "d", "f"]);
   assert.deepEqual(companions.get(list[0]).map(a => a.id), ["b", "c"]);
+});
+
+test("top stories follow the period, hidden sources and keywords", async () => {
+  const {state} = await import("../site/state.js");
+  const {topStories} = await import("../site/filters.js");
+  const story = (id, section, latestAt, sources, title = id) => ({section, topic:"보안", coverage:sources.length + 2, latestAt,
+    articles:sources.map((source, index) => ({id:id + index, title, url:"https://example.com/" + id + index, publishedAt:latestAt, sourceIds:[source]}))});
   const previous = {...state};
   try {
-    Object.assign(state, {articles:list, generatedAt:"2026-10-02T10:00:00Z", disabledSources:[], hiddenKeywords:"", view:"all",
-      sources:[{id:"k1",name:"한국 · 증권",type:"economy"},{id:"k2",name:"한국 · 경제",type:"economy"},{id:"m",name:"매일 · 경제",type:"economy"}]});
-    const top = topStories();
-    assert.deepEqual(top.news, []);
-    assert.deepEqual(top.economy.map(s => s.publishers), [["한국", "매일"]]);
+    Object.assign(state, {generatedAt:"2026-10-05T10:00:00Z", topPeriod:"72", disabledSources:[], hiddenKeywords:"", view:"top",
+      sources:[{id:"k1",name:"한국 · 증권",type:"economy"},{id:"k2",name:"한국 · 경제",type:"economy"},{id:"m",name:"매일 · 경제",type:"economy"}],
+      highlights:[story("old", "economy", "2026-10-01T10:00:00Z", ["k1", "m"]), story("a", "economy", "2026-10-05T09:00:00Z", ["k1", "k2", "m"]),
+        story("b", "news", "2026-10-03T10:00:00Z", ["k1", "m"], "채용 소식"), story("same", "economy", "2026-10-05T09:00:00Z", ["k1", "k2"])]});
+    const ids = (...args) => Object.values(topStories(...args)).map(list => list.map(item => item.articles[0].id));
+    assert.deepEqual(ids(), [["b0"], ["a0"]]);
+    assert.deepEqual(topStories().economy[0].publishers, ["한국", "매일"]);
+    assert.equal(topStories().economy[0].coverage, 5);
+    assert.deepEqual(ids(5, "채용"), [["b0"], []]);
+    state.topPeriod = "24";
+    assert.deepEqual(ids(), [[], ["a0"]]);
+    state.topPeriod = "168";
+    assert.deepEqual(ids(), [["b0"], ["old0", "a0"]]);
+    assert.deepEqual(ids(1), [["b0"], ["old0"]]);
+    state.hiddenKeywords = "채용";
+    assert.deepEqual(ids(), [[], ["old0", "a0"]]);
     state.disabledSources = ["m"];
-    assert.deepEqual(topStories().economy, []);
-    state.disabledSources = [];
-    state.generatedAt = "2026-10-05T10:00:00Z";
-    assert.deepEqual(topStories().economy, []);
+    assert.deepEqual(ids(), [[], []]);
+    Object.assign(state, {highlights:[], disabledSources:[]});
+    assert.deepEqual(ids(), [[], []]);
   } finally {
     Object.assign(state, previous);
   }
@@ -147,7 +163,7 @@ function loadWorker({fetch, put}) {
     keys: async () => [...stored.keys()].map(url => new LocalRequest(url)),
     delete: async key => stored.delete(id(key)),
   };
-  const caches = {open: async () => cache, keys: async () => []};
+  const caches = {open: async () => cache, keys: async () => [], match: cache.match};
   class LocalRequest extends Request {
     constructor(url, init) { super(new URL(url, "https://example.org/"), init); }
   }
@@ -162,6 +178,20 @@ function loadWorker({fetch, put}) {
     request: (url, headers) => new Promise((resolve, reject) => handlers.fetch({request:new LocalRequest(url, {headers}), respondWith:work => work.then(resolve, reject)})),
   };
 }
+
+test("worker keeps the fonts that were read", async () => {
+  let online = true, calls = 0;
+  const worker = loadWorker({fetch: async () => {
+    calls++;
+    if (!online) throw new TypeError("offline");
+    return new Response("font");
+  }});
+  assert.equal(await (await worker.request("./fonts/a.woff2")).text(), "font");
+  online = false;
+  assert.equal(await (await worker.request("./fonts/a.woff2")).text(), "font");
+  assert.equal(calls, 1);
+  await assert.rejects(worker.request("./fonts/b.woff2"));
+});
 
 test("worker keeps complete offline collections through failed refreshes", async () => {
   const recent = "./data/articles.json", archive = "./data/archive.json";

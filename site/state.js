@@ -7,6 +7,7 @@ export const state = {
   articles: [],
   sources: [],
   generatedAt: null,
+  highlights: [],
   candidates: [],
   candidateWeek: "",
   discoveryError: "",
@@ -32,11 +33,20 @@ export const state = {
   economyBlogTopic: "",
   economyTopic: "",
   groupStories: true,
+  topPeriod: "72",
+  topSection: "",
   briefOpen: true,
   mobileBriefOpen: false,
   compact: false,
   collapsed: false,
   fontSize: "normal",
+};
+
+// Hours covered by the top stories, and how many of them each section shows.
+export const topPeriods = {
+  "24": { label: "24시간", limit: 10 },
+  "72": { label: "3일", limit: 15 },
+  "168": { label: "1주일", limit: 20 },
 };
 
 export const topicKeys = {

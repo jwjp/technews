@@ -32,7 +32,7 @@ jobs:
     with:
       ref: main
 
-  build:
+  collect:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -61,10 +61,37 @@ jobs:
           else
             python scripts/fetch_feeds.py
           fi
-      - name: Build compact Pages artifact
-        run: python scripts/build_site.py --local
       - name: Save collected articles
         run: python scripts/checkpoint.py save
+
+  # Some sites refuse only part of the runners. This job gets a new one, so it asks
+  # once more for the feeds that failed. The collected articles are already saved.
+  build:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Load collected articles
+        run: python scripts/checkpoint.py load --base
+      - name: Retry failed feeds
+        timeout-minutes: 4
+        run: |
+          if python scripts/fetch_feeds.py --retry-failed; then
+            python scripts/checkpoint.py save
+          else
+            echo "::warning::Retry failed; using the saved collection"
+            python scripts/checkpoint.py load --base
+          fi
+      - name: Build compact Pages artifact
+        run: python scripts/build_site.py --local
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

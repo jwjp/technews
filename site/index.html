@@ -38,6 +38,7 @@
       <div class="workspace">
         <aside class="sidebar">
           <nav class="feed-nav" aria-label="읽기 목록">
+            <button class="nav-item" data-view="top" type="button"><span data-icon="pulse"></span><span>주요 소식</span><span class="nav-count" id="count-top">0</span></button>
             <h2>라이브러리</h2>
             <button class="nav-item" data-view="new" type="button"><span data-icon="new"></span><span>새로 들어온 글</span><span class="nav-count" id="count-new">0</span></button>
             <button class="nav-item" data-view="all" type="button"><span data-icon="all"></span><span>전체 글</span><span class="nav-count" id="count-all">0</span></button>
@@ -64,11 +65,10 @@
           </div>
           <p id="view-description"></p>
           <details class="brief" id="brief" hidden>
-            <summary><span data-icon="pulse"></span>오늘의 주요 소식<span data-icon="down"></span></summary>
+            <summary><span data-icon="pulse"></span>주요 소식<small id="brief-period"></small><span data-icon="down"></span></summary>
             <div class="brief-tabs"><button data-brief="news">기술</button><button data-brief="economy">경제</button></div>
             <div class="brief-columns" id="brief-columns"></div>
-            <button id="brief-more" aria-expanded="false">더 보기</button>
-            <small>지난 24시간 · 여러 매체가 다룬 소식</small>
+            <button id="brief-more" data-go="top" type="button">전체 보기 →</button>
           </details>
           <div class="toolbar" id="article-toolbar">
 
@@ -87,6 +87,22 @@
           <div class="filter-summary" id="filter-summary" hidden></div>
           <div id="articles" class="articles" aria-live="polite"><div class="loading-state"><span class="skeleton"></span><p>오늘의 글을 모으는 중...</p></div></div>
           <button id="load-more" class="load-more" type="button" hidden>글 더 보기 <span>↓</span></button>
+          <section id="top-panel" class="top-panel" aria-label="주요 소식" hidden>
+            <div class="top-controls">
+              <div class="segmented" role="group" aria-label="기간">
+                <button type="button" data-top-period="24">24시간</button>
+                <button type="button" data-top-period="72">3일</button>
+                <button type="button" data-top-period="168">1주일</button>
+              </div>
+              <div class="segmented" role="group" aria-label="분야">
+                <button type="button" data-top-section="">전체</button>
+                <button type="button" data-top-section="news">기술</button>
+                <button type="button" data-top-section="economy">경제</button>
+              </div>
+            </div>
+            <div id="top-columns" class="top-columns"></div>
+            <p class="top-note">최근 보도 중 두 곳 이상의 매체가 다룬 소식을 보도량과 영향으로 골라 수집할 때마다 다시 정합니다. 수상·협약·판촉과 매일의 시황은 뺍니다.</p>
+          </section>
           <section id="discover-panel" class="discover-panel" aria-label="주간 새 소스 후보" hidden>
             <div class="discover-toolbar">
               <div class="discover-tabs" role="group" aria-label="후보 분야">
@@ -112,6 +128,7 @@
       <dialog id="library" aria-label="라이브러리">
         <button class="close" data-icon="close" aria-label="닫기"></button>
         <h2>라이브러리</h2>
+        <button data-go="top">주요 소식</button>
         <button data-go="new">새로 들어온 글</button>
         <button data-go="all">전체 글</button>
         <button data-go="unread">읽지 않은 글</button>

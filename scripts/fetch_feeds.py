@@ -403,10 +403,17 @@ def track_recent(item: dict, previous: dict) -> dict:
     return {**item, "recentChecks": recent, "recentFailures": recent.count("0")}
 
 
+def recovered(item: dict, previous: dict) -> dict:
+    """The retry belongs to the same check, so it replaces the last result."""
+    return track_recent(item, {"recentChecks": previous.get("recentChecks", "")[:-1]})
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--require-all", action="store_true", help="Fail if any feed fails")
     parser.add_argument("--allow-large-drop", action="store_true", help="Accept a verified drop of 30%% or more")
+    parser.add_argument("--retry-failed", action="store_true",
+                        help="Read only the feeds that failed in the last check")
     args = parser.parse_args()
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     old_doc = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"articles": []}
@@ -415,8 +422,15 @@ def main() -> int:
     health = []
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     previous_health = {item["id"]: item for item in old_doc.get("sourceHealth", [])}
-    for source, (entries, error) in zip(sources, read_feeds(sources)):
+    wanted = sources
+    if args.retry_failed:
+        wanted = [source for source in sources if previous_health.get(source["id"], {}).get("ok") is False]
+    for source, (entries, error) in zip(wanted, read_feeds(wanted)):
         sid = source["id"]
+        if error and args.retry_failed:
+            # The first attempt already counted this failure.
+            print(f"{sid}: still failing, {error}", file=sys.stderr)
+            continue
         if error:
             failures.append(sid)
             previous = previous_health.get(sid, {})
@@ -430,9 +444,16 @@ def main() -> int:
         for entry in entries:
             entry["firstSeenAt"] = checked_at
         incoming.extend(entries)
-        health.append(track_recent({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at},
-                                   previous_health.get(sid, {})))
+        track = recovered if args.retry_failed else track_recent
+        health.append(track({"id": sid, "ok": True, "count": len(entries), "lastSuccessAt": checked_at},
+                            previous_health.get(sid, {})))
         print(f"{sid}: {len(entries)} entries")
+    if args.retry_failed:
+        if not incoming:
+            print("Nothing recovered, articles unchanged")
+            return 0
+        fixed = {item["id"]: item for item in health}
+        health = [fixed.get(item["id"], item) for item in old_doc["sourceHealth"]]
     if not incoming or (args.require_all and failures):
         return 1
     carry_identity(incoming, old_doc.get("articles", []))
@@ -448,10 +469,12 @@ def main() -> int:
               "Checkpoint unchanged. Review sources and retention before overriding.", file=sys.stderr)
         return 1
     retention_stats = []
+    # A retry adds to what the first attempt of this check already excluded.
+    excluded = {item["id"]: item["excluded"] for item in old_doc.get("retentionStats", [])} if args.retry_failed else {}
     for source in sources:
         before = {article["url"] for article in previous + incoming if source["id"] in article["sourceIds"]}
         retained = [article for article in merged if source["id"] in article["sourceIds"]]
-        retention_stats.append({"id": source["id"], "kept": len(retained), "excluded": len(before - {article["url"] for article in retained}), "oldestAt": min((article["publishedAt"] for article in retained), default=None)})
+        retention_stats.append({"id": source["id"], "kept": len(retained), "excluded": excluded.get(source["id"], 0) + len(before - {article["url"] for article in retained}), "oldestAt": min((article["publishedAt"] for article in retained), default=None)})
     # Keep one observation per Korean calendar day, for two weeks of policy review.
     day = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
     history = [item for item in old_doc.get("retentionHistory", []) if item.get("day") != day][-13:]
@@ -467,7 +490,7 @@ def main() -> int:
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved {len(merged)} articles ({len(failures)} failed feeds)")
+    print(f"Saved {len(merged)} articles ({sum(not item['ok'] for item in health)} failed feeds)")
     return 0
 
 

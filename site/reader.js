@@ -67,11 +67,6 @@ export function setupReader() {
     $('[data-view="' + btn.dataset.go + '"]').click();
   };
   for (const btn of document.querySelectorAll("[data-brief]")) btn.onclick = () => chooseBrief(btn.dataset.brief);
-  $("#brief-more").onclick = event => {
-    const more = $("#brief").classList.toggle("expanded");
-    event.target.setAttribute("aria-expanded", String(more));
-    event.target.textContent = more ? "간략히" : "더 보기";
-  };
   for (const [selector, key] of [["#density","compact"], ["#collapse","collapsed"]]) {
     $(selector).onclick = () => { state[key] = !state[key]; appearance(); saveState(); };
   }
@@ -84,7 +79,7 @@ export function setupReader() {
     if (event.key === "/") { event.preventDefault(); $("#search-input").focus(); }
     if (event.key === "t") $("#to-top").click();
     if (["j","k"].includes(event.key)) {
-      const links = [...document.querySelectorAll(".article-title a")];
+      const links = [...document.querySelectorAll(".article-title a,.top-title a")].filter(link => link.offsetParent);
       const index = links.indexOf(document.activeElement);
       const next = links[index < 0 ? 0 : index + (event.key === "j" ? 1 : -1)];
       if (next) { next.focus({preventScroll:true}); next.scrollIntoView({block:"center"}); }

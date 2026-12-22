@@ -1,4 +1,4 @@
-import { $, state, STORAGE_KEY } from "./state.js";
+import { $, state, topPeriods, STORAGE_KEY } from "./state.js";
 import { applyTheme, showToast } from "./ui.js";
 export function restoreState() {
   try {
@@ -16,6 +16,8 @@ export function restoreState() {
     for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
       if (typeof saved[key] === "string") state[key] = saved[key];
     }
+    if (Object.hasOwn(topPeriods, saved.topPeriod)) state.topPeriod = saved.topPeriod;
+    if (["", "news", "economy"].includes(saved.topSection)) state.topSection = saved.topSection;
     for (const key of ["groupStories", "briefOpen", "mobileBriefOpen", "compact", "collapsed"]) {
       if (typeof saved[key] === "boolean") state[key] = saved[key];
     }
@@ -50,6 +52,8 @@ export function saveState() {
       economyTopic: state.economyTopic,
       groupStories: state.groupStories,
       briefOpen: state.briefOpen,
+      topPeriod: state.topPeriod,
+      topSection: state.topSection,
     }));
   } catch {
     showToast("브라우저 저장 공간을 사용할 수 없습니다.");
