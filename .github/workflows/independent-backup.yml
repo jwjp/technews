@@ -1,0 +1,39 @@
+name: Independent feed backup
+
+on:
+  schedule:
+    - cron: "47 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch source snapshots
+        run: |
+          git fetch --no-tags origin +refs/heads/feed-data:refs/technews/feed-data
+          git fetch --no-tags origin +refs/heads/feed-backups:refs/technews/feed-backups
+      - name: Copy validated snapshots to private repository
+        env:
+          BACKUP_SSH_KEY: ${{ secrets.TECHNEWS_BACKUP_KEY }}
+        run: |
+          test -n "$BACKUP_SSH_KEY"
+          umask 077
+          printf '%s\n' "$BACKUP_SSH_KEY" > "$RUNNER_TEMP/backup_key"
+          mkdir -p "$RUNNER_TEMP/ssh"
+          ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/ssh/known_hosts" 2>/dev/null
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/ssh/known_hosts" -E sha256 | awk '{print $2}')" = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/backup_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts"
+          git clone --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/backup"
+          python scripts/export_backup.py "$RUNNER_TEMP/backup"
+          git -C "$RUNNER_TEMP/backup" add daily latest.json.gz
+          if ! git -C "$RUNNER_TEMP/backup" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/backup" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Back up feed snapshots'
+            git -C "$RUNNER_TEMP/backup" push origin HEAD:main
+          fi

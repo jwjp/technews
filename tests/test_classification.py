@@ -13,6 +13,12 @@ class ClassificationTests(unittest.TestCase):
             self.assertNotIn("기타", topics)
             self.assertEqual(article_topics("단서 없음", {"type": section}), [])
 
+    def test_personnel_notices_do_not_inherit_source_topic(self):
+        for section in ("news", "economy"):
+            source = {"type": section, "topics": ["소프트웨어" if section == "news" else "금융"]}
+            self.assertEqual(article_topics("[인사] 우정사업본부", source), [])
+            self.assertEqual(article_topics("[부고] 증권사 임원 장인상", source), [])
+
     def test_section_specific_tags(self):
         for section, title, expected in [
             ("reading", "PostgreSQL 트랜잭션", "데이터·DB"),

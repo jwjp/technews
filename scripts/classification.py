@@ -54,6 +54,8 @@ def detect_weak(section, title):
 
 def classify(sources, title, categories="", summary=""):
     section = sources[0].get("type") or "reading"
+    if re.match(r"^\s*\[(?:부고|인사)\]", title):
+        return []
     if section == "reading":
         title = _COMPANY_TAG.sub("", title)
     for name, pattern in _OVERRIDES.get(section, {}).items():

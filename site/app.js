@@ -108,14 +108,15 @@ function articleCard(article, related) {
   time.dateTime = article.publishedAt;
   time.title = formatDate(article.publishedAt);
   top.append(sources, time);
-  const title = make("h3", "article-title");
+  const title = make("h2", "article-title");
   title.append(articleLink(article, article.title, () => markRead([article])));
   body.append(top, title);
   if (article.summary) body.append(make("p", "article-summary", article.summary));
   const bottom = make("div", "article-bottom");
   const readButton = make("button", "subtle-action", state.readIds.includes(article.id) ? "읽음" : "읽음 표시");
   readButton.type = "button";
-  readButton.setAttribute("aria-label", state.readIds.includes(article.id) ? `${article.title} 읽지 않음으로 표시` : `${article.title} 읽음으로 표시`);
+  readButton.setAttribute("aria-label", state.readIds.includes(article.id)
+    ? `읽음 · ${article.title}, 읽지 않음으로 표시` : `읽음 표시 · ${article.title}`);
   readButton.addEventListener("click", () => toggleId("readIds", article.id));
   const saveButton = make("button", `save-action${state.savedIds.includes(article.id) ? " saved" : ""}`, state.savedIds.includes(article.id) ? "저장됨" : "저장");
   saveButton.type = "button";
@@ -168,7 +169,7 @@ function candidateCard(candidate) {
   meta.append(make("span", "candidate-kind", candidate.kind === "blog" ? "블로그" : candidate.kind === "policy" ? "정책 원문" : "뉴스"));
   for (const topic of (candidate.topics || []).slice(0, 4)) meta.append(make("span", "candidate-topic", topic));
   meta.append(make("time", "candidate-date", `최근 발행 ${formatDate(candidate.latestAt)}`));
-  const title = make("h3", "candidate-title");
+  const title = make("h2", "candidate-title");
   const siteLink = make("a", "", candidate.name);
   siteLink.href = candidate.siteUrl;
   siteLink.target = "_blank";
@@ -308,7 +309,7 @@ function render() {
   container.replaceChildren();
   if (!articles.length) {
     const empty = make("div", "empty-state");
-    empty.append(make("div", "empty-symbol", "✳"), make("h3", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
+    empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
     if (state.query) {
       const clear = make("button", "", "검색 지우기");
       clear.onclick = () => { $("#search-input").value = ""; state.query = ""; render(); };

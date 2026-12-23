@@ -80,7 +80,7 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
       if (!stories[key].length) continue;
       const column = make("div");
       column.dataset.column = key;
-      column.append(make("h3", "", label));
+      column.append(make("h2", "", label));
       const list = make("ol");
       for (const { articles, publishers } of stories[key]) {
         const item = make("li", state.readIds.includes(articles[0].id) ? "is-read" : "");
@@ -122,7 +122,7 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     }));
     if (shown.length) return;
     const empty = make("div", "empty-state");
-    empty.append(make("div", "empty-symbol", "✳"), make("h3", "", "조건에 맞는 주요 소식이 없어요."),
+    empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "조건에 맞는 주요 소식이 없어요."),
       make("p", "", state.query.trim() ? "검색어를 바꾸거나 기간을 늘려 보세요." : "기간을 늘리거나 숨긴 소스와 키워드를 확인해 보세요."));
     columns.append(empty);
   }

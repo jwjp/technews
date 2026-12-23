@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const {chromium} = require("playwright-core");
+const AxeBuilder = require("@axe-core/playwright").default;
 
 const root = path.resolve(process.argv[2] || "_pages");
 const read = name => JSON.parse(fs.readFileSync(path.join(root, "data", name + ".json")));
@@ -44,8 +45,15 @@ async function check(browser) {
   const ready = (count = total) => page.waitForFunction(n =>
     document.querySelector("#article-count")?.textContent.startsWith(n + "개의 글"), count.toLocaleString("ko-KR"));
   const reads = () => page.evaluate(() => JSON.parse(localStorage.getItem("moaread-state-v1")).readIds.length);
+  const accessible = async view => {
+    const {violations} = await new AxeBuilder({page}).analyze();
+    assert.deepEqual(violations.map(item => ({
+      id:item.id, count:item.nodes.length, targets:item.nodes.slice(0, 3).map(node => node.target),
+    })), [], view + " accessibility violations");
+  };
   await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
   await ready();
+  await accessible("reading");
   assert.ok(await page.evaluate(async () => {
     await document.fonts.ready;
     return ["DM Sans Variable", "Noto Sans KR Variable"].every(name =>
@@ -110,6 +118,7 @@ async function check(browser) {
   assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
   await page.locator('[data-top-period="168"]').click();
   await page.locator(".top-story").first().waitFor();
+  await accessible("top");
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "top");
   const reports = page.locator(".top-reports").first();
   await reports.locator("summary").click();
