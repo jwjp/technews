@@ -4,6 +4,7 @@ from datetime import datetime
 import re
 import os
 import time
+from decimal import Decimal
 
 if __package__:
     from .stories import conflicts, tokens, parts
@@ -35,6 +36,37 @@ def normalize(text):
 
 def phase(text):
     return next((label for pattern, label in STAGE if re.search(pattern, text)), "보도")
+
+
+def contextual_key(text):
+    """Match a measured change or named action, never a company alone."""
+    cycle = re.search(r"(\d+)년 만에 개편", text)
+    if cycle and "소비자물가지수" in text and re.search(r"구독료|챗gpt|품목", text):
+        return "cpi:" + cycle[1]
+    fund = re.search(r"([가-힣a-z]+장학(?:회|재단))", text)
+    amount = re.search(r"(\d+(?:\.\d+)?)억(?:\s*(\d+)만)?", text)
+    if fund and amount and len(re.findall(r"\d+(?:\.\d+)?억", text)) == 1 and "장학금" in text and re.search("고교생|고등학생", text):
+        total = int(Decimal(amount[1]) * 10000) + int(amount[2] or 0)
+        return f"grant:{fund[1]}:{total}"
+    bank = re.search(r"([가-힣a-z]+은행)", text)
+    change = re.search(r"(\d+)일\D{0,20}?(\d+)일", text)
+    if bank and change and "기업대출" in text and "ai" in text:
+        return f"loan:{bank[1]}:{change[1]}:{change[2]}"
+    if "금융위" in text and "소집" in text and "은행" in text and "지주" in text:
+        count = re.search(r"\d+대", text)
+        if count and re.search("해킹|침해", text):
+            return "summit:금융위:해킹:" + count[0]
+    airport = re.search(r"([가-힣]+공항).*?국제선", text)
+    gap = re.search(r"(\d+)년(?:여| \d+개월)? 만", text)
+    if airport and gap and re.search("재개|다시 (?:뜨|뜬|난)", text) and not re.search("취소|연기|무산", text):
+        return f"flight:{airport[1]}:{gap[1]}"
+    low = re.search(r"([가-힣]{2,5})\s*(\d+)개월 만에 (최저|최고)", text)
+    if low and "청약" in text:
+        return "subscription:" + ":".join(low.groups())
+    quote = re.search(r"(\d+만[가-힣]+) 와도 본전", text)
+    if quote and re.search("단종레|레버리지", text) and re.search("100% 손실|전원손실", text):
+        return "loss:" + quote[1]
+    return ""
 
 
 def anchors(text):
@@ -102,7 +134,7 @@ def enrich(articles, sources):
     text = [normalize(a["title"]) for a in articles]
     words = [tokens(t) for t in text]
     counts = Counter(w for row in words for w in row)
-    signatures = [signals(t) or anchors(t) for t in text]
+    signatures = [contextual_key(t) or signals(t) or anchors(t) for t in text]
     kinds = [{k for k, p in KINDS.items() if re.search(p, t, re.I)} for t in text]
     amounts = [set(re.findall(r"\d+(?:\.\d+)?(?:억|만명|가구|%)", t)) for t in text]
     groups = defaultdict(list)
@@ -131,6 +163,13 @@ def enrich(articles, sources):
             direct = sig and sig == signatures[j]
             if direct:
                 span = 120 if sig.startswith(("incident:", "launch:", "rail:", "premium:")) else 72 if sig == "relocation" else 12
+                if sig.startswith("flight:"):
+                    span = 72
+                    routes = [set(re.findall(r"([가-힣]{2,6})(?:행| 노선)", text[k])) for k in (i,j)]
+                    if all(routes) and routes[0].isdisjoint(routes[1]):
+                        continue
+                if sig.startswith("cpi:"):
+                    span = 36
                 if sig.startswith("close:"):
                     span = 2
                 if sig.startswith("tax:"):

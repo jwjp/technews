@@ -49,6 +49,10 @@ def conflicts(a: str, b: str) -> bool:
             return True
     if "실손보험료" in a and "실손보험료" in b and any(re.search("줄일 방법|절약|절감법", t) for t in (a, b)):
         return a != b
+    # An investor trade is distinct from an analyst revising a target price.
+    if any(re.search("목표(?:주)?가|투자의견", x) and not re.search("목표(?:주)?가|투자의견", y)
+           and re.search("초고수|순매[수도]|담고|던졌|사들였|%[↑↓]|(?:마감|장중|개장)", y) for x, y in ((a,b), (b,a))):
+        return True
     grades = [set(re.findall(r"\d+등급", t)) for t in (a, b)]
     if all(grades) and grades[0].isdisjoint(grades[1]):
         return True
@@ -139,6 +143,19 @@ def assign_stories(articles: list[dict], sources: list[dict]) -> None:
     for story in group_stories(articles, news_sources):
         for position in story:
             articles[position]["story"] = articles[story[0]]["id"]
+    # A syndicated blog headline may be too short to survive token filtering.
+    by_title = {}
+    for item in articles:
+        if "story" in item or news_sources.intersection(item["sourceIds"]):
+            continue
+        title = re.sub(r"^\[[^\]]+\]\s*", "", item["title"]).strip()
+        if len(title) < 10 or title.startswith(("제목 없음", "Untitled")):
+            continue
+        other, seen = by_title.setdefault((title, item["publishedAt"]), (item, set()))
+        if seen.isdisjoint(item["sourceIds"]):
+            seen.update(item["sourceIds"])
+            if other is not item:
+                item["story"] = other["story"] = other["id"]
     if __package__:
         from .events import enrich
     else:

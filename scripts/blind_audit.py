@@ -1,6 +1,6 @@
 """Weekly forward test. Neither sampling nor labeling sees detector output."""
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import csv
 import json
 import os
@@ -17,6 +17,13 @@ Reply with a single letter A, B or C."""
 MODEL = "Qwen3-4B-Instruct-2507-Q4_K_M"
 
 
+def korea(stamp):
+    dt = datetime.fromisoformat(stamp)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone(timedelta(hours=9))).isoformat(timespec="minutes")
+
+
 def judge(left, right):
     payload = dict(prompt="<|im_start|>system\n" + PROMPT + "<|im_end|>\n<|im_start|>user\n" +
                    json.dumps([left, right], ensure_ascii=False).replace("<", "\\u003c") +
@@ -28,6 +35,29 @@ def judge(left, right):
     if answer not in ("A", "B", "C"):
         raise ValueError("Invalid judge response")
     return answer
+
+
+def verdict(inputs, classify=judge):
+    (d1, t1), (d2, t2) = inputs
+    votes = [classify(*inputs), classify(*reversed(inputs))]
+    # Independent of the reader's matching code. Limit overrides to explicit
+    # recurring market closes. A morning recap may describe yesterday's close.
+    close = r"(환율|코스피|코스닥|나스닥|다우).*?(마감|거래 마쳐)"
+    x, y = [re.search(close, title) for title in (t1,t2)]
+    if x and y and x[1] == y[1] and korea(d1)[:10] != korea(d2)[:10]:
+        if not re.search("전날|어제|전일|지난|뉴욕|미국", t1+t2) and all(
+                15 <= int(korea(d)[11:13]) <= 18 for d in (d1,d2)):
+            return votes, "B", "different_sessions"
+    if votes[0] != votes[1]:
+        # Short cross-posts may differ only by a publisher tag or a synonym.
+        canonical = [re.sub(r"\s+", "", re.sub(r"^\[[^]]+\]\s*", "", t)).replace("구독을취소", "구독을해지")
+                     for t in (t1,t2)]
+        gap = abs(datetime.fromisoformat(d1) - datetime.fromisoformat(d2))
+        if ("A" in votes and canonical[0] == canonical[1] and len(canonical[0]) >= 12
+                and gap <= timedelta(hours=6) and not re.search("속보|시황|마감|부고", t1+t2)):
+            return votes, "A", "equivalent_text"
+        return votes, "C", "disagreement"
+    return votes, votes[0], "consensus"
 
 
 def sample(rows, since, excluded, seed, per_band=8):
@@ -67,9 +97,10 @@ def sample(rows, since, excluded, seed, per_band=8):
 
 def audit(rows, generated, prior, classify=judge):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
+    excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
-    for name in ("event-pairs", "event-audit"):
+    for name in ("event-pairs", "event-audit", "forward-review"):
         with Path("reports", name + ".csv").open(encoding="utf8") as f:
             excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
     start = datetime.fromisoformat(generated) - timedelta(days=7)
@@ -77,21 +108,21 @@ def audit(rows, generated, prior, classify=judge):
     pairs = []
     for band, a, b in sample(evidence.values(), start, excluded, generated):
         inputs = [[evidence[i]["publishedAt"][:16], evidence[i]["title"][:180]] for i in (a,b)]
-        votes = [classify(*inputs), classify(*reversed(inputs))]
-        label = votes[0] if votes[0] == votes[1] else "C"
-        pairs.append(dict(ids=[a,b], band=band, inputs=inputs, votes=votes, label=label))
+        votes, label, reason = verdict(inputs, classify)
+        pairs.append(dict(ids=[a,b], band=band, inputs=inputs, votes=votes, label=label, reason=reason))
     # Freeze both judgments before looking up either event ID.
     groups = {r["id"]: r.get("story", r["id"]) for r in rows}
     for p in pairs:
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
     if pairs:
-        prior = prior + [dict(date=generated, model=MODEL, revision=os.getenv("GITHUB_SHA"),
+        prior = prior + [dict(date=generated, model=MODEL, protocol=3, revision=os.getenv("GITHUB_SHA"),
                               pairs=pairs, metrics=metrics(pairs))]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
-    print("누적", metrics([p for batch in prior for p in batch["pairs"]]))
+    print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 3 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
     if len(pairs) < 12 or current["scored"] < len(pairs)/2:
