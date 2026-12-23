@@ -36,6 +36,18 @@ class ClassificationTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertIn(expected, article_topics(title, {"type": section}))
 
+    def test_editorial_context(self):
+        for section, title, expected in [
+            ("economy", "공공기관 지방 이전 소식에 건설주 강세", {"정책", "주식"}),
+            ("economy", "수해 농가 복구비 지급", {"정책"}),
+            ("economy-blog", "선물옵션 만기와 네 마녀의 날", {"주식"}),
+            ("reading", "바이브 코딩 도구", {"AI"}),
+            ("reading", "스캐너 SDK로 OCR 구현", {"개발", "AI"}),
+            ("reading", "화성 지질 지도", {"과학·사회"}),
+        ]:
+            with self.subTest(title=title):
+                self.assertTrue(expected <= set(article_topics(title, {"type": section})))
+
     def test_ambiguous_words(self):
         for section, title, wrong in [
             ("reading", "도시별 해커 뉴스 모임", "보안"),

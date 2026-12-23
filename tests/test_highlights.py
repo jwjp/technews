@@ -70,6 +70,14 @@ class HighlightTests(unittest.TestCase):
         order = spread([story("a", 5, gtx=1), story("b", 4.8, gtx=1), story("c", 4.5, bank=1)], similarity)
         self.assertEqual([item["topic"] for item in order], ["a", "c", "b"])
 
+    def test_section_diversity_without_a_quota(self):
+        def story(section, score, name):
+            return {"section": section, "topic": name, "score": score, "profile": {},
+                    "articles": [{"id": name}]}
+        rows = [story("economy", 7, "a"), story("economy", 6, "b"),
+                story("economy", 5, "c"), story("news", 4.8, "d")]
+        self.assertEqual([s["topic"] for s in spread(rows, lambda a, b: 0)], list("abdc"))
+
     def test_wide_coverage_and_impact_rank_first(self):
         stories = run((LEAK, "news0", 0), (LEAK, "news1", 1), (LEAK, "news2", 1),
                       ("마바모터스 신형 전기 트럭 공개", "news0", 0), ("마바모터스 신형 전기 트럭 공개", "news1", 1),

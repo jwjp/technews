@@ -16,5 +16,12 @@ jobs:
       - run: python scripts/checkpoint.py load
       - run: python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
       - run: |
-          git fetch origin +refs/heads/feed-data:refs/remotes/origin/feed-data
+          git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
           python scripts/audit_current_topics.py >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editorial-review
+          path: .local/review.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
