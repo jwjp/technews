@@ -40,6 +40,9 @@ def phase(text):
 
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
+    cycle = re.search(r"(\d+)년 만에 개편", text)
+    if cycle and "소비자물가지수" in text and re.search(r"구독료|챗gpt|품목", text):
+        return "cpi:" + cycle[1]
     fund = re.search(r"([가-힣a-z]+장학(?:회|재단))", text)
     amount = re.search(r"(\d+(?:\.\d+)?)억(?:\s*(\d+)만)?", text)
     if fund and amount and len(re.findall(r"\d+(?:\.\d+)?억", text)) == 1 and "장학금" in text and re.search("고교생|고등학생", text):
@@ -165,6 +168,8 @@ def enrich(articles, sources):
                     routes = [set(re.findall(r"([가-힣]{2,6})(?:행| 노선)", text[k])) for k in (i,j)]
                     if all(routes) and routes[0].isdisjoint(routes[1]):
                         continue
+                if sig.startswith("cpi:"):
+                    span = 36
                 if sig.startswith("close:"):
                     span = 2
                 if sig.startswith("tax:"):

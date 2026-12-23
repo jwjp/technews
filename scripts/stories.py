@@ -143,6 +143,19 @@ def assign_stories(articles: list[dict], sources: list[dict]) -> None:
     for story in group_stories(articles, news_sources):
         for position in story:
             articles[position]["story"] = articles[story[0]]["id"]
+    # A syndicated blog headline may be too short to survive token filtering.
+    by_title = {}
+    for item in articles:
+        if "story" in item or news_sources.intersection(item["sourceIds"]):
+            continue
+        title = re.sub(r"^\[[^\]]+\]\s*", "", item["title"]).strip()
+        if len(title) < 10 or title.startswith(("제목 없음", "Untitled")):
+            continue
+        other, seen = by_title.setdefault((title, item["publishedAt"]), (item, set()))
+        if seen.isdisjoint(item["sourceIds"]):
+            seen.update(item["sourceIds"])
+            if other is not item:
+                item["story"] = other["story"] = other["id"]
     if __package__:
         from .events import enrich
     else:

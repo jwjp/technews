@@ -32,6 +32,17 @@ class RecallTests(unittest.TestCase):
             assign_stories(rows, [{"id":"news", "type":"news"}])
             self.assertEqual("story" in rows[0], r["same"] == "1", r["title1"])
 
+    def test_cross_post(self):
+        pair = [["2026-12-20T01:00", "Cloud Max 구독을 취소합니다"],
+                ["2026-12-20T02:00", "Cloud Max 구독을 해지합니다"]]
+        votes = iter(["A", "B"])
+        self.assertEqual(verdict(pair, lambda *_: next(votes))[1], "A")
+        rows = [dict(id=str(i), title=prefix+"AI를 함께 쓰는 법", publishedAt="2026-12-20T01:00:00Z",
+                     sourceIds=[source]) for i,(prefix,source) in enumerate([("", "a"), ("[팀] ", "b"), ("[팀] ", "b")])]
+        assign_stories(rows, [])
+        self.assertEqual(rows[0]["story"], rows[1]["story"])
+        self.assertNotIn("story", rows[2])
+
     def test_routes(self):
         rows = [dict(id=str(i), title="가상공항 국제선 3년 만에 재개 " + city + "행",
                      publishedAt="2026-12-20T01:00:00Z", sourceIds=["news"])
