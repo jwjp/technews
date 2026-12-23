@@ -37,6 +37,29 @@ def phase(text):
     return next((label for pattern, label in STAGE if re.search(pattern, text)), "보도")
 
 
+def anchors(text):
+    """Short-lived event keys. Require both a subject and a specific action."""
+    market = re.search(r"(코스피|코스닥).*?(상승|하락|내린|오른)\s*([0-9]+\.\d+)\s*(?:에 거래 마쳐|[ (]*장?마감)", text)
+    if market:
+        return "close:" + market[1] + market[3] + ("+" if market[2] in ("오른", "상승") else "-")
+    prize = re.search(r"([가-힣a-z0-9]+(?:증권|은행|카드)).*?([가-힣]+대상).*?장관상", text)
+    if prize:
+        return "award:" + prize[1] + ":" + prize[2]
+    if "단독" in text and "보유세" in text:
+        rate = re.search(r"최대\s*(\d+(?:\.\d+)?)%", text)
+        if rate and re.search(r"↑|뛴|올라|상승|인상", text):
+            return "tax:" + str(round(float(rate[1]) / 10))
+    rules = (
+        ("relocation", ("과천", "마사회", "경마장|경마공원", "이전")),
+        ("leverage", ("이찬진", "레버리지", "etf", "도입", "후회")),
+        ("board", ("위메이드", "이사회", "재편", "매각|경영권")),
+        ("support", ("한은 총재|신현송", "정부", "지원", "선별", "표적")),
+        ("robot", ("온디바이스", "4족보행", "로봇", "ai", "모듈|플랫폼")),
+        ("taskforce", ("사이버침해", "대응", "tf 출범", "국가핵심기술", "점검")),
+    )
+    return next((name for name, patterns in rules if all(re.search(p, text) for p in patterns)), "")
+
+
 def signals(text):
     if "실손보험료" in text and not re.search("줄일 방법|절약|절감법", text) and re.search(r"인상|오르|오른|뛸|\d%", text):
         return "premium:실손"
@@ -76,7 +99,7 @@ def enrich(articles, sources):
     text = [normalize(a["title"]) for a in articles]
     words = [tokens(t) for t in text]
     counts = Counter(w for row in words for w in row)
-    signatures = [signals(t) for t in text]
+    signatures = [signals(t) or anchors(t) for t in text]
     kinds = [{k for k, p in KINDS.items() if re.search(p, t, re.I)} for t in text]
     amounts = [set(re.findall(r"\d+(?:\.\d+)?(?:억|만명|가구|%)", t)) for t in text]
     groups = defaultdict(list)
@@ -103,6 +126,15 @@ def enrich(articles, sources):
             if left is right:
                 continue
             direct = sig and sig == signatures[j]
+            if direct:
+                span = 120 if sig.startswith(("incident:", "launch:", "rail:", "premium:")) else 72 if sig == "relocation" else 12
+                if sig.startswith("close:"):
+                    span = 2
+                if times[i] - times[j] > span:
+                    continue
+                if span < 120 and (not news.intersection(articles[i]["sourceIds"]) or
+                                   not news.intersection(articles[j]["sourceIds"])):
+                    continue
             if not direct and (overlap < 3 or times[i] - times[j] >= 24):
                 continue
             if not direct and set(articles[i]["sourceIds"]) & set(articles[j]["sourceIds"]):
@@ -130,7 +162,7 @@ def enrich(articles, sources):
                     or (kinds[i] & kinds[j] and lexical >= .31 and overlap >= 5)):
                 continue
             merged = left + right
-            if max(times[m] for m in merged) - min(times[m] for m in merged) > (120 if direct else 48):
+            if max(times[m] for m in merged) - min(times[m] for m in merged) > (span if direct else 48):
                 continue
             if len({signatures[m] for m in merged if signatures[m]}) > 1:
                 continue
