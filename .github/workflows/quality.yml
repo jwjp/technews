@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "15 2 * * 1"
   workflow_dispatch:
+    inputs:
+      replay:
+        description: Compare judge versions on the first two batches
+        type: boolean
+        default: false
 concurrency: weekly-event-audit-${{ github.ref }}
 permissions:
   contents: read
@@ -43,6 +48,9 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl --retry 12 --retry-delay 3 --retry-connrefused -fsS http://127.0.0.1:8091/health || { tail "$base/log"; exit 1; }
+          if [[ "${{ inputs.replay }}" == "true" ]]; then
+            python scripts/replay_judge.py
+          fi
           python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
@@ -50,7 +58,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: editorial-review
-          path: .local/review.json
+          path: |
+            .local/review.json
+            .local/judge-replay.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90

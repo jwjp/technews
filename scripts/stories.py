@@ -49,6 +49,10 @@ def conflicts(a: str, b: str) -> bool:
             return True
     if "실손보험료" in a and "실손보험료" in b and any(re.search("줄일 방법|절약|절감법", t) for t in (a, b)):
         return a != b
+    # An investor trade is distinct from an analyst revising a target price.
+    if any(re.search("목표(?:주)?가|투자의견", x) and not re.search("목표(?:주)?가|투자의견", y)
+           and re.search("초고수|순매[수도]|담고|던졌|사들였|%[↑↓]|(?:마감|장중|개장)", y) for x, y in ((a,b), (b,a))):
+        return True
     grades = [set(re.findall(r"\d+등급", t)) for t in (a, b)]
     if all(grades) and grades[0].isdisjoint(grades[1]):
         return True
