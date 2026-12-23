@@ -69,7 +69,10 @@ def main():
     for error in errors:
         print("::warning::" + error, file=sys.stderr)
     previous = Path(".local/previous/review.json")
-    history = json.loads(previous.read_bytes()).get("history", []) if previous.exists() else []
+    from blind_audit import audit
+    past = json.loads(previous.read_bytes()) if previous.exists() else {}
+    history = past.get("history", [])
+    blind = audit(articles, data["generatedAt"], past.get("blind", []))
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):
@@ -82,7 +85,7 @@ def main():
     print("## 최근 점검 추이 · 고정 평가 표본")
     for row in history:
         print("-", row["date"], describe(row), f"중복 기사 포함 묶음 {row['duplicate']:.1%}")
-    review = {"history": history, "generatedAt": data["generatedAt"],
+    review = {"blind": blind, "history": history, "generatedAt": data["generatedAt"],
               "checkpoint": subprocess.check_output(["git", "rev-parse", "refs/technews/feed-data"], text=True).strip(),
               "sample": [], "highlights": stories[:10]}
     rng = random.Random(data["generatedAt"])

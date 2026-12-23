@@ -3,13 +3,14 @@ on:
   schedule:
     - cron: "15 2 * * 1"
   workflow_dispatch:
+concurrency: weekly-event-audit-${{ github.ref }}
 permissions:
   contents: read
   actions: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,9 +26,24 @@ jobs:
         run: |
           run=$(gh run list --workflow quality.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')
           if [[ -n "$run" ]]; then
-            gh run download "$run" -n editorial-review -D .local/previous || echo "::warning::Missing prior quality artifact"
+            gh run download "$run" -n editorial-review -D .local/previous
           fi
-      - run: python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Independent headline assessment
+        shell: bash
+        run: |
+          set -eu
+          base="$RUNNER_TEMP/judge"
+          mkdir -p "$base"
+          curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz -o "$base/server.tgz"
+          echo "2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a  $base/server.tgz" | sha256sum -c -
+          tar -xzf "$base/server.tgz" -C "$base" --strip-components=1
+          curl -fsSL --retry 3 https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -o "$base/model.gguf"
+          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  $base/model.gguf" | sha256sum -c -
+          LD_LIBRARY_PATH="$base" "$base/llama-server" -m "$base/model.gguf" --host 127.0.0.1 --port 8091 -c 2048 -np 1 > "$base/log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 12 --retry-delay 3 --retry-connrefused -fsS http://127.0.0.1:8091/health || { tail "$base/log"; exit 1; }
+          python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
           python scripts/audit_current_topics.py >> "$GITHUB_STEP_SUMMARY"
