@@ -19,3 +19,4 @@ runs:
         test "$(ssh-keygen -lf "$RUNNER_TEMP/main_ssh/known_hosts" -E sha256 | awk '{print $2}')" = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
         echo "GIT_SSH_COMMAND=ssh -i $RUNNER_TEMP/main_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/main_ssh/known_hosts" >> "$GITHUB_ENV"
         git remote set-url origin "git@github.com:$GITHUB_REPOSITORY.git"
+        GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/main_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/main_ssh/known_hosts" git ls-remote origin main > /dev/null
