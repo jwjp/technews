@@ -1,0 +1,21 @@
+name: Configure main writer
+description: Use the dedicated deploy key for automated source updates
+inputs:
+  key:
+    required: true
+    description: Private key for the main repository deploy key
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MAIN_SSH_KEY: ${{ inputs.key }}
+      run: |
+        test -n "$MAIN_SSH_KEY"
+        umask 077
+        printf '%s\n' "$MAIN_SSH_KEY" > "$RUNNER_TEMP/main_key"
+        mkdir -p "$RUNNER_TEMP/main_ssh"
+        ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/main_ssh/known_hosts" 2>/dev/null
+        test "$(ssh-keygen -lf "$RUNNER_TEMP/main_ssh/known_hosts" -E sha256 | awk '{print $2}')" = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
+        echo "GIT_SSH_COMMAND=ssh -i $RUNNER_TEMP/main_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/main_ssh/known_hosts" >> "$GITHUB_ENV"
+        git remote set-url origin "git@github.com:$GITHUB_REPOSITORY.git"
