@@ -58,6 +58,7 @@ _WEIGHTS = [(re.compile(pattern, re.I), weight) for pattern, weight in [
     # Size and reach.
     (r"\d+(?:\.\d+)?조|\d{3}억 ?달러|역대 ?(?:최대|최고|최저)|세계 최초|사상 (?:첫|최대)|전국|국민", 0.7),
     (r"오픈AI|앤트로픽|구글|엔비디아|애플|메타|테슬라|삼성전자|하이닉스|SK하닉|현대차|네이버|카카오|TSMC|MS(?![a-z])", 0.6),
+    (r"로또|복권 당첨", -1.5),
     (r"출시|공개|선보|첫선|신차", -0.5),
     # Companies presenting themselves.
     (r"시연|CES ?(?:20)?\d\d|트렌드 발표|접근성|합류|협의체.{0,3} 참여|가입 ?지원|수출 탄력|레이싱", -1.5),
@@ -190,6 +191,31 @@ def rank(articles, sources):
                        "score": round(score, 2), "profile": profile, "coverage": len(group) + len(related),
                        "latestAt": max(news[member]["publishedAt"] for member in group),
                        "articles": [news[member] for member in (lead, *rest)]})
+    # A policy announcement and reports about its exemptions share a single slot.
+    decisions = {}
+    combined = []
+    for story in sorted(ranked, key=lambda item: -item["coverage"]):
+        titles = [item["title"] for item in story["articles"]]
+        size = next((match[1] for title in titles
+                     if (match := re.search(r"(\d+)(?:개|곳).{0,18}만\d*명", title))), None)
+        if size and story["section"] == "economy" and any(
+                re.search(r"공공기관.{0,30}(?:이전|잔류)|국책은행.{0,15}서울 잔류", t) for t in titles):
+            key = (story["latestAt"][:10], size)
+            parent = decisions.get(key)
+            if parent:
+                seen = {a["id"] for a in parent["articles"]}
+                parent["articles"].extend(a for a in story["articles"] if a["id"] not in seen)
+                parent["latestAt"] = max(parent["latestAt"], story["latestAt"])
+                parent["coverage"] = max(len(parent["articles"]), parent["coverage"], story["coverage"])
+                parent["score"] = max(parent["score"], story["score"]) + 0.5
+                continue
+            decisions[key] = story
+        combined.append(story)
+    ranked = combined
+    # A later decision should outrank an equally covered preview from last week.
+    for story in ranked:
+        age = max(0, end - moment(story["latestAt"]))
+        story["score"] *= 2 ** (-age / 144)
     return spread(ranked, similarity)
 
 
@@ -208,7 +234,8 @@ def story_topic(articles, section):
         if topics is None:
             # The labels of an article from the other section do not exist here.
             topics = [topic for topic in article["topics"] if topic in SECTIONS[section]]
-            topics = detect(section, article["title"]) or topics
+            if not topics:
+                topics = detect(section, article["title"])
         for topic in topics:
             votes[topic] += 1 / len(topics)
     names = [name for name in SECTIONS[section] if votes[name]]
@@ -218,12 +245,13 @@ def story_topic(articles, section):
 
 def spread(stories, similarity):
     """Order by score, but let each further story on one topic or matter wait a little."""
-    result, used = [], Counter()
+    result, used, sections = [], Counter(), Counter()
     waiting = sorted(stories, key=lambda story: (-story["score"], story["articles"][0]["id"]))
     # Each story remembers its closest one among those already placed.
     related = {id(story): 0.0 for story in waiting}
     while waiting:
         best = max(waiting, key=lambda story: story["score"] - SAME_TOPIC_COST * used[story["section"], story["topic"]]
+                   - 0.45 * sections[story["section"]]
                    - RELATED_COST * (related[id(story)] >= RELATED))
         waiting.remove(best)
         profile = best.pop("profile")
@@ -231,6 +259,7 @@ def spread(stories, similarity):
             if story["section"] == best["section"]:
                 related[id(story)] = max(related[id(story)], similarity(profile, story["profile"]))
         used[best["section"], best["topic"]] += 1
+        sections[best["section"]] += 1
         result.append(best)
     return result
 

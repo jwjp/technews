@@ -24,6 +24,15 @@ _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하�
 
 def detect(section, text):
     matches = [name for name in SECTIONS[section] if _PATTERNS[name].search(text)]
+    if section == "reading" and "제품·디자인" in matches and re.search(r"SaaS", text, re.I):
+        if not _PATTERNS["제품·디자인"].search(re.sub("SaaS", "", text, flags=re.I)) and re.search(
+                r"개발|구현|배포|아키텍처|migration|deployment", text, re.I):
+            matches.remove("제품·디자인")
+            if "개발" not in matches:
+                matches.append("개발")
+    if section == "reading" and "AI" in matches and re.search("OCR", text, re.I) and re.search(
+            r"SDK|콜백|스캐너|자동화|구현", text, re.I) and "개발" not in matches:
+        matches.append("개발")
     # Suppress overlapping labels when the context favors a narrower topic.
     if "통신·플랫폼" in matches and "게임·콘텐츠" in matches and "IPTV" in text:
         matches.remove("통신·플랫폼")
@@ -60,6 +69,11 @@ def classify(sources, title, categories="", summary=""):
         title = _COMPANY_TAG.sub("", title)
     for name, pattern in _OVERRIDES.get(section, {}).items():
         if pattern.search(title):
+            if section == "economy" and name == "정책":
+                additional = [t for t in detect(section, title) if t in {"주식", "환율·채권"}]
+                if re.search("아파트|특별공급|특공|집값|주택", title):
+                    additional.append("부동산")
+                return [name, *additional[:MAX_TOPICS - 1]]
             return [name]
     # A generic RSS category must not override a specific headline.
     matches = detect(section, title)

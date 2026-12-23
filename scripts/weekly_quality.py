@@ -60,6 +60,9 @@ def main():
         latest = max((a["publishedAt"] for a in rows), default="-")
         print(escape(source["name"]), success, freq, f"{dup}/{len(rows)}", latest[:10])
     print("</pre>")
+    review = {"generatedAt": data["generatedAt"],
+              "checkpoint": subprocess.check_output(["git", "rev-parse", "refs/technews/feed-data"], text=True).strip(),
+              "sample": [], "highlights": highlights(articles, sources)[:10]}
     rng = random.Random(data["generatedAt"])
     for section, rows in sorted(groups.items()):
         def labels(a):
@@ -68,12 +71,15 @@ def main():
         print("<pre>")
         for i, item in enumerate(rng.sample(rows, min(10, len(rows)))):
             code = probe(item["url"]) if i < 5 else "-"
+            review["sample"].append({"section": section, "topics": labels(item), "http": code,
+                                     **{key: item[key] for key in ("id", "title", "url", "publishedAt", "sourceIds")}})
             print(item["id"], code, escape(item["title"]), escape(", ".join(labels(item)) or "기타"))
         print("</pre>")
     print("HTTP HEAD 표본에서 404·410은 삭제 후보입니다. 리디렉션과 차단 응답은 확인이 필요합니다.")
     print("### 주요 소식 상위 10건 검토")
     print("<pre>")
-    for story in highlights(articles, sources)[:10]:
+    Path(".local/review.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf8")
+    for story in review["highlights"]:
         print(escape(story["topic"]), escape(" / ".join(a["title"] for a in story["articles"][:3])))
     print("</pre>")
 
