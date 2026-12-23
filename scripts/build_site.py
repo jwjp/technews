@@ -23,7 +23,7 @@ else:
 
 
 # Articles older than this load after the first screen.
-RECENT_DAYS = 3
+RECENT_DAYS = 2
 
 
 def write_json(path: Path, data: dict) -> None:

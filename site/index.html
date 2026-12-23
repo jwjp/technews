@@ -65,7 +65,7 @@
           </div>
           <p id="view-description"></p>
           <details class="brief" id="brief" hidden>
-            <summary><span data-icon="pulse"></span>주요 소식<small id="brief-period"></small><span data-icon="down"></span></summary>
+            <summary><span data-icon="pulse"></span>오늘의 브리핑<small id="brief-period"></small><span data-icon="down"></span></summary>
             <div class="brief-tabs"><button data-brief="news">기술</button><button data-brief="economy">경제</button></div>
             <div class="brief-columns" id="brief-columns"></div>
             <button id="brief-more" data-go="top" type="button">전체 보기 →</button>
@@ -78,6 +78,15 @@
               <select id="sort-order" class="sort-select" aria-label="정렬 순서"><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
             </div>
           </div>
+          <details id="advanced" class="advanced">
+            <summary>상세 검색</summary>
+            <div>
+              <label>기간 <select id="days" class="sort-select"><option value="">전체 기간</option><option value="1">24시간</option><option value="7">7일</option><option value="30">30일</option></select></label>
+              <label>출처 <select id="origin-filter" class="sort-select"><option value="">전체 출처</option></select></label>
+              <button type="button" class="text-action" id="follow-query">검색어를 관심 키워드로 저장</button>
+              <button type="button" class="text-action" id="reset-search">검색 초기화</button>
+            </div>
+          </details>
           <div id="archive-status" role="status" hidden>
             <span class="field-help" id="archive-message"></span>
             <button type="button" class="text-action" id="archive-retry">지난 글 다시 불러오기</button>
@@ -174,7 +183,7 @@
         <div class="sidebar-section sources-section">
             <div class="section-heading"><span>구독 소스</span><span hidden>02</span></div>
             <p class="field-help">체크는 이 브라우저에서만 숨깁니다. 구독 해지는 저장소 소유자가 GitHub에서 요청해야 합니다.</p>
-            <details class="collection-details" id="health-details"><summary>수집 상태와 보관 현황</summary><div id="collection-status"></div></details>
+            <details class="collection-details" id="health-details"><summary>수집 상태와 보관 현황</summary><div id="collection-status" tabindex="0"></div></details>
             <div id="source-list" class="source-list"><p class="muted">구독 목록을 불러오는 중...</p></div>
           </div>
       </dialog>

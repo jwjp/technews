@@ -212,7 +212,10 @@ def entries_from(root: ET.Element, source: dict) -> list[dict]:
             continue
         if summary.casefold() == title.casefold():
             summary = ""
+        body = child_text(entry, "{http://purl.org/rss/1.0/modules/content/}encoded", f"{ATOM}content")
+        length = len(clean_text(body, 100000)) if body else 0
         result.append({
+            **({"readMinutes": (length + 499) // 500} if length >= 500 else {}),
             "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:20],
             "title": title,
             "url": link,
@@ -294,11 +297,15 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
                 match["url"] = article["url"]
             if not match.get("summary") and article.get("summary"):
                 match["summary"] = article["summary"]
+            if article.get("readMinutes"):
+                match["readMinutes"] = article["readMinutes"]
             match["aliases"] = sorted(urls - {match["url"]})
             by_url[article["url"]] = match
             by_id[article["id"]] = match
         else:
             copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds")}
+            if article.get("readMinutes"):
+                copied["readMinutes"] = article["readMinutes"]
             copied["firstSeenAt"] = article.get("firstSeenAt", article["publishedAt"])
             copied["categories"] = article.get("categories", "")
             copied["aliases"] = article.get("aliases", [])

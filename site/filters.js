@@ -49,6 +49,7 @@ export function filteredArticles() {
   const excluded = keywords(state.hiddenKeywords);
   const favorites = keywords(state.favoriteKeywords);
   const query = state.query.trim().toLocaleLowerCase("ko");
+  const cutoff = state.days ? Date.parse(state.generatedAt) - Number(state.days) * 86400000 : 0;
   const result = (state.view === "saved" ? savedArticles() : state.articles).filter((article) => {
     if (state.view !== "saved" && !hasSource(article)) return false;
     if (state.view === "reading" && !isTechBlog(article)) return false;
@@ -58,6 +59,10 @@ export function filteredArticles() {
     if (selected && !matchesTopic(article, selected)) return false;
     if (state.view === "new" && (!state.previousVisit || (article.firstSeenAt || article.publishedAt) <= state.previousVisit)) return false;
     if (unread?.has(article.id)) return false;
+    if (cutoff && Date.parse(article.publishedAt) < cutoff) return false;
+    if (state.originFilter && (!article.sourceIds.includes(state.originFilter)
+        || (state.view !== "saved" && state.disabledSources.includes(state.originFilter)))) return false;
+    if (!query && !excluded.length && !state.interestOnly) return true;
     const searchable = searchText(article);
     if (query && !searchable.includes(query)) return false;
     if (excluded.some((word) => searchable.includes(word))) return false;
@@ -150,8 +155,8 @@ export function publisher(id) {
 }
 
 // The build ranks last week's stories. Here they only follow the reader's period and hidden sources.
-export function topStories(limit = topPeriods[state.topPeriod].limit, query = "") {
-  const since = Date.parse(state.generatedAt) - Number(state.topPeriod) * 3600000;
+export function topStories(limit = topPeriods[state.topPeriod].limit, query = "", hours = state.topPeriod) {
+  const since = Date.parse(state.generatedAt) - Number(hours) * 3600000;
   const excluded = keywords(state.hiddenKeywords);
   const wanted = query.trim().toLocaleLowerCase("ko");
   const result = { news: [], economy: [] };

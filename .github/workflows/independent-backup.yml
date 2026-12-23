@@ -30,10 +30,17 @@ jobs:
           ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/ssh/known_hosts" 2>/dev/null
           test "$(ssh-keygen -lf "$RUNNER_TEMP/ssh/known_hosts" -E sha256 | awk '{print $2}')" = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/backup_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts"
-          git clone --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/backup"
+          git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/backup"
           python scripts/export_backup.py "$RUNNER_TEMP/backup"
           git -C "$RUNNER_TEMP/backup" add daily latest.json.gz
           if ! git -C "$RUNNER_TEMP/backup" diff --cached --quiet; then
-            git -C "$RUNNER_TEMP/backup" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Back up feed snapshots'
-            git -C "$RUNNER_TEMP/backup" push origin HEAD:main
+            (
+              cd "$RUNNER_TEMP/backup"
+              base=$(git rev-parse HEAD)
+              tree=$(git write-tree)
+              commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -m 'Rotate verified feed backups')
+              git push --force-with-lease="refs/heads/main:$base" origin "$commit:refs/heads/main"
+            )
           fi
+          git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/restored"
+          python scripts/export_backup.py --verify "$RUNNER_TEMP/restored"

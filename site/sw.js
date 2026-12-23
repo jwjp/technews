@@ -147,7 +147,11 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate" && (path === "" || path === "index.html")) {
     event.respondWith(fresh(request, SHELL_CACHE, root.href));
   } else if (LISTS.includes("./" + path) && !url.search) {
-    event.respondWith(fresh(request, DATA_CACHE));
+    // The generation in an archive request uniquely identifies immutable content.
+    if (path.endsWith("/archive.json") && request.headers.get(GENERATION)) {
+      event.respondWith(fallback(request, DATA_CACHE, request).catch(() => null)
+        .then(saved => saved || fresh(request, DATA_CACHE)));
+    } else event.respondWith(fresh(request, DATA_CACHE));
   } else if (path.startsWith("fonts/") && path.endsWith(".woff2")) {
     event.respondWith(font(request));
   } else if (url.searchParams.has("v")) {

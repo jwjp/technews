@@ -43,6 +43,15 @@ def conflicts(a: str, b: str) -> bool:
     left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
     if left and right and left[1] not in b and right[1] not in a:
         return True
+    # Opposite price moves and different reporting quarters are separate events.
+    if _MARKET.search(a) and _MARKET.search(b):
+        moves = [set(re.findall(r"상승|하락|급등|급락|강세|약세", t)) for t in (a, b)]
+        directions = [{word in {"상승", "급등", "강세"} for word in group} for group in moves]
+        if all(directions) and directions[0].isdisjoint(directions[1]):
+            return True
+    quarters = [set(re.findall(r"[1-4]분기", t)) for t in (a, b)]
+    if all(quarters) and quarters[0].isdisjoint(quarters[1]):
+        return True
     numbers = [set(_IDENTIFIER.findall(title.upper())) for title in (a, b)]
     if all(numbers) and not numbers[0] & numbers[1]:
         return True

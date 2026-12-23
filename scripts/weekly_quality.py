@@ -1,0 +1,82 @@
+"""Write a weekly sample for editorial review to the Actions summary."""
+from collections import defaultdict
+from datetime import datetime, timedelta
+from html import escape
+from ipaddress import ip_address
+import json
+from pathlib import Path
+import random
+import socket
+import subprocess
+from urllib.parse import urlsplit
+
+from classification import reclassify, sections_of
+from stories import assign_stories
+from highlights import highlights
+
+
+def probe(url):
+    # Pin the public destination and leave redirects for manual review.
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.port not in (None, 443) or parsed.username is not None:
+            return "skip"
+        host = parsed.hostname.encode("idna").decode()
+        address = socket.gethostbyname(host)
+        if not ip_address(address).is_global:
+            return "skip"
+        result = subprocess.run(["curl", "-q", "-s", "--head", "--noproxy", "*", "--proto", "=https",
+                                 "--resolve", f"{host}:443:{address}", "--max-time", "6", "-o", "/dev/null",
+                                 "-w", "%{http_code}", "--", url], capture_output=True, text=True, timeout=8)
+        return result.stdout if result.returncode == 0 else "unreachable"
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return "unreachable"
+
+
+def main():
+    data = json.loads(Path(".local/articles.json").read_bytes())
+    articles, sources = data["articles"], data["sources"]
+    reclassify(articles, sources)
+    assign_stories(articles, sources)
+    since = datetime.fromisoformat(data["generatedAt"]) - timedelta(days=7)
+    kinds = {s["id"]: s.get("type") for s in sources}
+    health = {s["id"]: s for s in data.get("sourceHealth", [])}
+    groups, outlets = defaultdict(list), defaultdict(list)
+    for item in articles:
+        for sid in item["sourceIds"]:
+            outlets[sid].append(item)
+        if datetime.fromisoformat(item.get("firstSeenAt") or item["publishedAt"]) >= since:
+            for section in sections_of(kinds[s] for s in item["sourceIds"]):
+                groups[section].append(item)
+    print("## 출처별 최근 수집 성공률 · 7일 발행 수 · 보관 글 중 중복 보도 비율 · 최신 발행일")
+    print("<pre>")
+    for source in sources:
+        sid = source["id"]
+        rows = outlets[sid]
+        checks = health.get(sid, {}).get("recentChecks", "")
+        success = f"{checks.count('1') / len(checks):.0%}" if checks else "-"
+        freq = sum(datetime.fromisoformat(a["publishedAt"]) >= since for a in rows)
+        dup = sum("story" in a or len(a["sourceIds"]) > 1 for a in rows)
+        latest = max((a["publishedAt"] for a in rows), default="-")
+        print(escape(source["name"]), success, freq, f"{dup}/{len(rows)}", latest[:10])
+    print("</pre>")
+    rng = random.Random(data["generatedAt"])
+    for section, rows in sorted(groups.items()):
+        def labels(a):
+            return a.get("topicsBySection", {}).get(section, a["topics"])
+        print(f"### {section} · 신규 기타 {sum(not labels(a) for a in rows)}/{len(rows)}")
+        print("<pre>")
+        for i, item in enumerate(rng.sample(rows, min(10, len(rows)))):
+            code = probe(item["url"]) if i < 5 else "-"
+            print(item["id"], code, escape(item["title"]), escape(", ".join(labels(item)) or "기타"))
+        print("</pre>")
+    print("HTTP HEAD 표본에서 404·410은 삭제 후보입니다. 리디렉션과 차단 응답은 확인이 필요합니다.")
+    print("### 주요 소식 상위 10건 검토")
+    print("<pre>")
+    for story in highlights(articles, sources)[:10]:
+        print(escape(story["topic"]), escape(" / ".join(a["title"] for a in story["articles"][:3])))
+    print("</pre>")
+
+
+if __name__ == "__main__":
+    main()
