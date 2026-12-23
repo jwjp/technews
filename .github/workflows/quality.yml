@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "15 2 * * 1"
   workflow_dispatch:
+concurrency: weekly-event-audit-${{ github.ref }}
 permissions:
   contents: read
   actions: read

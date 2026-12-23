@@ -87,9 +87,12 @@ def audit(rows, generated, prior, classify=judge):
         prior = prior + [dict(date=generated, model=MODEL, revision=os.getenv("GITHUB_SHA"),
                               pairs=pairs, metrics=metrics(pairs))]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
-    print("신규", metrics(pairs))
+    current = metrics(pairs)
+    print("신규", current)
     print("누적", metrics([p for batch in prior for p in batch["pairs"]]))
-    if len(pairs) < 12 or metrics(pairs)["scored"] < len(pairs)/2:
+    if current["scored"] >= 12 and current["accuracy"] < .80:
+        print("::warning::Independent headline agreement below 80%, inspect blind pairs")
+    if len(pairs) < 12 or current["scored"] < len(pairs)/2:
         print("::warning::Insufficient independent event labels")
     return prior
 

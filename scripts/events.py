@@ -45,7 +45,7 @@ def anchors(text):
     prize = re.search(r"([가-힣a-z0-9]+(?:증권|은행|카드)).*?([가-힣]+대상).*?장관상", text)
     if prize:
         return "award:" + prize[1] + ":" + prize[2]
-    if "단독" in text and "보유세" in text:
+    if re.search(r"단독(?:주택| 보유세)", text) and "보유세" in text:
         rate = re.search(r"최대\s*(\d+(?:\.\d+)?)%", text)
         if rate and re.search(r"↑|뛴|올라|상승|인상", text):
             return "tax:" + str(round(float(rate[1]) / 10))
@@ -130,6 +130,10 @@ def enrich(articles, sources):
                 span = 120 if sig.startswith(("incident:", "launch:", "rail:", "premium:")) else 72 if sig == "relocation" else 12
                 if sig.startswith("close:"):
                     span = 2
+                if sig.startswith("tax:"):
+                    regions = [set(re.findall("서울|부산|인천|경기|대구|제주|광주|울산|대전|세종", text[k])) for k in (i,j)]
+                    if all(regions) and regions[0].isdisjoint(regions[1]):
+                        continue
                 if times[i] - times[j] > span:
                     continue
                 if span < 120 and (not news.intersection(articles[i]["sourceIds"]) or
