@@ -54,6 +54,17 @@ async function check(browser) {
   await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
   await ready();
   await accessible("reading");
+  const bytes = require("node:zlib").gzipSync(JSON.stringify(recent)).length;
+  const fonts = await page.evaluate(() => performance.getEntriesByType("resource")
+    .filter(entry => entry.name.endsWith(".woff2")).reduce((sum, entry) => sum + entry.encodedBodySize, 0));
+  console.log("Initial JSON gzip bytes", bytes, "font bytes", fonts);
+  assert.ok(bytes < 400000 && fonts < 600000, "Initial transfer budget exceeded");
+  await page.locator("#advanced summary").click();
+  await page.locator("#days").selectOption("7");
+  await page.locator("#origin-filter").selectOption({index:1});
+  await accessible("advanced search");
+  await page.locator("#reset-search").click();
+  await page.locator("#advanced summary").click();
   assert.ok(await page.evaluate(async () => {
     await document.fonts.ready;
     return ["DM Sans Variable", "Noto Sans KR Variable"].every(name =>
@@ -77,6 +88,7 @@ async function check(browser) {
   await page.locator(".empty-state button").click();
   await page.locator(".mobile-bar [data-panel='settings']").click();
   assert.equal(await page.locator("#settings").evaluate(element => element.open), true);
+  await accessible("settings");
   await page.locator("#font-size").selectOption("large");
   await page.locator("#settings .close").click();
   await page.locator("#density").click();
@@ -95,6 +107,7 @@ async function check(browser) {
   await page.locator("#health").click();
   assert.equal(await page.locator("#sources").evaluate(element => element.open), true);
   assert.ok(await page.locator("#source-list .source-row").count() > 0);
+  await accessible("sources");
   await page.locator("#sources .close").click();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
@@ -105,6 +118,7 @@ async function check(browser) {
   for (const section of ["reading", "economy-blog", "economy", "news"]) {
     await page.locator('[data-view="' + section + '"]').click();
     await page.locator(".article-card").first().waitFor();
+    await accessible(section);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), section);
   }
   assert.ok(recent.highlights.length > 0, "The sample should contain top stories");

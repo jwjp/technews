@@ -63,11 +63,11 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
 
   function renderBrief() {
     const panel = $("#brief");
-    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5);
+    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5, "", 24);
     panel.hidden = !stories.news.length && !stories.economy.length;
     if (panel.hidden) return;
     panel.open = matchMedia("(max-width: 1080px)").matches ? state.mobileBriefOpen : state.briefOpen;
-    $("#brief-period").textContent = `최근 ${topPeriods[state.topPeriod].label}`;
+    $("#brief-period").textContent = `최근 24시간`;
     const section = state.view.startsWith("economy") ? "economy" : "news";
     if (panel.dataset.briefView !== state.view || !stories[panel.dataset.tab]?.length) {
       chooseBrief(stories[section].length ? section : section === "news" ? "economy" : "news");

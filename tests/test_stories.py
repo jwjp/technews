@@ -32,6 +32,12 @@ def stories(*titles):
 
 
 class StoryTests(unittest.TestCase):
+    def test_conflicting_reports(self):
+        from scripts.stories import conflicts
+        self.assertTrue(conflicts("코스피 외국인 매수에 상승", "코스피 외국인 매도에 급락"))
+        self.assertTrue(conflicts("1분기 매출 발표", "2분기 매출 공개"))
+        self.assertFalse(conflicts("코스피 급등", "코스피 강세"))
+
     def test_origin_prefers_original_blog_then_section(self):
         sources = {
             "index": {"url": "https://directory.example/all"},

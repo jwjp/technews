@@ -35,7 +35,7 @@ RELATED_COST = 1.0
 
 # Several publishers printing one announcement does not make it news.
 _ANNOUNCEMENT = re.compile(
-    r"기부|기탁|성금|장학|봉사|취약계층|쪽방촌|나눔|후원|김장|시상|수상|표창|공로상|유공|어워[드즈]|올해의|대상에|최우수|최고 등급|"
+    r"경품|증정|선착순|사은품|체험단|기념행사|특가전|기부|기탁|성금|장학|봉사|취약계층|쪽방촌|나눔|후원|김장|시상|수상|표창|공로상|유공|어워[드즈]|올해의|대상에|최우수|최고 등급|"
     r"인증 ?(?:획득|취득|받)|인증(?=$|[….,])|가족친화|MOU|업무협약|맞손|손잡|협약|협력(?=$|[….,⋯])|캠페인|이벤트|모집|프로모션|"
     r"할인|경품|계약 (?:개시|진행)|선착순|분양|견본주택|청약|팝업|전시회?|개최|참가|성료|등재|선정|교육 (?:실시|진행)|"
     r"안전점검|현장 ?점검|간담회|취임|선임|임명|발탁|대표에|별세|부고|인사(?=$|[….,])|신규 상장|분배금|무상증자|CMA|시제품|"
@@ -145,7 +145,8 @@ def rank(articles, sources):
         nearby = set().union(*(index[word] for word in keys)) - set(group)
         return [other for other in sorted(nearby)
                 if min(abs(hours[other] - hours[member]) for member in group) <= FOLLOW_UP_HOURS
-                and not _DAILY.search(news[other]["title"])
+                and not routine([news[other]["title"]])
+                and not any(conflicts(news[other]["title"], news[i]["title"]) for i in group)
                 and similarity(profile, vector([other])) >= FOLLOW_UP]
 
     found, grouped = [], {member for group in joined for member in group}
@@ -177,7 +178,7 @@ def rank(articles, sources):
         voices = covered.union(*(outlets[other] for other in related))
         titles = [news[member]["title"] for member in group]
         score = len(covered) + 0.5 * len(voices - covered) + math.log2(1 + len(related)) * 0.8 + importance(titles)
-        if score < MIN_SCORE:
+        if score < MIN_SCORE or routine(titles):
             continue
         economy = sum(any(kinds[sid] == "economy" for sid in news[member]["sourceIds"]) for member in group)
         section = "economy" if economy * 2 > len(group) and not technical(titles) else "news"

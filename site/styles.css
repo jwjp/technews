@@ -566,3 +566,14 @@ body[data-size="large"] .is-lead .top-title { font-size:29px; }
  .top-foot .save-action { width:44px; height:44px; min-height:44px; }
  .brief li { padding-left:18px; }
 }
+
+.advanced { font-size: .875rem; margin-block: 6px 12px; color: var(--muted); }
+.advanced summary { cursor: pointer; width: fit-content; padding: 6px 0; }
+.advanced > div { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; }
+.advanced select { max-width: min(60vw, 260px); }
+.article-card, .article-card .article-sources { font-family: system-ui, sans-serif; }
+@media (max-width: 700px) {
+  .advanced button, .advanced summary, .advanced select, .article-bottom button, .story summary { min-height: 44px; }
+  .advanced summary { line-height: 32px; }
+  .toolbar-actions { flex-wrap: wrap; }
+}

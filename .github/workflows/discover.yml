@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -44,10 +44,9 @@ jobs:
         run: |
           npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
           node tests/browser/run.cjs _pages
-      - uses: ./.github/actions/main-writer
-        with:
-          key: ${{ secrets.TECHNEWS_MAIN_KEY }}
       - name: Save weekly candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if ! git diff --quiet -- site/data/candidates.json site/data/source_catalog.json; then
             git config user.name "github-actions[bot]"
@@ -56,7 +55,7 @@ jobs:
             git commit -m "Update weekly source candidates"
             # A subscription may have been committed while the feeds were checked.
             git pull --rebase --autostash
-            git push
+            bash scripts/checked_push.sh
           fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

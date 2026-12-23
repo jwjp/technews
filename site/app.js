@@ -107,6 +107,11 @@ function articleCard(article, related) {
   const time = make("time", "article-date", relativeTime(article.publishedAt));
   time.dateTime = article.publishedAt;
   time.title = formatDate(article.publishedAt);
+  if (Number.isInteger(article.readMinutes) && article.readMinutes > 0) {
+    const duration = make("span", "topic-pill", "약 " + article.readMinutes + "분");
+    duration.title = "피드 본문 길이 기준 예상 읽기 시간";
+    sources.append(duration);
+  }
   top.append(sources, time);
   const title = make("h2", "article-title");
   title.append(articleLink(article, article.title, () => markRead([article])));
@@ -284,6 +289,8 @@ function render() {
   $("#count-top").textContent = (top.news.length + top.economy.length).toLocaleString("ko-KR");
   for (const button of document.querySelectorAll('[data-view="top"],#library [data-go="top"]')) button.hidden = !state.highlights.length;
   $("#count-discover").textContent = state.candidates.length.toLocaleString("ko-KR");
+  $("#advanced").hidden = discovering || ranking;
+  $("#advanced summary").textContent = state.days || state.originFilter ? "상세 검색 · 필터 적용 중" : "상세 검색";
   renderBrief();
   if (discovering || ranking) {
     $("#filter-summary").hidden = true;
@@ -297,6 +304,8 @@ function render() {
   $("#result-count").textContent = `${matches.length.toLocaleString("ko-KR")}개의 글${articles.length < matches.length ? ` · 소식 ${articles.length.toLocaleString("ko-KR")}건` : ""}`;
   const summary = $("#filter-summary");
   const filters = [];
+  if (state.days) filters.push($("#days").selectedOptions[0].textContent);
+  if (state.originFilter) filters.push($("#origin-filter").selectedOptions[0].textContent);
   if (state.sort === "recommended") filters.push("관심 키워드, 저장한 분야, 읽지 않은 글 순으로 우선 표시");
   if (state.query.trim()) filters.push(`검색: ${state.query.trim()}`);
   const selected = state[topicKeys[state.view]];
@@ -310,9 +319,9 @@ function render() {
   if (!articles.length) {
     const empty = make("div", "empty-state");
     empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
-    if (state.query) {
+    if (state.query || state.days || state.originFilter) {
       const clear = make("button", "", "검색 지우기");
-      clear.onclick = () => { $("#search-input").value = ""; state.query = ""; render(); };
+      clear.onclick = () => $("#reset-search").click();
       empty.append(clear);
     }
     container.append(empty);
@@ -420,6 +429,31 @@ function bindEvents() {
     saveState();
     render();
   });
+  for (const [id, key] of [["#days", "days"], ["#origin-filter", "originFilter"]]) {
+    $(id).onchange = event => {
+      state[key] = event.target.value;
+      state.visibleCount = PAGE_SIZE;
+      render();
+    };
+  }
+  $("#reset-search").onclick = () => {
+    $("#days").value = state.days = "";
+    $("#origin-filter").value = state.originFilter = "";
+    $("#search-input").value = state.query = "";
+    if (topicKeys[state.view]) state[topicKeys[state.view]] = "";
+    $("#interest-only").checked = state.interestOnly = false;
+    state.visibleCount = PAGE_SIZE;
+    saveState();
+    render();
+  };
+  $("#follow-query").onclick = () => {
+    const words = keywords(state.query);
+    if (!words.length) { $("#search-input").focus(); return showToast("먼저 검색어를 입력해 주세요."); }
+    const field = $("#favorite-keywords");
+    field.value = [...new Set([...keywords(field.value), ...words])].join(", ");
+    field.dispatchEvent(new Event("input"));
+    showToast("관심 키워드에 저장했습니다.");
+  };
   let searchTimer;
   $("#search-input").addEventListener("input", (event) => {
     state.query = event.target.value;
@@ -489,6 +523,7 @@ async function loadArchive() {
   const retry = $("#archive-retry");
   if (retry.disabled) return;
   retry.disabled = true;
+  status.hidden = false;
   $("#archive-message").textContent = "지난 글을 불러오는 중입니다.";
   let articles;
   try {
@@ -538,6 +573,7 @@ async function init() {
     if (!Array.isArray(data.articles) || !Array.isArray(data.sources)) throw new Error("피드 형식이 올바르지 않습니다.");
     state.articles = data.articles;
     state.sources = data.sources;
+    for (const source of state.sources) $("#origin-filter").add(new Option(source.name, source.id));
     state.feedSlugs = data.feedSlugs;
     // A cached index from before the ranking has none.
     state.highlights = Array.isArray(data.highlights) ? data.highlights : [];
@@ -570,7 +606,8 @@ async function init() {
     render();
     if (data.hasArchive) {
       $("#archive-retry").addEventListener("click", loadArchive);
-      loadArchive();
+      if (window.requestIdleCallback) window.requestIdleCallback(() => loadArchive(), {timeout: 500});
+      else setTimeout(loadArchive, 0);
     }
   } catch (error) {
     $("#articles").replaceChildren(make("p", "load-error", "글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요."));
