@@ -43,6 +43,9 @@ class ClassificationTests(unittest.TestCase):
             ("economy-blog", "선물옵션 만기와 네 마녀의 날", {"주식"}),
             ("reading", "바이브 코딩 도구", {"AI"}),
             ("reading", "스캐너 SDK로 OCR 구현", {"개발", "AI"}),
+            ("reading", "GitHub 계정 탈취 사건", {"보안"}),
+            ("news", "던파 페스티벌 보상 개편", {"게임·콘텐츠"}),
+            ("news", "플랫폼 기업 대규모 채용", {"기업·산업"}),
             ("reading", "화성 지질 지도", {"과학·사회"}),
         ]:
             with self.subTest(title=title):

@@ -3,4 +3,6 @@ __pycache__/
 .DS_Store
 /_pages/
 /.local/articles.json
+/.local/review.json
+/.local/review-*/
 /tests/browser/node_modules/

@@ -24,6 +24,8 @@ _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하�
 
 def detect(section, text):
     matches = [name for name in SECTIONS[section] if _PATTERNS[name].search(text)]
+    if "거시경제" in matches and "생활경제" in matches and re.search("확장재정|나랏빚|국가채무", text):
+        matches.remove("생활경제")
     if section == "reading" and "제품·디자인" in matches and re.search(r"SaaS", text, re.I):
         if not _PATTERNS["제품·디자인"].search(re.sub("SaaS", "", text, flags=re.I)) and re.search(
                 r"개발|구현|배포|아키텍처|migration|deployment", text, re.I):
