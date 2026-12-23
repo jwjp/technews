@@ -76,6 +76,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -92,6 +93,9 @@ jobs:
           fi
       - name: Build compact Pages artifact
         run: python scripts/build_site.py --local
+      - name: Check editorial quality
+        run: python scripts/quality_gate.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: Test published collection in a browser
         run: |
           npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund

@@ -16,6 +16,12 @@ export function restoreState() {
     for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
       if (typeof saved[key] === "string") state[key] = saved[key];
     }
+    if (typeof saved.companies === "string") state.companies = saved.companies;
+    state.personal = saved.personal === true;
+    for (const key of ["weights", "folders"]) {
+      state[key] = Object.fromEntries(Object.entries(saved[key] || {}).filter(([id, value]) =>
+        key === "weights" ? [1, 2, 3].includes(value) : typeof value === "string" && value.length <= 40));
+    }
     if (Object.hasOwn(topPeriods, saved.topPeriod)) state.topPeriod = saved.topPeriod;
     if (["", "news", "economy"].includes(saved.topSection)) state.topSection = saved.topSection;
     for (const key of ["groupStories", "briefOpen", "mobileBriefOpen", "compact", "collapsed"]) {
@@ -34,6 +40,7 @@ export function restoreState() {
 export function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      companies: state.companies, weights: state.weights, folders: state.folders, personal: state.personal,
       disabledSources: state.disabledSources,
       favoriteKeywords: state.favoriteKeywords,
       hiddenKeywords: state.hiddenKeywords,

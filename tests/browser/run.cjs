@@ -187,6 +187,8 @@ server.listen(0, "127.0.0.1", async () => {
   try {
     browser = await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
     await check(browser);
+    mode = "normal";
+    await require("./insights.cjs")(browser, "http://127.0.0.1:" + server.address().port + "/technews/");
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

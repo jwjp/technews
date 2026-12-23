@@ -4,6 +4,17 @@ export function keywords(value) {
   return value.split(",").map((word) => word.trim().toLocaleLowerCase("ko")).filter(Boolean);
 }
 
+export function interests() {
+  return [...keywords(state.favoriteKeywords), ...keywords(state.companies)];
+}
+
+function excludedBy(text, rules) {
+  return rules.some(rule => {
+    const terms = rule.split(/\s+\+\s+/).filter(Boolean);
+    return terms.length && terms.every(term => text.includes(term));
+  });
+}
+
 export function visibleTopics(article) {
   return article.topicsBySection?.[state.view] ?? article.topics ?? [];
 }
@@ -39,7 +50,7 @@ export function isEconomyBlog(article) {
 }
 
 export function searchText(article) {
-  const sourceNames = article.sourceIds.map((id) => state.sources.find((source) => source.id === id)?.name || "").join(" ");
+  const sourceNames = article.sourceIds.filter(id => !state.disabledSources.includes(id)).map((id) => state.sources.find((source) => source.id === id)?.name || "").join(" ");
   return `${article.title} ${article.summary || ""} ${sourceNames} ${visibleTopics(article).join(" ")}`.toLocaleLowerCase("ko");
 }
 
@@ -47,10 +58,11 @@ export function filteredArticles() {
   const selected = state[topicKeys[state.view]];
   const unread = state.view === "unread" ? new Set(state.readIds) : null;
   const excluded = keywords(state.hiddenKeywords);
-  const favorites = keywords(state.favoriteKeywords);
+  const favorites = interests();
   const query = state.query.trim().toLocaleLowerCase("ko");
   const cutoff = state.days ? Date.parse(state.generatedAt) - Number(state.days) * 86400000 : 0;
   const result = (state.view === "saved" ? savedArticles() : state.articles).filter((article) => {
+    if (state.view === "saved" && state.folder && state.folders[article.id] !== state.folder) return false;
     if (state.view !== "saved" && !hasSource(article)) return false;
     if (state.view === "reading" && !isTechBlog(article)) return false;
     if (state.view === "news" && !isNews(article)) return false;
@@ -65,8 +77,8 @@ export function filteredArticles() {
     if (!query && !excluded.length && !state.interestOnly) return true;
     const searchable = searchText(article);
     if (query && !searchable.includes(query)) return false;
-    if (excluded.some((word) => searchable.includes(word))) return false;
-    if (state.interestOnly && favorites.length && !favorites.some((word) => searchable.includes(word))) return false;
+    if (excludedBy(searchable, excluded)) return false;
+    if (state.interestOnly && (favorites.length || Object.keys(state.weights).length) && !favorites.some((word) => searchable.includes(word)) && !visibleTopics(article).some(t => state.weights[t])) return false;
     return true;
   }).sort((a, b) => state.sort === "oldest" ? a.publishedAt.localeCompare(b.publishedAt) : b.publishedAt.localeCompare(a.publishedAt));
   if (state.sort === "recommended") return recommend(result, favorites);
@@ -94,7 +106,7 @@ function recommend(articles, favorites) {
   const read = new Set(state.readIds);
   const scores = new Map(articles.map(a => {
     const text = searchText(a);
-    return [a, (favorites.some(word => text.includes(word)) ? 4 : 0)
+    return [a, Math.max(0, ...visibleTopics(a).map(t => state.weights[t] || 0)) + (favorites.some(word => text.includes(word)) ? 4 : 0)
       + (visibleTopics(a).some(t => topics.has(t)) ? 2 : 0) + (read.has(a.id) ? 0 : 1)];
   }));
   return articles.sort((a, b) => scores.get(b) - scores.get(a));
@@ -154,23 +166,38 @@ export function publisher(id) {
   return (state.sources.find((source) => source.id === id)?.name || id).split(" · ")[0];
 }
 
-// The build ranks last week's stories. Here they only follow the reader's period and hidden sources.
-export function topStories(limit = topPeriods[state.topPeriod].limit, query = "", hours = state.topPeriod) {
-  const since = Date.parse(state.generatedAt) - Number(hours) * 3600000;
+// Derive every displayed metric from the same visible reports.
+export function topStories(limit = topPeriods[state.topPeriod].limit, query = "", hours = state.topPeriod, personal = false) {
+  const end = Date.parse(state.generatedAt);
+  const since = end - Number(hours) * 3600000;
   const excluded = keywords(state.hiddenKeywords);
   const wanted = query.trim().toLocaleLowerCase("ko");
   const result = { news: [], economy: [] };
+  const favorites = interests();
+  const read = new Set(state.readIds);
   for (const story of state.highlights) {
     const list = result[story.section];
-    if (!list || list.length >= limit || Date.parse(story.latestAt) < since) continue;
-    const articles = story.articles.filter((article) => hasSource(article)
-      && !excluded.some((word) => searchText(article).includes(word)));
-    const ids = articles.flatMap((article) => article.sourceIds).filter((id) => !state.disabledSources.includes(id));
-    const publishers = [...new Set(ids.map(publisher))];
+    if (!list) continue;
+    const articles = story.articles.filter(a => hasSource(a) && Date.parse(a.publishedAt) >= since
+      && Date.parse(a.publishedAt) <= end && !excludedBy(searchText(a), excluded))
+      .sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+    const outlets = rows => [...new Set(rows.flatMap(a => a.sourceIds).filter(id => !state.disabledSources.includes(id)).map(publisher))];
+    const publishers = outlets(articles);
     if (publishers.length < 2) continue;
-    if (wanted && !`${story.topic} ${articles.map(searchText).join(" ")}`.toLocaleLowerCase("ko").includes(wanted)) continue;
-    list.push({ articles, publishers, topic: story.topic, latestAt: story.latestAt,
-      coverage: story.coverage - story.articles.length + articles.length });
+    const text = [story.topic, ...articles.map(searchText)].join(" ").toLocaleLowerCase("ko");
+    if (wanted && !text.includes(wanted)) continue;
+    const recent = articles.filter(a => end - Date.parse(a.publishedAt) <= 3 * 3600000);
+    const prior = articles.filter(a => end - Date.parse(a.publishedAt) > 3 * 3600000 && end - Date.parse(a.publishedAt) <= 6 * 3600000);
+    const rising = outlets(recent).length >= 3 && recent.length >= 2 * Math.max(1, prior.length);
+    const lastRead = articles.find(a => read.has(a.id));
+    const follow = !!lastRead && Date.parse(articles[0].publishedAt) > Date.parse(lastRead.publishedAt);
+    const score = (state.weights[story.topic] || 0) + (favorites.some(w => text.includes(w)) ? 4 : 0);
+    list.push({ articles, publishers, topic: story.topic, latestAt: articles[0].publishedAt,
+      coverage: articles.length, rising, follow, seen: !!lastRead && !follow, score });
+  }
+  for (const list of Object.values(result)) {
+    if (personal) list.sort((a,b) => b.score - a.score || Number(a.seen) - Number(b.seen));
+    list.splice(limit);
   }
   return result;
 }

@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from html import escape
 from ipaddress import ip_address
 import json
+import sys
 from pathlib import Path
 import random
 import socket
@@ -12,6 +13,7 @@ from urllib.parse import urlsplit
 
 from classification import reclassify, sections_of
 from stories import assign_stories
+from quality_gate import inspect, describe
 from highlights import highlights
 
 
@@ -60,9 +62,27 @@ def main():
         latest = max((a["publishedAt"] for a in rows), default="-")
         print(escape(source["name"]), success, freq, f"{dup}/{len(rows)}", latest[:10])
     print("</pre>")
-    review = {"generatedAt": data["generatedAt"],
+    stories = highlights(articles, sources)
+    current, errors = inspect(data, articles, stories, None)
+    for error in errors:
+        print("::warning::" + error, file=sys.stderr)
+    previous = Path(".local/previous/review.json")
+    history = json.loads(previous.read_bytes()).get("history", []) if previous.exists() else []
+    if history:
+        last = history[-1]
+        for field, threshold in (("other", .05), ("sources", -.15)):
+            for key, value in current[field].items():
+                change = value - last[field].get(key, value)
+                if (change > threshold if threshold > 0 else change < threshold):
+                    print(f"::warning::{key} {field} {change:+.1%}", file=sys.stderr)
+                    print("주의", escape(key), field, f"{change:+.1%}")
+    history = (history + [dict(current, date=data["generatedAt"])])[-13:]
+    print("## 최근 점검 추이 · 고정 평가 표본")
+    for row in history:
+        print("-", row["date"], describe(row), f"중복 기사 포함 묶음 {row['duplicate']:.1%}")
+    review = {"history": history, "generatedAt": data["generatedAt"],
               "checkpoint": subprocess.check_output(["git", "rev-parse", "refs/technews/feed-data"], text=True).strip(),
-              "sample": [], "highlights": highlights(articles, sources)[:10]}
+              "sample": [], "highlights": stories[:10]}
     rng = random.Random(data["generatedAt"])
     for section, rows in sorted(groups.items()):
         def labels(a):

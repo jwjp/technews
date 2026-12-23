@@ -577,3 +577,10 @@ body[data-size="large"] .is-lead .top-title { font-size:29px; }
   .advanced summary { line-height: 32px; }
   .toolbar-actions { flex-wrap: wrap; }
 }
+
+#weights { display:grid; gap:6px; max-height:32vh; overflow:auto; }
+#weights label { display:flex; align-items:center; justify-content:space-between; }
+#settings .interest-toggle, #settings .collection-details { margin-block:14px; }
+.folder-action { max-width:36%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top-meta { flex-wrap:wrap; }
+.top-reports a b { white-space:normal; }

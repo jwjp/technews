@@ -63,11 +63,11 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
 
   function renderBrief() {
     const panel = $("#brief");
-    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5, "", 24);
+    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5, "", 24, state.personal);
     panel.hidden = !stories.news.length && !stories.economy.length;
     if (panel.hidden) return;
     panel.open = matchMedia("(max-width: 1080px)").matches ? state.mobileBriefOpen : state.briefOpen;
-    $("#brief-period").textContent = `최근 24시간`;
+    $("#brief-period").textContent = state.personal ? "관심순 · 24시간" : "최근 24시간";
     const section = state.view.startsWith("economy") ? "economy" : "news";
     if (panel.dataset.briefView !== state.view || !stories[panel.dataset.tab]?.length) {
       chooseBrief(stories[section].length ? section : section === "news" ? "economy" : "news");
@@ -82,9 +82,9 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
       column.dataset.column = key;
       column.append(make("h2", "", label));
       const list = make("ol");
-      for (const { articles, publishers } of stories[key]) {
-        const item = make("li", state.readIds.includes(articles[0].id) ? "is-read" : "");
-        const count = make("small", "", `매체 ${publishers.length}곳`);
+      for (const { articles, publishers, seen, follow, rising } of stories[key]) {
+        const item = make("li", seen ? "is-read" : "");
+        const count = make("small", "", follow ? "후속 보도" : rising && !seen ? "보도 급증" : `매체 ${publishers.length}곳`);
         count.title = publishers.join(", ");
         item.append(articleLink(articles[0], articles[0].title, () => markRead([articles[0]])), count);
         list.append(item);
@@ -127,10 +127,10 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     columns.append(empty);
   }
 
-  function topStory({ articles, publishers, topic, latestAt, coverage }, index, known) {
+  function topStory({ articles, publishers, topic, latestAt, coverage, seen, follow, rising }, index, known) {
     const lead = articles[0];
     const full = known.get(lead.id);
-    const item = make("li", `top-story${index ? "" : " is-lead"}${state.readIds.includes(lead.id) ? " is-read" : ""}`);
+    const item = make("li", `top-story${index ? "" : " is-lead"}${seen ? " is-read" : ""}`);
     item.dataset.articleId = lead.id;
     const rank = make("span", "top-rank", String(index + 1));
     const body = make("div", "top-body");
@@ -139,7 +139,9 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     time.dateTime = latestAt;
     time.title = `최근 보도 ${formatDate(latestAt)}`;
     const age = Date.now() - Date.parse(latestAt);
-    if (age >= 0 && age <= 3 * 60 * 60 * 1000) meta.append(make("span", "top-fresh", "최근 3시간"));
+    if (follow) meta.append(make("span", "top-topic", "후속 보도"));
+    if (rising && !seen) meta.append(make("span", "top-topic", "보도 급증"));
+    if (!seen && age >= 0 && age <= 3 * 60 * 60 * 1000) meta.append(make("span", "top-fresh", "최근 3시간"));
     if (topic) meta.append(make("span", "top-topic", topic));
     meta.append(time);
     const title = make("h3", "top-title");
@@ -156,9 +158,14 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     summary.append(stack, make("span", "", `매체 ${publishers.length}곳 · 기사 ${coverage}건`), icon("down"));
     summary.title = publishers.join(", ");
     reports.append(summary);
-    for (const article of articles) {
+    const reason = topic === "보안" ? "보안 이슈" : topic === "정책" ? "정책 동향" : "복수 매체 보도";
+    reports.append(make("p", "field-help", reason + " · " + publishers.length + "개 매체" +
+      (rising ? " · 최근 3시간 보도량 급증" : "") + " · 시간순"));
+    for (const article of [...articles].reverse()) {
       const link = articleLink(article, "", () => markRead([article]));
-      link.append(make("b", "", publisher(article.sourceIds.find((id) => !state.disabledSources.includes(id)))), article.title);
+      link.append(make("b", "", new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date(article.publishedAt)) + " · " + publisher(article.sourceIds.find((id) => !state.disabledSources.includes(id)))), article.title);
       if (state.readIds.includes(article.id)) link.classList.add("is-read");
       reports.append(link);
     }

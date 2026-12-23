@@ -212,6 +212,22 @@ def rank(articles, sources):
             decisions[key] = story
         combined.append(story)
     ranked = combined
+    # Merge reports about the same rail disruption across different angles.
+    merged = []
+    rail = {}
+    for story in ranked:
+        text = " ".join(a["title"] for a in story["articles"])
+        station = re.search(r"GTX(?:-[A-F])?\s*([가-힣]{2,8}역)", text)
+        if station and re.search("개통 지연|개통.{0,6}차질|철근 누락|무정차 통과", text):
+            key = (story["section"], station[1])
+            previous = rail.get(key)
+            if previous and abs(moment(previous["latestAt"]) - moment(story["latestAt"])) <= FOLLOW_UP_HOURS:
+                previous["articles"].extend(story["articles"])
+                previous["latestAt"] = max(previous["latestAt"], story["latestAt"])
+                continue
+            rail[key] = story
+        merged.append(story)
+    ranked = merged
     # A later decision should outrank an equally covered preview from last week.
     for story in ranked:
         age = max(0, end - moment(story["latestAt"]))
@@ -268,8 +284,26 @@ def highlights(articles, sources):
     """Return the compact form that is published with the article index."""
     fields = ("id", "title", "url", "publishedAt", "sourceIds")
     kept, result = Counter(), []
+    used = set()
+    headlines = set()
+    by_id = {s["id"]: s for s in sources}
     for story in rank(articles, sources):
         if kept[story["section"]] < PER_SECTION:
+            def headline(article):
+                return re.sub(r"\W", "", article["title"].casefold())
+            reports = {a["id"]: a for a in story["articles"] if a["id"] not in used and headline(a) not in headlines}
+            ordered = sorted(reports.values(), key=lambda a: a["publishedAt"], reverse=True)
+            selected = ordered[:SHOWN_ARTICLES]
+            voices = lambda rows: {publisher(by_id[s]) for a in rows for s in a["sourceIds"]}
+            if len(voices(selected)) < 2:
+                if len(voices(ordered)) < 2:
+                    continue
+                selected[-1] = next(a for a in ordered if voices([a]) - voices(selected))
+            used.update(reports)
+            headlines.update(headline(a) for a in selected if len(headline(a)) >= 14)
+            story["articles"] = selected
+            story["latestAt"] = selected[0]["publishedAt"]
+            story["coverage"] = len(selected)
             kept[story["section"]] += 1
             # The order carries the score.
             del story["score"]
