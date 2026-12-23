@@ -95,7 +95,7 @@
     "데이터·DB": "데이터(?:베이스| 분석| 처리| 파이프라인| 엔지니어| 모델링| 플랫폼| 웨어하우스)|쿼리|인덱싱|인덱스|벡터 검색|검색 엔진|트랜잭션|(?<![a-z])(?:db(?!\\d)|sql|mysql|postgres(?:ql)?|redis|mongodb|sqlite|bigquery|spark|elasticsearch|clickhouse|duckdb|airflow|dbt|pandas|parquet)(?![a-z])|databricks|postgres|cockroachdb|customerlake|mongodb|데이터 레이크|레이크하우스|전문 검색|(?<![a-z])(?:DynamoDB|Aurora|Dataflow|LakeFS|Lakebase|Iceberg)(?![a-z])|데이터 인프라|(?<![a-z])HBase(?![a-z])",
     "인프라·운영": "인프라|클라우드|쿠버네티스|네트워크|프로토콜|데이터센터|(?<!MCP )서버(?!리스 개발)|트래픽|배포(?!판|된|한다)|온콜|프록시|장애 (?:대응|복구|회고)|모니터링|라우팅|로드밸런|도메인|컨테이너|가용성|가상화|클러스터|도커|(?<![a-z])(?:aws|gcp|gke|azure|devops|sre|traffic|docker|kubernetes|k8s|terraform|nginx|http[s]?|cloudflare|dns|tcp|udp|ci/cd|cdn|ssh|ipv[46]|istio|grafana|prometheus)(?![a-z])|P2P|인그레스|이그레스|라우터|방화벽 설정|이더넷|인터넷 연결|data cent(?:er|re)|(?<![a-z])cloud(?![a-z])|트러블슈팅|베어메탈|가상머신|(?<![a-z])(?:CI|VirtualBox)(?![a-z])",
     "시스템·하드웨어": "하드웨어|운영체제|반도체|커널|리눅스|윈도우|라즈베리 파이|메모리|펌웨어|(?<!우)회로|칩 아키텍처|컴퓨팅|로봇|프로세서|양자컴|저장장치|(?<![a-z])(?:linux|unix|macos|windows|bsd|freebsd|ubuntu|debian|(?-i:OS)|cpu|gpu|ram|arm|risc-v|fpga|ssd|x86|nvidia|intel|amd|usb|raspberry pi)(?![a-z])|그래픽|오디오|컴퓨터|키보드|노트북|기계어|어셈블리|칩셋|윈도|전자기기|(?<![a-z])(?:HDD|Wii|NES|ESP32\\S*|KVM|X\\.Org|ROM)(?![a-z])",
-    "보안": "보안|해킹|해커(?! ?뉴스)|랜섬웨어|악성코드|사이버 ?(?:공격|위협|범죄|안전)|취약점|정보보호|개인 ?정보|피싱|다크웹|침해 ?사고|침해 대응|방화벽|암호(?!화폐)|암호학|패스키|비밀번호|로그인 (?:우회|보안|취약점)|인증서|제로데이|탈취|정보 유출|프라이버시|스파이웨어|(?<![a-z])(?:security|vulnerability|CVE|malware|ransomware|phishing|AES|TLS|XSS|DDoS|ISMS|privacy)(?![a-z])|CISO|데이터 추출|권한 (?:상승|에스컬레이션)|양자내성암호|보안관제|사이버 위협|인증 우회|정보유출|디도스|패스워드|firewall|연락처 정보|데이터 보호|정보 ?유출|정보 탈취|침투 테스트|감시 카메라|암호 공격|사칭|(?<![a-z])[XE]DR(?![a-z])|사이버안보|자료 침해|제어망 침해|무단 접근|(?<![a-z])(?:RCE|hack(?:s|ed|ing)?|breach)(?![a-z])|시큐리티|시큐어|사이버보험|안랩|WPA[23]|침해된",
+    "보안": "하이재킹|계정 ?탈취|탈취된 계정|서명 ?키.{0,10}(?:유출|노출)|보안|해킹|해커(?! ?뉴스)|랜섬웨어|악성코드|사이버 ?(?:공격|위협|범죄|안전)|취약점|정보보호|개인 ?정보|피싱|다크웹|침해 ?사고|침해 대응|방화벽|암호(?!화폐)|암호학|패스키|비밀번호|로그인 (?:우회|보안|취약점)|인증서|제로데이|탈취|정보 유출|프라이버시|스파이웨어|(?<![a-z])(?:security|vulnerability|CVE|malware|ransomware|phishing|AES|TLS|XSS|DDoS|ISMS|privacy)(?![a-z])|CISO|데이터 추출|권한 (?:상승|에스컬레이션)|양자내성암호|보안관제|사이버 위협|인증 우회|정보유출|디도스|패스워드|firewall|연락처 정보|데이터 보호|정보 ?유출|정보 탈취|침투 테스트|감시 카메라|암호 공격|사칭|(?<![a-z])[XE]DR(?![a-z])|사이버안보|자료 침해|제어망 침해|무단 접근|(?<![a-z])(?:RCE|hack(?:s|ed|ing)?|breach)(?![a-z])|시큐리티|시큐어|사이버보험|안랩|WPA[23]|침해된",
     "개발": "fatalError|함수 반환형|예외 처리|개발자|개발 ?(?:도구|환경|언어|방법)|프로그래밍|코딩|리팩터링|알고리즘|컴파일|코드 리뷰|코드베이스|디버깅|라이브러리|버그|소스 ?코드|함수형|단위 테스트|테스트 자동화|타입 시스템|자료구조|파이썬|객체지향|비동기|(?<![a-z])(?:python|java|kotlin|rust|php|c\\+\\+|c#|go|golang|zig|ruby|lua|haskell|scala|elixir|api|sdk|regex|compiler|tdd|fastapi)(?![a-z])|코드 작성|코드 생성|코드 분석|코드 품질|코드 최적화|SW Architecture|software architecture|소프트웨어 설계|설계 패턴|풀 리퀘스트|code review|pull request|디자인 패턴|(?<![a-z])(?:Clojure|Dafny|factory pattern|OCaml|Erlang)(?![a-z])",
     "도구·오픈소스": "오픈 ?소스|깃허브|개발툴|에디터|터미널|편집기|플러그인|확장 프로그램|명령줄|라이선스|커맨드라인|(?<![a-z])(?:git|github|gitlab|vscode|vs code|vim|neovim|emacs|cli|ide|npm|jetbrains|intellij|obsidian|open source|ffmpeg|curl|bash)(?![a-z])|open-source",
     "커리어·팀": "회고|부트캠프|부스트캠프|면접|이직|취업|채용|커리어|취준|개발 문화|조직 문화|협업|온보딩|코딩 테스트|팀장|리더십|주니어|시니어|해고|번아웃|퇴사|연봉|직장|입사|엔지니어링 팀|인턴십|컨퍼런스|해커톤|밋업|개발자의 삶|팀원|리더의|프로젝트 (?:관리|플래닝)|일하는 법|세미나|웨비나|코드리뷰|성과 평가|인턴 |코딩테스트|원온원|팀 빌딩|커뮤니케이션|엔지니어 문화",
@@ -156,8 +156,9 @@
       "과학·사회": "온라인 (?:우정|신뢰|관계)|인터넷의 역사"
     },
     "news": {
+      "게임·콘텐츠": "던파|던전앤파이터|파밍.{0,12}보상",
       "기술": "(?:우주선|발사체|로켓|스타십).{0,12}(?:재사용|회수 성공|발사 성공)",
-      "기업·산업": "(?:억원|억 원|만 원|만원) (?:전달|기탁|기부)|성금 전달|물품 기부"
+      "기업·산업": "일자리.{0,35}(?:채용|뽑는다)|대규모 채용|공개 ?채용|(?:억원|억 원|만 원|만원) (?:전달|기탁|기부)|성금 전달|물품 기부"
     },
     "economy": {
       "생활경제": "쇼핑몰|온라인 쇼핑|쇼핑 축제",
