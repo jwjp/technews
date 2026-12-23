@@ -74,6 +74,7 @@ async function check(browser) {
     element => element.getBoundingClientRect().top < 450), "First article should appear on the first mobile screen");
   assert.equal(await page.locator("#brief").evaluate(element => element.open), false);
   await page.locator("#brief summary").click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("moaread-state-v1")).mobileBriefOpen);
   await page.reload();
   await ready();
   assert.equal(await page.locator("#brief").evaluate(element => element.open), true);
