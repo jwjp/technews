@@ -48,6 +48,17 @@ def verdict(inputs, classify=judge):
         if not re.search("전날|어제|전일|지난|뉴욕|미국", t1+t2) and all(
                 15 <= int(korea(d)[11:13]) <= 18 for d in (d1,d2)):
             return votes, "B", "different_sessions"
+    sessions = [re.search(r"(코스피|코스닥).*?(시황|장중|선 이탈|선 지켜|선 지켰|선 회복|개장)", t)
+                for t in (t1, t2)]
+    if (all(sessions) and sessions[0][1] == sessions[1][1] and korea(d1)[:10] != korea(d2)[:10]
+            and all(9 <= int(korea(d)[11:13]) <= 15 for d in (d1,d2))
+            and not re.search("전날|전일|어제|지난|전망|주간|연속", t1+t2)):
+        return votes, "B", "different_intraday_sessions"
+    # Sparse headlines on the same statistical release may require source text.
+    if ("B" in votes and all(re.search(r"아파트.{0,8}입주", t) for t in (t1,t2))
+            and korea(d1)[:10] == korea(d2)[:10] and
+            set(re.findall(r"내년|올해|20\d\d년", t1)) & set(re.findall(r"내년|올해|20\d\d년", t2))):
+        return votes, "C", "needs_source"
     if votes[0] != votes[1]:
         # Short cross-posts may differ only by a publisher tag or a synonym.
         canonical = [re.sub(r"\s+", "", re.sub(r"^\[[^]]+\]\s*", "", t)).replace("구독을취소", "구독을해지")
@@ -116,13 +127,13 @@ def audit(rows, generated, prior, classify=judge):
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
     if pairs:
-        prior = prior + [dict(date=generated, model=MODEL, protocol=3, revision=os.getenv("GITHUB_SHA"),
+        prior = prior + [dict(date=generated, model=MODEL, protocol=4, revision=os.getenv("GITHUB_SHA"),
                               pairs=pairs, metrics=metrics(pairs))]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
     print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
-    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 3 for p in batch["pairs"]]))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 4 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
     if len(pairs) < 12 or current["scored"] < len(pairs)/2:
