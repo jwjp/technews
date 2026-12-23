@@ -43,8 +43,20 @@ def conflicts(a: str, b: str) -> bool:
     left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
     if left and right and left[1] not in b and right[1] not in a:
         return True
+    for pattern in (r"[가-힣]{2,5}\d+구역", r"아우디|볼보|BMW|토요타|현대차|기아|벤츠|테슬라"):
+        names = [set(re.findall(pattern, t)) for t in (a, b)]
+        if all(names) and names[0].isdisjoint(names[1]):
+            return True
+    if "실손보험료" in a and "실손보험료" in b and any(re.search("줄일 방법|절약|절감법", t) for t in (a, b)):
+        return a != b
+    grades = [set(re.findall(r"\d+등급", t)) for t in (a, b)]
+    if all(grades) and grades[0].isdisjoint(grades[1]):
+        return True
     # Opposite price moves and different reporting quarters are separate events.
     if _MARKET.search(a) and _MARKET.search(b):
+        sessions = [set(re.findall("마감|장중|오후시황|오전시황|개장|출발", t.replace("거래 마쳐", "마감"))) for t in (a, b)]
+        if all(sessions) and ("마감" in sessions[0]) != ("마감" in sessions[1]):
+            return True
         moves = [set(re.findall(r"상승|하락|급등|급락|강세|약세", t)) for t in (a, b)]
         directions = [{word in {"상승", "급등", "강세"} for word in group} for group in moves]
         if all(directions) and directions[0].isdisjoint(directions[1]):
@@ -120,9 +132,15 @@ def assign_stories(articles: list[dict], sources: list[dict]) -> None:
     """Mark members with the ID of the oldest article in their story."""
     for article in articles:
         article.pop("story", None)
+        article.pop("stage", None)
     if not articles:
         return
     news_sources = {source["id"] for source in sources if source.get("type") in {"news", "economy"}}
     for story in group_stories(articles, news_sources):
         for position in story:
             articles[position]["story"] = articles[story[0]]["id"]
+    if __package__:
+        from .events import enrich
+    else:
+        from events import enrich
+    enrich(articles, sources)

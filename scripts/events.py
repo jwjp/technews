@@ -1,0 +1,152 @@
+"""Conservative second pass over short-lived news events."""
+from collections import Counter, defaultdict
+from datetime import datetime
+import re
+import os
+import time
+
+if __package__:
+    from .stories import conflicts, tokens, parts
+else:
+    from stories import conflicts, tokens, parts
+
+ALIASES = [("한국은행", "한은"), ("금융감독원", "금감원"), ("공정거래위원회", "공정위"),
+           ("국토교통부", "국토부"), ("스페이스X", "스페이스엑스"), ("美", "미국"),
+           ("오픈AI", "openai"), ("오픈에이아이", "openai"), ("SK하닉", "SK하이닉스"),
+           ("1·2단", "전체"), ("지방 이전", "지방이전"), ("사족보행", "4족보행")]
+KINDS = {"유출": "유출|해킹|털렸|탈취|침해", "인수": "인수|매각|경영권",
+         "교통": "개통|무정차|지연 비용", "회수": "로켓|스타십|우주선",
+         "이전": "이전|재배치", "발표": "출시|공개|선보", "규제": "과징금|이행강제금|시정명령",
+         "주택": "재건축|가구|분양|공급", "협력": "협약|파트너|맞손|MOU"}
+MARKET = re.compile("코스피|코스닥|나스닥|마감시황|장중|증시")
+BANK = re.compile(r"저축은행중앙회|[가-힣a-z]{2,12}(?:저축은행|증권|은행|카드)")
+NOTICE = re.compile(r"^\s*\[(?:부고|인사|포토|사진|표)\]")
+STAGE = [(r"철회|무산|취소|실패|포기", "무산"), (r"성공|완료|확정|통과|승인|체결|시행", "결과"),
+         (r"재도전|추진|계획|예정|검토|예고", "계획"), (r"반박|대응|사과|해명|후속|여파", "후속")]
+
+
+def normalize(text):
+    for old, new in ALIASES:
+        text = text.replace(old, new)
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*조(?=원|\s*달러)", lambda m: str(int(float(m[1])*10000))+"억", text)
+    return text.lower()
+
+
+def phase(text):
+    return next((label for pattern, label in STAGE if re.search(pattern, text)), "보도")
+
+
+def signals(text):
+    if "실손보험료" in text and not re.search("줄일 방법|절약|절감법", text) and re.search(r"인상|오르|오른|뛸|\d%", text):
+        return "premium:실손"
+    if "삼성역" in text and re.search("개통|지연|무정차|철근", text):
+        return "rail:삼성역"
+    if "스페이스엑스" in text and "회수" in text and re.search("스타십|로켓", text):
+        return "launch:스타십"
+    if re.search("해킹|유출|털렸|침해", text):
+        name = re.search(r"저축은행중앙회|상상인플러스저축은행|티머니모빌리티|업스테이지|스마일게이트|현대차증권|포스코이앤씨", text)
+        name = name or BANK.search(text)
+        if name:
+            return "incident:" + name[0]
+    return ""
+
+
+def vectors(articles):
+    if os.getenv("EVENT_VECTORS") != "1":
+        return {}
+    try:
+        if __package__:
+            from . import embed
+        else:
+            import embed
+        with embed.np.load(embed.ROOT / "vectors.npz", allow_pickle=False) as data:
+            lookup = dict(zip(data["keys"], data["vectors"]))
+        return {i: lookup[embed.key(x["title"])] for i, x in enumerate(articles) if embed.key(x["title"]) in lookup}
+    except Exception as exc:
+        print("::warning::Using lexical matching:", type(exc).__name__)
+        return {}
+
+
+def enrich(articles, sources):
+    start = time.monotonic()
+    vec = vectors(articles)
+    news = {s["id"] for s in sources if s.get("type") in ("news", "economy")}
+    times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp()/3600 for a in articles]
+    text = [normalize(a["title"]) for a in articles]
+    words = [tokens(t) for t in text]
+    counts = Counter(w for row in words for w in row)
+    signatures = [signals(t) for t in text]
+    kinds = [{k for k, p in KINDS.items() if re.search(p, t, re.I)} for t in text]
+    amounts = [set(re.findall(r"\d+(?:\.\d+)?(?:억|만명|가구|%)", t)) for t in text]
+    groups = defaultdict(list)
+    for i, a in enumerate(articles):
+        groups[a.get("story", a["id"])].append(i)
+    members = {i: g for g in groups.values() for i in g}
+    index = defaultdict(list)
+    checked = 0
+    for i in sorted(range(len(articles)), key=lambda n: (times[n], articles[n]["id"])):
+        if NOTICE.search(text[i]) or "뉴스 종합" in text[i] or len(words[i]) < 4:
+            continue
+        shared = Counter()
+        sig = signatures[i]
+        keys = sorted(w for w in words[i] if counts[w] <= 100)
+        if sig:
+            keys.append(sig)
+        for w in keys:
+            for j in index[w]:
+                if times[i] - times[j] <= (120 if sig else 48):
+                    shared[j] += 1
+            index[w].append(i)
+        for j, overlap in shared.most_common(16):
+            left, right = members[i], members[j]
+            if left is right:
+                continue
+            direct = sig and sig == signatures[j]
+            if not direct and (overlap < 3 or times[i] - times[j] >= 24):
+                continue
+            if not direct and set(articles[i]["sourceIds"]) & set(articles[j]["sourceIds"]):
+                continue
+            if not direct and (MARKET.search(text[i]) or MARKET.search(text[j])):
+                continue
+            if not direct and conflicts(text[i], text[j]):
+                continue
+            if not direct and parts(text[i]) != parts(text[j]):
+                continue
+            if (sig.startswith("launch:") or signatures[j].startswith("launch:")) and not direct:
+                continue
+            if sig and signatures[j] and not direct:
+                continue
+            if not direct and bool(re.search("수상|시상|표창", text[i])) != bool(re.search("수상|시상|표창", text[j])):
+                continue
+            if not direct and amounts[i] and amounts[j] and amounts[i].isdisjoint(amounts[j]):
+                continue
+            checked += 1
+            sim = float(vec[i] @ vec[j]) if i in vec and j in vec else 0
+            lexical = len(words[i] & words[j]) / max(1, len(words[i] | words[j]))
+            if not (direct or (lexical >= .27 and overlap >= 5 and sim >= .66)
+                    or (sim >= .79 and lexical >= .19 and overlap >= 4)
+                    or (amounts[i] & amounts[j] and lexical >= .23 and overlap >= 4)
+                    or (kinds[i] & kinds[j] and lexical >= .31 and overlap >= 5)):
+                continue
+            merged = left + right
+            if max(times[m] for m in merged) - min(times[m] for m in merged) > (120 if direct else 48):
+                continue
+            if len({signatures[m] for m in merged if signatures[m]}) > 1:
+                continue
+            if not direct and any(conflicts(text[u], text[v]) or len(words[u] & words[v]) < 2
+                                  for u in left for v in right):
+                continue
+            if not direct and any((set(articles[u]["sourceIds"]) & set(articles[v]["sourceIds"])) - news
+                                  for u in left for v in right):
+                continue
+            for m in merged:
+                members[m] = merged
+            break
+    for i, a in enumerate(articles):
+        group = members[i]
+        if len(group) > 1:
+            first = min(group, key=lambda m: (times[m], articles[m]["id"]))
+            a["story"] = articles[first]["id"]
+            a["stage"] = phase(a["title"])
+    print(f"Events: {len(vec)} vectors, {checked} candidates in {time.monotonic()-start:.2f}s")

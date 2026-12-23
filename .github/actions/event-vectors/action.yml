@@ -1,0 +1,26 @@
+name: Cache event embeddings
+description: Run local MiniLM with a bounded fallback to lexical clustering
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      continue-on-error: true
+      with:
+        path: |
+          .local/events/model_quantized.onnx
+          .local/events/tokenizer.json
+        key: minilm-2c4055b-v1
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      continue-on-error: true
+      with:
+        path: .local/events/vectors.npz
+        key: event-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: event-v1-
+    - shell: bash
+      run: |
+        if timeout 75 python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2 &&
+           timeout 180 python scripts/embed.py; then
+          echo "EVENT_VECTORS=1" >> "$GITHUB_ENV"
+        else
+          echo "::warning::Embedding unavailable, using rules"
+        fi

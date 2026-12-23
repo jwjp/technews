@@ -69,7 +69,7 @@ jobs:
   build:
     needs: collect
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -91,6 +91,7 @@ jobs:
             echo "::warning::Retry failed; using the saved collection"
             python scripts/checkpoint.py load --base
           fi
+      - uses: ./.github/actions/event-vectors
       - name: Build compact Pages artifact
         run: python scripts/build_site.py --local
       - name: Check editorial quality

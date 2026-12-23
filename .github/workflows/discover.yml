@@ -40,6 +40,7 @@ jobs:
         run: python scripts/checkpoint.py load
       - name: Check and rank candidate feeds
         run: python scripts/discover_sources.py
+      - uses: ./.github/actions/event-vectors
       - name: Build compact Pages artifact
         run: python scripts/build_site.py --local
       - name: Check editorial quality

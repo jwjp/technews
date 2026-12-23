@@ -40,6 +40,8 @@
           <nav class="feed-nav" aria-label="읽기 목록">
             <button class="nav-item" data-view="top" type="button"><span data-icon="pulse"></span><span>주요 소식</span><span class="nav-count" id="count-top">0</span></button>
             <h2>라이브러리</h2>
+            <button class="nav-item" data-view="following" type="button"><span data-icon="news"></span><span>구독한 소식</span></button>
+            <button class="nav-item" data-view="muted" type="button"><span data-icon="all"></span><span>숨긴 소식</span></button>
             <button class="nav-item" data-view="new" type="button"><span data-icon="new"></span><span>새로 들어온 글</span><span class="nav-count" id="count-new">0</span></button>
             <button class="nav-item" data-view="all" type="button"><span data-icon="all"></span><span>전체 글</span><span class="nav-count" id="count-all">0</span></button>
             <button class="nav-item" data-view="unread" type="button"><span data-icon="unread"></span><span>읽지 않은 글</span><span class="nav-count" id="count-unread">0</span></button>
@@ -83,6 +85,7 @@
             <summary>상세 검색</summary>
             <div>
               <label>기간 <select id="days" class="sort-select"><option value="">전체 기간</option><option value="1">24시간</option><option value="7">7일</option><option value="30">30일</option></select></label>
+              <label>관심 기업 <select id="company-filter" class="sort-select"></select></label>
               <label>출처 <select id="origin-filter" class="sort-select"><option value="">전체 출처</option></select></label>
               <button type="button" class="text-action" id="follow-query">검색어를 관심 키워드로 저장</button>
               <button type="button" class="text-action" id="reset-search">검색 초기화</button>
@@ -144,6 +147,7 @@
         <button class="close" data-icon="close" aria-label="닫기"></button>
         <h2>라이브러리</h2>
         <button data-go="top">주요 소식</button>
+        <button data-go="following">구독한 소식</button><button data-go="muted">숨긴 소식</button>
         <button data-go="new">새로 들어온 글</button>
         <button data-go="all">전체 글</button>
         <button data-go="unread">읽지 않은 글</button>

@@ -10,7 +10,7 @@ export function restoreState() {
     }
     if (Array.isArray(saved.savedArticles)) state.savedArticles = saved.savedArticles.filter(validSavedArticle);
     if (typeof saved.lastVisit === "string" && Number.isFinite(Date.parse(saved.lastVisit))) state.previousVisit = saved.lastVisit;
-    for (const key of ["disabledSources", "readIds", "savedIds"]) {
+    for (const key of ["disabledSources", "readIds", "savedIds", "followedEvents", "hiddenEvents"]) {
       if (Array.isArray(saved[key])) state[key] = saved[key].filter((value) => typeof value === "string");
     }
     for (const key of ["favoriteKeywords", "hiddenKeywords", "theme", "readingTopic", "newsTopic", "economyBlogTopic", "economyTopic", "sort"]) {
@@ -45,6 +45,7 @@ export function saveState() {
       favoriteKeywords: state.favoriteKeywords,
       hiddenKeywords: state.hiddenKeywords,
       changes: [...state.changes],
+      followedEvents: state.followedEvents, hiddenEvents: state.hiddenEvents,
       readIds: state.readIds,
       savedIds: state.savedIds,
       savedArticles: state.savedArticles,

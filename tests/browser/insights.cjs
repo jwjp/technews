@@ -44,6 +44,20 @@ module.exports = async function checkInsights(browser, url) {
       await reports.first().locator("summary").click();
       assert.match(await reports.first().innerText(), /시간순/);
     }
+    if (count) {
+      const actions = page.locator(".top-story .event-actions").first();
+      await actions.getByText("소식 구독", {exact:true}).click();
+      await page.click('[data-view="following"]');
+      await first.waitFor();
+      await first.getByText("소식 숨기기", {exact:true}).click();
+      await page.reload();
+      await page.click('[data-view="muted"]');
+      await first.getByText("숨김 해제", {exact:true}).click();
+      await page.click('[data-view="following"]');
+      await first.getByText("구독 해제", {exact:true}).click();
+      assert.equal(await page.locator(".article-card").count(), 0);
+      console.log("Event subscription, persistence, hide and restore passed");
+    }
     console.log("Personal settings, reading statistics, folder and timeline checks passed", count);
   } finally {
     await context.close();

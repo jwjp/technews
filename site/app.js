@@ -11,7 +11,56 @@ import { icon, setupReader, showPanel } from "./reader.js";
 import { createTopViews } from "./top.js";
 
 let companions = new Map();
-const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, toggleId });
+const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, toggleId, eventActions });
+
+let eventMembers = new Map();
+
+function indexEvents() {
+  eventMembers = new Map();
+  for (const article of state.articles) {
+    const key = article.story || article.id;
+    if (!eventMembers.has(key)) eventMembers.set(key, []);
+    eventMembers.get(key).push(article);
+  }
+  // Reconnect after the oldest article expires or the group gets a new lead.
+  for (const field of ["followedEvents", "hiddenEvents"]) {
+    if (!state[field].length) continue;
+    const ids = new Set(state[field]);
+    for (const [key, rows] of eventMembers) {
+      if (ids.has(key) || rows.some(a => ids.has(a.id))) {
+        ids.add(key);
+        rows.forEach(a => ids.add(a.id));
+      }
+    }
+    if (ids.size !== state[field].length) {
+      state[field] = [...ids];
+      saveState();
+    }
+  }
+}
+
+function eventActions(key, top = false) {
+  const bar = make("div", "event-actions");
+  const rows = eventMembers.get(key) || [];
+  const ids = new Set([key, ...rows.map(a => a.id)]);
+  for (const [field, on, off] of [["followedEvents", "소식 구독", "구독 해제"], ["hiddenEvents", "소식 숨기기", "숨김 해제"]]) {
+    const active = state[field].includes(key);
+    const button = make("button", "subtle-action", active ? off : on);
+    button.type = "button";
+    button.onclick = () => {
+      state[field] = active ? state[field].filter(id => !ids.has(id)) : [...new Set([...state[field], ...ids])];
+      saveState();
+      render();
+    };
+    bar.append(button);
+  }
+  if (top && rows.some(a => !state.readIds.includes(a.id))) {
+    const read = make("button", "subtle-action", "소식 전체 읽음");
+    read.onclick = () => markRead(rows);
+    bar.append(read);
+  }
+  return bar;
+}
 
 function subscriptionIssue(title, body) {
   const url = new URL(`${REPOSITORY_URL}/issues/new`);
@@ -169,7 +218,11 @@ function articleCard(article, related) {
     }
     body.append(group);
   }
+  if (state.sort === "recommended" && article.recommendation)
+    body.append(make("small", "field-help", "추천 이유 · " + article.recommendation));
   body.append(bottom);
+  if (article.story || ["muted", "following"].includes(state.view))
+    body.append(eventActions(article.story || article.id));
   card.append(body);
   return card;
 }
@@ -246,7 +299,10 @@ function renderDiscovery() {
 }
 
 function render() {
+  indexEvents();
   const titles = {
+    following: ["구독한 소식", "이 브라우저에서 구독한 사건과 후속 보도를 모았어요."],
+    muted: ["숨긴 소식", "숨김을 해제하면 목록에 다시 나타나요."],
     top: ["주요 소식", "여러 매체가 함께 다룬 소식을 중요한 순서로 모았어요."],
     reading: ["기술 글", "새로 올라온 기술 블로그와 커뮤니티 글을 둘러보세요."],
     news: ["기술 뉴스", "AI·반도체·로봇·자동차·보안 등 분야별 뉴스를 골라 보세요."],
@@ -310,7 +366,7 @@ function render() {
     $("#folder-filter").value = state.folder;
   }
   $("#advanced").hidden = discovering || ranking;
-  $("#advanced summary").textContent = state.days || state.originFilter ? "상세 검색 · 필터 적용 중" : "상세 검색";
+  $("#advanced summary").textContent = state.days || state.originFilter || state.company ? "상세 검색 · 필터 적용 중" : "상세 검색";
   renderBrief();
   if (discovering || ranking) {
     $("#filter-summary").hidden = true;
@@ -319,11 +375,22 @@ function render() {
     else renderDiscovery();
     return;
   }
+  const company = $("#company-filter");
+  const names = keywords(state.companies);
+  if (!names.includes(state.company)) state.company = "";
+  company.replaceChildren(new Option("전체 기업", ""), ...names.map(name => new Option(name, name)));
+  company.value = state.company;
   const matches = filteredArticles();
   const articles = visibleStories(matches);
   $("#result-count").textContent = `${matches.length.toLocaleString("ko-KR")}개의 글${articles.length < matches.length ? ` · 소식 ${articles.length.toLocaleString("ko-KR")}건` : ""}`;
   const summary = $("#filter-summary");
   const filters = [];
+  if (state.company) filters.push("관심 기업 · " + state.company);
+  if (state.view === "new" && state.previousVisit) {
+    const events = new Set(matches.map(a => a.story || a.id));
+    const updated = [...events].filter(key => eventMembers.get(key)?.some(a => (a.firstSeenAt || a.publishedAt) <= state.previousVisit));
+    filters.push("신규 소식 " + (events.size - updated.length) + "건 · 기존 소식 업데이트 " + updated.length + "건");
+  }
   if (state.days) filters.push($("#days").selectedOptions[0].textContent);
   if (state.originFilter) filters.push($("#origin-filter").selectedOptions[0].textContent);
   if (state.sort === "recommended") filters.push("관심 키워드, 저장한 분야, 읽지 않은 글 순으로 우선 표시");
@@ -339,7 +406,7 @@ function render() {
   if (!articles.length) {
     const empty = make("div", "empty-state");
     empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
-    if (state.query || state.days || state.originFilter || state.interestOnly) {
+    if (state.query || state.days || state.originFilter || state.company || state.interestOnly) {
       const clear = make("button", "", "검색 지우기");
       clear.onclick = () => $("#reset-search").click();
       empty.append(clear);
@@ -463,7 +530,7 @@ function bindEvents() {
     saveState();
     render();
   });
-  for (const [id, key] of [["#days", "days"], ["#origin-filter", "originFilter"]]) {
+  for (const [id, key] of [["#company-filter", "company"], ["#days", "days"], ["#origin-filter", "originFilter"]]) {
     $(id).onchange = event => {
       state[key] = event.target.value;
       state.visibleCount = PAGE_SIZE;
@@ -472,6 +539,7 @@ function bindEvents() {
   }
   $("#reset-search").onclick = () => {
     $("#days").value = state.days = "";
+    state.company = "";
     $("#origin-filter").value = state.originFilter = "";
     $("#search-input").value = state.query = "";
     if (topicKeys[state.view]) state[topicKeys[state.view]] = "";

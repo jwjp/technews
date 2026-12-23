@@ -3,7 +3,7 @@ import { make, formatDate, relativeTime, monogram } from "./ui.js";
 import { topStories, publisher } from "./filters.js";
 import { chooseBrief, icon } from "./reader.js";
 
-export function createTopViews({ articleLink, markRead, toggleId }) {
+export function createTopViews({ articleLink, markRead, toggleId, eventActions }) {
   const topSections = [["news", "기술"], ["economy", "경제"]];
   const openReports = new Set();
   const CHECK_INTERVAL = 5 * 60 * 1000;
@@ -63,7 +63,7 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
 
   function renderBrief() {
     const panel = $("#brief");
-    const stories = ["saved", "discover", "top"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5, "", 24, state.personal);
+    const stories = ["saved", "discover", "top", "following", "muted"].includes(state.view) || state.query.trim() ? { news: [], economy: [] } : topStories(5, "", 24, state.personal);
     panel.hidden = !stories.news.length && !stories.economy.length;
     if (panel.hidden) return;
     panel.open = matchMedia("(max-width: 1080px)").matches ? state.mobileBriefOpen : state.briefOpen;
@@ -127,7 +127,7 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     columns.append(empty);
   }
 
-  function topStory({ articles, publishers, topic, latestAt, coverage, seen, follow, rising }, index, known) {
+  function topStory({ event, articles, publishers, topic, latestAt, coverage, seen, follow, rising }, index, known) {
     const lead = articles[0];
     const full = known.get(lead.id);
     const item = make("li", `top-story${index ? "" : " is-lead"}${seen ? " is-read" : ""}`);
@@ -158,14 +158,17 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
     summary.append(stack, make("span", "", `매체 ${publishers.length}곳 · 기사 ${coverage}건`), icon("down"));
     summary.title = publishers.join(", ");
     reports.append(summary);
-    const reason = topic === "보안" ? "보안 이슈" : topic === "정책" ? "정책 동향" : "복수 매체 보도";
+    const labeled = articles.map(a => known.get(a.id)).filter(a => a?.topics);
+    const support = labeled.filter(a => a.topics.includes(topic)).length;
+    const evidence = topic && labeled.length && "분야 일치 " + support + "/" + labeled.length;
+    const reason = publishers.length === 1 ? "이전 복수 매체 보도의 후속" : topic === "보안" ? "보안 이슈" : topic === "정책" ? "정책 동향" : "복수 매체 보도";
     reports.append(make("p", "field-help", reason + " · " + publishers.length + "개 매체" +
-      (rising ? " · 최근 3시간 보도량 급증" : "") + " · 시간순"));
+      (rising ? " · 최근 3시간 보도량 급증" : "") + (evidence ? " · " + evidence : "") + " · 시간순"));
     for (const article of [...articles].reverse()) {
       const link = articleLink(article, "", () => markRead([article]));
       link.append(make("b", "", new Intl.DateTimeFormat("ko-KR", {
         timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false
-      }).format(new Date(article.publishedAt)) + " · " + publisher(article.sourceIds.find((id) => !state.disabledSources.includes(id)))), article.title);
+      }).format(new Date(article.publishedAt)) + " · " + (known.get(article.id)?.stage || "보도") + " · " + publisher(article.sourceIds.find((id) => !state.disabledSources.includes(id)))), article.title);
       if (state.readIds.includes(article.id)) link.classList.add("is-read");
       reports.append(link);
     }
@@ -182,6 +185,7 @@ export function createTopViews({ articleLink, markRead, toggleId }) {
       foot.append(save);
     }
     body.append(foot);
+    if (event) body.append(eventActions(event, true));
     item.append(rank, body);
     return item;
   }
