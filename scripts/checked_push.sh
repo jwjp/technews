@@ -13,7 +13,13 @@ gh workflow run browser.yml --ref "$branch"
 for attempt in {1..60}; do
   status=$(gh run list --workflow browser.yml --branch "$branch" --commit "$sha" --event workflow_dispatch --json conclusion --jq '.[0].conclusion // ""')
   case "$status" in
-    success) git push origin HEAD:main; exit 0 ;;
+    success)
+      # Publish the result of the completed check for the exact staged SHA.
+      run=$(gh run list --workflow browser.yml --branch "$branch" --commit "$sha" --event workflow_dispatch --status success --json url --jq '.[0].url')
+      test -n "$run"
+      gh api --silent -X POST "repos/$GITHUB_REPOSITORY/statuses/$sha" -f context=browser -f state=success -f target_url="$run"
+      git push origin HEAD:main
+      exit 0 ;;
     "") sleep 5 ;;
     *) echo "Checks failed: $status"; exit 1 ;;
   esac
