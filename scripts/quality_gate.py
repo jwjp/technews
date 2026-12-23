@@ -91,6 +91,8 @@ if __name__ == "__main__":
     folder = Path("_pages/data")
     data = json.loads((folder / "articles.json").read_bytes())
     rows = data["articles"] + json.loads((folder / "archive.json").read_bytes())["articles"]
+    from event_score import report_pairs
+    report_pairs(rows)
     before = metrics(data, baseline())
     result, failures = inspect(data, rows, data["highlights"], before)
     print("이전 분류 규칙", describe(before))

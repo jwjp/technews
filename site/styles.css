@@ -1,3 +1,6 @@
+.event-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+.event-actions button { min-height: 32px; font-size: .82rem; }
+
 :root {
   font-family: "DM Sans Variable", "Noto Sans KR Variable", sans-serif;
   color: #252722;

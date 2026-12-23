@@ -64,6 +64,8 @@ def main():
     print("</pre>")
     stories = highlights(articles, sources)
     current, errors = inspect(data, articles, stories, None)
+    from event_score import report_pairs
+    current["events"] = report_pairs(articles)
     for error in errors:
         print("::warning::" + error, file=sys.stderr)
     previous = Path(".local/previous/review.json")

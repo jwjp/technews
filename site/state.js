@@ -19,6 +19,7 @@ export const state = {
   companies: "", weights: {}, folders: {}, folder: "", personal: false,
   interestOnly: false,
   changes: new Map(),
+  followedEvents: [], hiddenEvents: [], company: "",
   readIds: [],
   savedIds: [],
   savedArticles: [],
