@@ -42,6 +42,9 @@ def anchors(text):
     market = re.search(r"(코스피|코스닥).*?(상승|하락|내린|오른)\s*([0-9]+\.\d+)\s*(?:에 거래 마쳐|[ (]*장?마감)", text)
     if market:
         return "close:" + market[1] + market[3] + ("+" if market[2] in ("오른", "상승") else "-")
+    year = re.search(r"(20\d{2})년", text)
+    if year and re.search("정부|국토부", text) and "자율주행" in text and re.search("로보택시 (전환|상용화)", text):
+        return "mobility:" + year[1]
     prize = re.search(r"([가-힣a-z0-9]+(?:증권|은행|카드)).*?([가-힣]+대상).*?장관상", text)
     if prize:
         return "award:" + prize[1] + ":" + prize[2]

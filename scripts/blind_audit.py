@@ -67,6 +67,8 @@ def sample(rows, since, excluded, seed, per_band=8):
 
 def audit(rows, generated, prior, classify=judge):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
+    pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
+    excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
     for name in ("event-pairs", "event-audit"):
         with Path("reports", name + ".csv").open(encoding="utf8") as f:
             excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
