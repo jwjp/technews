@@ -91,7 +91,7 @@ def audit(rows, generated, prior, classify=judge):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
-    for name in ("event-pairs", "event-audit"):
+    for name in ("event-pairs", "event-audit", "forward-review"):
         with Path("reports", name + ".csv").open(encoding="utf8") as f:
             excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
     start = datetime.fromisoformat(generated) - timedelta(days=7)
@@ -112,7 +112,8 @@ def audit(rows, generated, prior, classify=judge):
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
-    print("누적", metrics([p for batch in prior for p in batch["pairs"]]))
+    print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 2 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
     if len(pairs) < 12 or current["scored"] < len(pairs)/2:

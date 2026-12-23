@@ -4,6 +4,7 @@ from datetime import datetime
 import re
 import os
 import time
+from decimal import Decimal
 
 if __package__:
     from .stories import conflicts, tokens, parts
@@ -41,8 +42,8 @@ def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
     fund = re.search(r"([가-힣a-z]+장학(?:회|재단))", text)
     amount = re.search(r"(\d+(?:\.\d+)?)억(?:\s*(\d+)만)?", text)
-    if fund and amount and "장학금" in text and re.search("고교생|고등학생", text):
-        total = round(float(amount[1]) * 10000) + int(amount[2] or 0)
+    if fund and amount and len(re.findall(r"\d+(?:\.\d+)?억", text)) == 1 and "장학금" in text and re.search("고교생|고등학생", text):
+        total = int(Decimal(amount[1]) * 10000) + int(amount[2] or 0)
         return f"grant:{fund[1]}:{total}"
     bank = re.search(r"([가-힣a-z]+은행)", text)
     change = re.search(r"(\d+)일\D{0,20}?(\d+)일", text)
@@ -54,7 +55,7 @@ def contextual_key(text):
             return "summit:금융위:해킹:" + count[0]
     airport = re.search(r"([가-힣]+공항).*?국제선", text)
     gap = re.search(r"(\d+)년(?:여| \d+개월)? 만", text)
-    if airport and gap and re.search("재개|다시 (?:뜨|난)", text) and not re.search("취소|연기|무산", text):
+    if airport and gap and re.search("재개|다시 (?:뜨|뜬|난)", text) and not re.search("취소|연기|무산", text):
         return f"flight:{airport[1]}:{gap[1]}"
     low = re.search(r"([가-힣]{2,5})\s*(\d+)개월 만에 (최저|최고)", text)
     if low and "청약" in text:
@@ -161,6 +162,9 @@ def enrich(articles, sources):
                 span = 120 if sig.startswith(("incident:", "launch:", "rail:", "premium:")) else 72 if sig == "relocation" else 12
                 if sig.startswith("flight:"):
                     span = 72
+                    routes = [set(re.findall(r"([가-힣]{2,6})(?:행| 노선)", text[k])) for k in (i,j)]
+                    if all(routes) and routes[0].isdisjoint(routes[1]):
+                        continue
                 if sig.startswith("close:"):
                     span = 2
                 if sig.startswith("tax:"):
