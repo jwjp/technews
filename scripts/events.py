@@ -40,6 +40,11 @@ def phase(text):
 
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
+    # Same-day annual occupancy forecast with a regional direction.
+    annual = re.search(r"(내년|올해|20\d\d년)\s*(?:새\s*)?아파트\s*입주", text)
+    rising = re.search(r"(서울|경기|인천|부산|대전|대구|경남|충남)(?:·[가-힣]{2})?(?:는|은)?\s*(?:늘|증가)", text)
+    if annual and rising and not re.search(r"\d+월|분기|상반기|하반기", text):
+        return "annual:" + annual[1] + ":" + rising[1]
     cycle = re.search(r"(\d+)년 만에 개편", text)
     if cycle and "소비자물가지수" in text and re.search(r"구독료|챗gpt|품목", text):
         return "cpi:" + cycle[1]
@@ -167,6 +172,10 @@ def enrich(articles, sources):
                     span = 72
                     routes = [set(re.findall(r"([가-힣]{2,6})(?:행| 노선)", text[k])) for k in (i,j)]
                     if all(routes) and routes[0].isdisjoint(routes[1]):
+                        continue
+                if sig.startswith("annual:"):
+                    span = 4
+                    if not set(articles[i]["sourceIds"]).intersection(articles[j]["sourceIds"]):
                         continue
                 if sig.startswith("cpi:"):
                     span = 36

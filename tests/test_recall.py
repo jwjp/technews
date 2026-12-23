@@ -32,6 +32,18 @@ class RecallTests(unittest.TestCase):
             assign_stories(rows, [{"id":"news", "type":"news"}])
             self.assertEqual("story" in rows[0], r["same"] == "1", r["title1"])
 
+    def test_intraday_and_annual(self):
+        pair = [["2026-12-22T04:18", "코스피 5200선 이탈"], ["2026-12-23T05:06", "코스피 오후시황"]]
+        self.assertEqual(verdict(pair, lambda *_: "A")[1], "B")
+        pair[0][0] = "2026-12-23T04:18"
+        self.assertEqual(verdict(pair, lambda *_: "A")[1], "A")
+        pair[0][1] = "경기는 늘고 내년 새 아파트 입주"
+        pair[1][1] = "내년 아파트 입주 경기·대전 늘고"
+        self.assertEqual(verdict(pair, lambda *_: "B")[1], "C")
+        self.assertTrue(contextual_key(pair[0][1]))
+        self.assertEqual(*[contextual_key(t) for _,t in pair])
+        self.assertFalse(contextual_key("내년 1월 아파트 입주 경기 증가"))
+
     def test_cross_post(self):
         pair = [["2026-12-20T01:00", "Cloud Max 구독을 취소합니다"],
                 ["2026-12-20T02:00", "Cloud Max 구독을 해지합니다"]]
