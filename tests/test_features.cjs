@@ -115,7 +115,7 @@ test("top stories follow the period, hidden sources and keywords", async () => {
     const ids = (...args) => Object.values(topStories(...args)).map(list => list.map(item => item.articles[0].id));
     assert.deepEqual(ids(), [["b0"], ["a0"]]);
     assert.deepEqual(topStories().economy[0].publishers, ["한국", "매일"]);
-    assert.equal(topStories().economy[0].coverage, 5);
+    assert.equal(topStories().economy[0].coverage, 3);
     assert.deepEqual(ids(5, "채용"), [["b0"], []]);
     state.topPeriod = "24";
     assert.deepEqual(ids(), [[], ["a0"]]);
@@ -231,4 +231,24 @@ test("worker keeps complete offline collections through failed refreshes", async
   const full = loadWorker({fetch, put:async () => { throw new Error("QuotaExceededError"); }});
   await full.install();
   assert.equal((await full.request(recent)).ok, true);
+});
+
+test("timeline respects time, source and compound exclusions before ranking", async () => {
+  const {state} = await import("../site/state.js");
+  const {topStories} = await import("../site/filters.js");
+  const previous = {...state};
+  try {
+    const article = (id, hour, title) => ({id, title, sourceIds:[id], publishedAt:"2026-01-02T"+hour+":00:00Z"});
+    const reports = [article("a","08","행사"),article("b","09","행사"),article("c","10","후속"),
+      article("d","11","무료 행사"), article("e","12","숨김"),article("f","01","과거")];
+    Object.assign(state,{generatedAt:"2026-01-02T12:00:00Z",sources:reports.map(a=>({id:a.id,name:a.id})),
+      disabledSources:["e"],hiddenKeywords:"무료 + 행사",readIds:["a"],highlights:[{section:"news",articles:reports,topic:"AI"}]});
+    const [story] = topStories(3,"",5).news;
+    assert.deepEqual(story.articles.map(a=>a.id),["c","b","a"]);
+    assert.equal(story.latestAt,reports[2].publishedAt);
+    assert.equal(story.coverage,3);
+    assert.ok(story.follow && !story.seen);
+    state.readIds.push("c");
+    assert.ok(topStories(3,"",5).news[0].seen);
+  } finally { Object.assign(state,previous); }
 });

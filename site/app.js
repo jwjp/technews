@@ -1,7 +1,7 @@
 import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./state.js";
 import { restoreState, saveState, savedArticles, validSavedArticle } from "./storage.js";
 import { make, applyTheme, showToast, formatDate, relativeTime, monogram } from "./ui.js";
-import { keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
+import { interests, keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
   filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, topStories } from "./filters.js";
 import { bindSync, expireReads, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
@@ -98,6 +98,7 @@ function articleCard(article, related) {
   const top = make("div", "article-top");
   const sources = make("div", "article-sources");
   for (const id of article.sourceIds) {
+    if (state.view !== "saved" && state.disabledSources.includes(id)) continue;
     const source = state.sources.find((item) => item.id === id);
     sources.append(make("span", "source-pill", source?.name || article.sourceNames?.[id] || "이전 구독 소스"));
   }
@@ -129,6 +130,18 @@ function articleCard(article, related) {
   saveButton.addEventListener("click", () => toggleId("savedIds", article.id));
   readButton.prepend(icon(state.readIds.includes(article.id) ? "check" : "circle"));
   saveButton.prepend(icon("saved"));
+  if (state.view === "saved") {
+    const folder = make("button", "text-action folder-action", state.folders[article.id] || "폴더 지정");
+    folder.onclick = () => {
+      const name = window.prompt("저장 폴더 이름 · 비우면 폴더에서 제외", state.folders[article.id] || "");
+      if (name === null) return;
+      if (name.trim()) state.folders[article.id] = name.trim().slice(0, 40);
+      else delete state.folders[article.id];
+      saveState();
+      render();
+    };
+    bottom.append(folder);
+  }
   bottom.append(readButton, saveButton);
   if (others.length) {
     const group = make("details", "related story");
@@ -162,7 +175,7 @@ function articleCard(article, related) {
 }
 
 function candidateInterest(candidate) {
-  const words = keywords(state.favoriteKeywords);
+  const words = interests();
   if (!words.length) return 0;
   const text = `${candidate.name} ${(candidate.topics || []).join(" ")} ${(candidate.samples || []).map((item) => item.title).join(" ")}`.toLocaleLowerCase("ko");
   return words.filter((word) => text.includes(word)).length;
@@ -289,6 +302,13 @@ function render() {
   $("#count-top").textContent = (top.news.length + top.economy.length).toLocaleString("ko-KR");
   for (const button of document.querySelectorAll('[data-view="top"],#library [data-go="top"]')) button.hidden = !state.highlights.length;
   $("#count-discover").textContent = state.candidates.length.toLocaleString("ko-KR");
+  $("#folder-bar").hidden = state.view !== "saved";
+  if (state.view === "saved") {
+    const names = [...new Set(state.savedIds.map(id => state.folders[id]).filter(Boolean))].sort();
+    if (!names.includes(state.folder)) state.folder = "";
+    $("#folder-filter").replaceChildren(new Option("전체", ""), ...names.map(n => new Option(n, n)));
+    $("#folder-filter").value = state.folder;
+  }
   $("#advanced").hidden = discovering || ranking;
   $("#advanced summary").textContent = state.days || state.originFilter ? "상세 검색 · 필터 적용 중" : "상세 검색";
   renderBrief();
@@ -310,7 +330,7 @@ function render() {
   if (state.query.trim()) filters.push(`검색: ${state.query.trim()}`);
   const selected = state[topicKeys[state.view]];
   if (selected) filters.push(`분야: ${selected}`);
-  if (state.interestOnly && keywords(state.favoriteKeywords).length) filters.push("관심 키워드");
+  if (state.interestOnly) filters.push("관심 키워드");
   if (keywords(state.hiddenKeywords).length) filters.push("숨길 키워드 적용 중");
   summary.hidden = !filters.length;
   summary.textContent = filters.join(" · ");
@@ -319,7 +339,7 @@ function render() {
   if (!articles.length) {
     const empty = make("div", "empty-state");
     empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
-    if (state.query || state.days || state.originFilter) {
+    if (state.query || state.days || state.originFilter || state.interestOnly) {
       const clear = make("button", "", "검색 지우기");
       clear.onclick = () => $("#reset-search").click();
       empty.append(clear);
@@ -374,6 +394,20 @@ function loadMoreArticles(event) {
 }
 
 function setupTopics(options) {
+  for (const name of new Set(Object.values(options).flat())) {
+    const label = make("label", "", name);
+    const select = make("select", "sort-select");
+    ["기본", "관심", "높음", "최우선"].forEach((text, i) => select.add(new Option(text, String(i))));
+    select.value = String(state.weights[name] || 0);
+    select.onchange = () => {
+      if (+select.value) state.weights[name] = +select.value;
+      else delete state.weights[name];
+      saveState();
+      render();
+    };
+    label.append(select);
+    $("#weights").append(label);
+  }
   const container = $("#section-topics");
   container.replaceChildren();
   for (const [section, key] of Object.entries(topicKeys)) {
@@ -454,6 +488,21 @@ function bindEvents() {
     field.dispatchEvent(new Event("input"));
     showToast("관심 키워드에 저장했습니다.");
   };
+  $("#folder-filter").onchange = event => { state.folder = event.target.value; state.visibleCount = PAGE_SIZE; render(); };
+  $("#personal").checked = state.personal;
+  $("#personal").onchange = event => { state.personal = event.target.checked; saveState(); render(); };
+  $("#companies").value = state.companies;
+  $("#read-stats").parentElement.ontoggle = () => {
+    const ids = new Set(state.readIds);
+    const rows = state.articles.filter(a => ids.has(a.id));
+    const most = values => {
+      const counts = new Map();
+      for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+      return [...counts].sort((a,b) => b[1]-a[1]).slice(0,3).map(([k,n]) => k + " " + n + "건").join(", ") || "없음";
+    };
+    $("#read-stats").textContent = "현재 목록에서 읽은 글 " + rows.length + "건 · 분야 " +
+      most(rows.flatMap(a => a.topics || [])) + " · 출처 " + most(rows.flatMap(a => [...new Set(a.sourceIds.map(publisher))]));
+  };
   let searchTimer;
   $("#search-input").addEventListener("input", (event) => {
     state.query = event.target.value;
@@ -470,7 +519,7 @@ function bindEvents() {
     saveState();
   });
   $("#interest-only").addEventListener("change", (event) => {
-    if (event.target.checked && !keywords(state.favoriteKeywords).length) {
+    if (event.target.checked && !interests().length && !Object.keys(state.weights).length) {
       event.target.checked = false;
       showPanel("settings");
       $("#favorite-keywords").focus();
@@ -480,11 +529,11 @@ function bindEvents() {
     state.interestOnly = event.target.checked;
     render();
   });
-  for (const [selector, key] of [["#favorite-keywords", "favoriteKeywords"], ["#hidden-keywords", "hiddenKeywords"]]) {
+  for (const [selector, key] of [["#favorite-keywords", "favoriteKeywords"], ["#hidden-keywords", "hiddenKeywords"], ["#companies", "companies"]]) {
     $(selector).addEventListener("input", (event) => {
       state[key] = event.target.value;
       state.visibleCount = PAGE_SIZE;
-      if (key === "favoriteKeywords" && !keywords(state.favoriteKeywords).length) {
+      if (!interests().length && !Object.keys(state.weights).length) {
         state.interestOnly = false;
         $("#interest-only").checked = false;
       }

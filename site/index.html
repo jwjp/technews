@@ -78,6 +78,7 @@
               <select id="sort-order" class="sort-select" aria-label="정렬 순서"><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
             </div>
           </div>
+          <label id="folder-bar" hidden>저장 폴더 <select id="folder-filter" class="sort-select"></select></label>
           <details id="advanced" class="advanced">
             <summary>상세 검색</summary>
             <div>
@@ -158,8 +159,17 @@
             <div class="section-heading"><span>취향 설정</span><span hidden>03</span></div>
             <label class="input-label" for="favorite-keywords">관심 키워드 <small>쉼표로 구분</small></label>
             <input id="favorite-keywords" class="text-input" type="text" placeholder="예: AI, 프론트엔드, 보안" autocomplete="off" />
+            <label class="input-label second-label" for="companies">관심 기업</label>
+            <input id="companies" class="text-input" placeholder="삼성전자, 엔비디아" />
+            <label class="interest-toggle"><input type="checkbox" id="personal" /> 나만의 브리핑 · 관심 소식 우선</label>
+            <details class="collection-details"><summary>분야별 관심도</summary>
+              <p class="field-help">추천순과 나만의 브리핑에 반영합니다.</p>
+              <div id="weights"></div>
+            </details>
+            <details class="collection-details"><summary>읽기 통계</summary><p id="read-stats" class="field-help"></p></details>
             <label class="input-label second-label" for="hidden-keywords">숨길 키워드 <small>쉼표로 구분</small></label>
-            <input id="hidden-keywords" class="text-input" type="text" placeholder="예: 채용, 이벤트" autocomplete="off" />
+            <input id="hidden-keywords" class="text-input" type="text" placeholder="채용, 무료 + 이벤트" autocomplete="off" />
+            <p class="field-help">쉼표는 하나라도 포함, 공백을 둔 +는 모두 포함하면 숨깁니다.</p>
             <p class="field-help">설정과 읽음 상태는 이 브라우저에 저장됩니다.</p>
           </div>
 

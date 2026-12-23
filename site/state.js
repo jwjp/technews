@@ -16,6 +16,7 @@ export const state = {
   disabledSources: [],
   favoriteKeywords: "",
   hiddenKeywords: "",
+  companies: "", weights: {}, folders: {}, folder: "", personal: false,
   interestOnly: false,
   changes: new Map(),
   readIds: [],

@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -14,6 +15,14 @@ jobs:
         with:
           persist-credentials: false
       - run: python scripts/checkpoint.py load
+      - name: Load previous quality history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --workflow quality.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')
+          if [[ -n "$run" ]]; then
+            gh run download "$run" -n editorial-review -D .local/previous || echo "::warning::Missing prior quality artifact"
+          fi
       - run: python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
