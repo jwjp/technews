@@ -7,6 +7,11 @@ from scripts.stories import conflicts
 class PrecisionTests(unittest.TestCase):
     def test_stages_and_award_subjects(self):
         for lead, other in [
+            ("A건설 재건축 수주", "B건설 재건축 수주"),
+            ("게임 출시 준비", "게임 공개"),
+            ("해킹 여파 유출", "해킹 피해 없어"),
+            ("노동장관, 지방이전 대화", "정부 지방이전 가속"),
+            ("제조사 콘퍼런스 개최", "제조사株 상승"),
             ("[분양캘린더] 강남 등 3곳 분양", "강남 분양 개시"),
             ("[경제 칼럼] 전기차 시장", "전기차 관련 법 가결"),
             ("은행 해킹 사고 사과문", "은행 해킹 사고 발생"),

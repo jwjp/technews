@@ -23,6 +23,10 @@ INCIDENT = re.compile("해킹|뚫렸|유출|침해사고")
 FINANCE = re.compile("파이낸싱|대출 약정|금융 약정")
 YEARLY = re.compile(r"작년|지난해|연간")
 QUARTER = re.compile(r"[1-4]분기")
+BUILDER = re.compile(r"[가-힣a-zA-Z]+건설(?!업|사|부)")
+PREVIEW = re.compile(r"출시 준비|출시 임박|공개 임박|출시설|출시 정황")
+DEBUT = re.compile(r"공개|출시(?:했|한다|…|$)")
+REACTION = re.compile(r"장관[, ]|차관[, ]|노조[, ]")
 MARKET = re.compile("코스피|코스닥|나스닥|원.?달러 환율")
 MOVE = re.compile(r"(\d+\.\d+)\s*(?:에\s*)?(?:\(?개장|\(?마감|출발|거래 마쳐)")
 
@@ -50,7 +54,19 @@ def incompatible(a, b):
         return True
     if bool(OUTLOOK.search(a)) != bool(OUTLOOK.search(b)):
         return True
+    if all(re.search("재건축|정비사업|도시정비", t) for t in (a, b)):
+        firms = [set(BUILDER.findall(t.lower())) for t in (a, b)]
+        if all(firms) and firms[0] != firms[1]:
+            return True
     for x, y in ((a, b), (b, a)):
+        if PREVIEW.search(x) and DEBUT.search(y) and not PREVIEW.search(y):
+            return True
+        if "해킹 여파" in x and "해킹" in y and "여파" not in y and "피해 없어" in y:
+            return True
+        if "지방이전" in x and REACTION.search(x) and "지방이전" in y and not REACTION.search(y) and "정부" in y:
+            return True
+        if re.search("콘퍼런스|컨퍼런스|설명회 개최", x) and re.search("株|특징주|종목NOW", y):
+            return True
         if YEARLY.search(x) and not QUARTER.search(x) and QUARTER.search(y) and not YEARLY.search(y):
             return True
         if FINANCE.search(x) and re.search("완공|준공", y) and not FINANCE.search(y):

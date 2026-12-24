@@ -40,7 +40,6 @@ def phase(text):
 
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
-    # Same-day annual occupancy forecast with a regional direction.
     # Normalize issuer abbreviations only with matching action, vehicle and scale.
     issuer = re.search(r"([가-힣a-z]{2,8})(?:증권|證)[, ]", text)
     scale = re.search(r"(\d+)억", text)
