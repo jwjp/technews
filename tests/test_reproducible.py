@@ -1,0 +1,121 @@
+import json
+import os
+from pathlib import Path
+import random
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+from scripts import events, pair_model
+from scripts.build_site import TRIAL
+from scripts.stories import assign_stories, comparable, conflicts, same_name
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
+SOURCES = [dict(id=str(i), type="news") for i in range(6)]
+TITLES = ["한전 고객 개인정보 152만명 유출 확인", "한전 152만명 개인정보 유출, 고객 정보 포함", "한전서 고객 개인정보 152만건 유출",
+          "GS건설 목동12단지 재건축 수주", "목동12단지 재건축 GS건설이 수주", "내년 공시가격 현실화율 69% 동결",
+          "공시가격 현실화율 내년에도 69% 동결", "뉴욕주 스마트폰 규제 법안 통과", "코스피 5200선 마감 외국인 매수"]
+
+
+def articles():
+    return [dict(id=f"a{i}", title=title, sourceIds=[str(i % 6)], publishedAt=f"2026-12-0{1 + i % 2}T0{i}:00:00Z")
+            for i, title in enumerate(TITLES)] + [
+        # Word rarity needs a collection, not nine headlines.
+        dict(id=f"b{i}", title=" ".join("".join(chr(0xAC00 + (i * 7919 + j * 131 + k * 17) % 11172) for k in range(3))
+                                        for j in range(6)),
+             sourceIds=[str(i % 6)], publishedAt=f"2026-11-{1 + i % 28:02}T00:00:00Z") for i in range(120)]
+
+
+def fake_vectors(rows):
+    """Stand-in for the encoder: letter pairs on 384 axes. Depends on the title alone."""
+    found = {}
+    for i, row in enumerate(rows):
+        vector = np.zeros(384, dtype=np.float32)
+        for a, b in zip(row["title"], row["title"][1:]):
+            vector[(ord(a) * 31 + ord(b)) % 384] += 1
+        found[i] = vector / np.linalg.norm(vector)
+    return found
+
+
+def grouped(rows):
+    with patch.object(events, "vectors", fake_vectors), patch("builtins.print"):
+        assign_stories(rows, SOURCES)
+    return {row["id"]: row.get("story") for row in rows}
+
+
+@unittest.skipUnless(np, "Needs numpy, which the vector step installs")
+class ReproducibleTests(unittest.TestCase):
+    def test_repeat_and_input_order(self):
+        first = grouped(articles())
+        self.assertEqual(first["a0"], first["a2"])
+        self.assertIsNone(first["a7"])
+        self.assertEqual(first, grouped(articles()))
+        for seed in range(5):
+            rows = articles()
+            random.Random(seed).shuffle(rows)
+            self.assertEqual(first, grouped(rows))
+
+    def test_hash_seed(self):
+        code = "import json; from tests.test_reproducible import *; print(json.dumps(grouped(articles())))"
+        root = Path(__file__).resolve().parents[1]
+        runs = {subprocess.check_output([sys.executable, "-c", code], cwd=root, text=True,
+                                        env={**os.environ, "PYTHONHASHSEED": seed}) for seed in ("1", "2")}
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(json.loads(runs.pop()), grouped(articles()))
+
+    def test_partial_or_damaged_vectors(self):
+        from tempfile import TemporaryDirectory
+        try:
+            from scripts import embed
+        except ImportError:
+            self.skipTest("Needs the encoder packages")
+        with TemporaryDirectory() as folder, patch.object(embed, "ROOT", Path(folder)), \
+                patch.dict(os.environ, EVENT_VECTORS="1"), patch("builtins.print"):
+            cache = Path(folder, "vectors.npz")
+            self.assertEqual(events.vectors(articles()), {})
+            cache.write_bytes(b"damaged")
+            self.assertEqual(events.vectors(articles()), {})
+            rows = articles()
+            vectors = np.ones((len(rows), 384), dtype=np.float32)
+            keys = np.array([embed.key(row["title"]) for row in rows])
+            np.savez(cache, keys=keys[1:], vectors=vectors[1:])
+            self.assertEqual(events.vectors(articles()), {})
+            np.savez(cache, keys=keys, vectors=vectors)
+            self.assertEqual(len(events.vectors(rows)), len(rows))
+
+    def test_model_matches_features(self):
+        model = json.loads(pair_model.MODEL.read_bytes())
+        self.assertEqual(tuple(model["features"]), pair_model.FEATURES)
+        weak, strong = pair_model.probabilities(model, [[0, 0, 0, 0, 0, 1, 4, 1, 1], [.2, .9, .9, 1, 2, 0, 0, 0, 0]])
+        self.assertLess(weak, .05)
+        self.assertGreater(strong, .95)
+
+
+class RuleTests(unittest.TestCase):
+    def test_short_names(self):
+        self.assertTrue(same_name("개보위", "개인정보보호위원회"))
+        self.assertTrue(same_name("ipark현산", "ipark현대산업개발"))
+        self.assertFalse(same_name("삼성전자", "엘지전자"))
+        self.assertFalse(conflicts("개보위, 한전 유출 신고 접수", "개인정보보호위원회, 한전 유출 신고 접수"))
+
+    def test_different_victims(self):
+        self.assertTrue(conflicts("한국신용카드결제 해킹…신용카드번호 유출", "업스테이지도 해킹 피해…카드번호 일부 유출"))
+        self.assertFalse(conflicts("금융투자협회도 해킹 피해…16명 유출", "금융투자협회 업무관리시스템 해킹"))
+
+    def test_trial_entries_only(self):
+        for title in ("[HANKYUNG-1789] t3", "HK1789-AA-001643-46839087", "HK1789XSS-AA-003025-46839290", "test"):
+            self.assertTrue(TRIAL.fullmatch(title), title)
+        for title in ("CVE-2026-134401", "DeepSeek-v4.1-Flash-1214", "GPT-6.2", "[JDK-8300000] 가상 스레드 개선",
+                      "ISO-27001-2022", "test driven development", "카카오", "UTF-8"):
+            self.assertFalse(TRIAL.fullmatch(title), title)
+
+    def test_forms_and_steps(self):
+        self.assertTrue(comparable("[인사이트] AI 인프라 구조", "AI 인프라 구조의 변화"))
+        self.assertFalse(comparable("[인사] LG전자", "[인사] LG디스플레이"))
+        self.assertFalse(comparable("한전 152만명 개인정보 유출", "개인정보위, 한전 개인정보 유출 조사 착수"))
+        self.assertFalse(comparable("[특징주] 다올투자증권 27% 급등", "다올투자증권 경영권 매각설"))

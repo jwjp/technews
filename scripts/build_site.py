@@ -26,6 +26,14 @@ else:
 RECENT_DAYS = 2
 
 
+# Publishers sometimes post trial entries through the real feed. The collected data keeps them.
+TRIAL = re.compile(r"\[[A-Z]+-\d+\]\s*\w{0,4}|(?=.*\d{6})[A-Z0-9]+(?:-[A-Z0-9]+){3,}|test|테스트", re.I)
+
+
+def is_trial(article: dict) -> bool:
+    return bool(TRIAL.fullmatch(article["title"].strip()))
+
+
 def write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -69,6 +77,10 @@ def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None
             raise ValueError(filename)
         if name == "articles":
             data.pop("retentionHistory", None)
+            trials = [item for item in data[name] if is_trial(item)]
+            if trials:
+                print(f"Held back {len(trials)} trial entries:", ", ".join(item["title"] for item in trials[:10]))
+                data[name] = [item for item in data[name] if not is_trial(item)]
             if "sources" in data:
                 reclassify(data[name], data["sources"])
                 data["topicOptions"] = SECTIONS

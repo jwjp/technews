@@ -20,6 +20,9 @@ MINISTER = re.compile(r"(국토|기재|산업|과기|재경|환경|해수|행안
 FORMAT = re.compile(r"^\[[^]]*(?:칼럼|사설|기고)\]")
 APOLOGY = re.compile("고개 숙|사과문|공식 사과|대국민 사과")
 INCIDENT = re.compile("해킹|뚫렸|유출|침해사고")
+# The word before 해킹 names the victim, except for these.
+VICTIM = re.compile(r"([가-힣A-Za-z]{2,}?)(?:도|서|에서)?\s?(?:해킹|뚫렸)")
+NOT_VICTIM = re.compile("^(?:대규모|잇단|연이은|추가|모의|연쇄|외부|의심|서버|홈페이지|시스템|북한|중국|이번|금융권|고객|또|거래소|업무|화이트|개인정보|내부|직원|정부)$|서버$|시스템$|사이트$")
 FINANCE = re.compile("파이낸싱|대출 약정|금융 약정")
 YEARLY = re.compile(r"작년|지난해|연간")
 QUARTER = re.compile(r"[1-4]분기")
@@ -52,6 +55,9 @@ def incompatible(a, b):
     if bool(FORMAT.search(a)) != bool(FORMAT.search(b)):
         return True
     if INCIDENT.search(a) and INCIDENT.search(b) and bool(APOLOGY.search(a)) != bool(APOLOGY.search(b)):
+        return True
+    victims = [{name for name in VICTIM.findall(t) if not NOT_VICTIM.search(name)} for t in (a, b)]
+    if all(victims) and not any(name in b for name in victims[0]) and not any(name in a for name in victims[1]):
         return True
     if bool(OUTLOOK.search(a)) != bool(OUTLOOK.search(b)):
         return True

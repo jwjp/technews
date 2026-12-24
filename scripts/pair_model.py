@@ -150,7 +150,8 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
             return "signature"
         cross = [(max(u, v), min(u, v)) for u in left for v in right]
         for u, v in cross:
-            if conflicts(titles[u], titles[v]):
+            # Different openings only lower the probability. 오픈AI and OpenAI are one company.
+            if conflicts(titles[u], titles[v], subject=False):
                 return "conflict"
             if not comparable(titles[u], titles[v]):
                 return "series"

@@ -23,11 +23,11 @@ _SKIP = re.compile(r"^\s*\[(?:포토|사진|인사|부고|카드뉴스|표)\]|\s
 _SUBJECT = re.compile(r"^\W*([^\s,]{2,20})(?:\s[^\s,]{1,12}){0,2},\s")
 _IDENTIFIER = re.compile(r"\bCVE-\d{4}-\d+", re.I)
 # These headlines repeat a form, so two alike ones still report different things.
-SERIES = re.compile(r"^\s*\[(?:인사|부고|표|시황|신차공개|급등락주)|뉴스 종합|주요 일정|오늘의|시세\(|신고가|\s外\s*$")
+SERIES = re.compile(r"^\s*\[(?:인사|부고|표|시황|신차공개|급등락주[^\]]*)\]|뉴스 종합|주요 일정|오늘의|시세\(|신고가|\s外\s*$")
 PHOTO = re.compile(r"\[(?:포토|사진)[^\]]*\]")
 # A report on the reaction or the inquiry is a new event, not the event it follows.
-STEPS = (re.compile(r"\[특징주\]|[%대]\s*(?:급등|급락)"),
-         re.compile(r"(?:조사|수사)[에를]?\s?(?:착수|중|나서|나섰)|압수수색"))
+STEPS = (re.compile(r"\[특징주\]"),
+         re.compile(r"(?:조사|수사)[에를]?\s?(?:착수|중$|나서|나섰|확대)|합동조사|(?:검찰|경찰|당국).{0,12}(?:조사|수사)|압수수색"))
 # Market updates look alike every day, so only the same session may match.
 _MARKET = re.compile(r"코스피|코스닥|증시|나스닥|환율|장중|마감|시황")
 MARKET_WINDOW_HOURS = 10
@@ -60,12 +60,12 @@ def same_name(a: str, b: str) -> bool:
     return False
 
 
-def conflicts(a: str, b: str) -> bool:
+def conflicts(a: str, b: str, *, subject: bool = True) -> bool:
     """Tell apart headlines that differ only in who did it, or in the date of a daily column."""
     if incompatible(a, b):
         return True
     left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
-    if left and right and left[1] not in b and right[1] not in a and not same_name(left[1], right[1]):
+    if subject and left and right and left[1] not in b and right[1] not in a and not same_name(left[1], right[1]):
         return True
     for pattern in (r"[가-힣]{2,5}\d+구역", r"아우디|볼보|BMW|토요타|현대차|기아|벤츠|테슬라"):
         names = [set(re.findall(pattern, t)) for t in (a, b)]

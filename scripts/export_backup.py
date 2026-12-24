@@ -3,7 +3,7 @@ import argparse
 from datetime import date, datetime, timezone, timedelta
 from tempfile import TemporaryDirectory
 import json
-from build_site import build
+from build_site import build, is_trial
 import gzip
 from pathlib import Path
 import subprocess
@@ -59,7 +59,7 @@ def verify(target, names):
             build(Path("site"), output, articles=raw)
             restored = [a["id"] for file in ("articles", "archive")
                         for a in json.loads((output / "data" / (file + ".json")).read_bytes())["articles"]]
-            if sorted(restored) != sorted(a["id"] for a in json.loads(raw)["articles"]):
+            if sorted(restored) != sorted(a["id"] for a in json.loads(raw)["articles"] if not is_trial(a)):
                 raise ValueError("Restore lost articles")
             print("Restored", len(restored), "articles")
 

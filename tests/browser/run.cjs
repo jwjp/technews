@@ -178,6 +178,19 @@ async function check(browser) {
   await page.reload();
   await ready();
   assert.doesNotMatch(await page.locator("#updated-at").innerText(), /저장된 목록/);
+  // Two open tabs must keep each other's changes.
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.waitForFunction(() => document.querySelectorAll("[data-article-id] .save-action").length > 1);
+  const saves = tab => tab.locator("[data-article-id] .save-action");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moaread-state-v1")).savedIds.length);
+  const before = await saved();
+  await saves(other).nth(0).click();
+  await page.waitForTimeout(300);
+  await saves(page).nth(1).click();
+  assert.equal(await saved(), before + 2);
+  assert.equal(await reads(), size);
+  await other.close();
   assert.deepEqual(errors, []);
   console.log("Browser passed:", total, "articles, 4 sections, top stories, grouped reads, preferences, offline, partial refresh, HTTP 503, recovery");
 }

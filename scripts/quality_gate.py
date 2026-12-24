@@ -72,6 +72,8 @@ def inspect(data, articles, stories, previous):
             result["sources"][s["id"]] = checks.count("1") / len(checks)
     if repeats:
         errors.append("Repeated articles in highlights")
+    if previous and result["n"] < 40:
+        print(f"::warning::Only {result['n']} labeled test articles are left. Topic regressions are not checked.")
     if previous:
         for key in ("hits", "clean"):
             if result["n"] >= 40 and result[key] < previous[key] - 0.03 * result["n"]:

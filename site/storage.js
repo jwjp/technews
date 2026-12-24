@@ -37,9 +37,29 @@ export function restoreState() {
   $("#hidden-keywords").value = state.hiddenKeywords;
 }
 
+// Another tab wrote the same key. Take over its reading state, or the next save here would undo it.
+export function followOtherTabs(render) {
+  const refresh = () => {
+    if (localStorage.getItem(STORAGE_KEY) === lastWritten) return;
+    const { previousVisit } = state;
+    restoreState();
+    // This tab still shows what was new when it opened.
+    state.previousVisit = previousVisit;
+    render();
+  };
+  window.addEventListener("storage", event => {
+    if (event.key === STORAGE_KEY && event.newValue) refresh();
+  });
+  // A frozen tab misses the event.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && localStorage.getItem(STORAGE_KEY)) refresh();
+  });
+}
+
+let lastWritten = null;
 export function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    lastWritten = JSON.stringify({
       companies: state.companies, weights: state.weights, folders: state.folders, personal: state.personal,
       disabledSources: state.disabledSources,
       favoriteKeywords: state.favoriteKeywords,
@@ -62,7 +82,8 @@ export function saveState() {
       briefOpen: state.briefOpen,
       topPeriod: state.topPeriod,
       topSection: state.topSection,
-    }));
+    });
+    localStorage.setItem(STORAGE_KEY, lastWritten);
   } catch {
     showToast("브라우저 저장 공간을 사용할 수 없습니다.");
   }
