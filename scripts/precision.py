@@ -25,7 +25,8 @@ YEARLY = re.compile(r"작년|지난해|연간")
 QUARTER = re.compile(r"[1-4]분기")
 BUILDER = re.compile(r"[가-힣a-zA-Z]+건설(?!업|사|부)")
 PREVIEW = re.compile(r"출시 준비|출시 임박|공개 임박|출시설|출시 정황")
-DEBUT = re.compile(r"공개|출시(?:했|한다|…|$)")
+MODEL = re.compile(r"(?:gpt|claude|gemini)[ -]?\d+\.\d+(?: [가-힣a-z]+)?", re.I)
+DEBUT = re.compile(r"공개|출시(?:했|한다|…| -|$)")
 REACTION = re.compile(r"장관[, ]|차관[, ]|노조[, ]")
 MARKET = re.compile("코스피|코스닥|나스닥|원.?달러 환율")
 MOVE = re.compile(r"(\d+\.\d+)\s*(?:에\s*)?(?:\(?개장|\(?마감|출발|거래 마쳐)")
@@ -59,9 +60,7 @@ def incompatible(a, b):
         if all(firms) and firms[0] != firms[1]:
             return True
     for x, y in ((a, b), (b, a)):
-        if PREVIEW.search(x) and DEBUT.search(y) and not PREVIEW.search(y):
-            return True
-        if "해킹 여파" in x and "해킹" in y and "여파" not in y and "피해 없어" in y:
+        if PREVIEW.search(x) and not PREVIEW.search(y) and (DEBUT.search(y) or MODEL.fullmatch(y)):
             return True
         if "지방이전" in x and REACTION.search(x) and "지방이전" in y and not REACTION.search(y) and "정부" in y:
             return True
