@@ -7,6 +7,10 @@ from scripts.stories import conflicts
 class PrecisionTests(unittest.TestCase):
     def test_stages_and_award_subjects(self):
         for lead, other in [
+            ("[환율전망] 강달러 부담", "강달러 부담에 환율 상승"),
+            ("[위클리크립토] 지난주 디지털자산 동향 外", "디지털자산 탈취 역대 최대"),
+            ("산업부 장관, 정책 발표", "산업차관, 정책 논의"),
+            ("유럽 산업법 입법 대비", "유럽 산업법 가결"),
             ("신규 공항 건설 보조금 최종 승인", "신규 공항 건설 입찰 시작"),
             ("올해의 혁신상 시상식 개최", "가나다, 올해의 혁신상 수상"),
             ("[올해의 기술대상] 유리 대상 수상", "[올해의 기술대상] 바다 대상 수상"),

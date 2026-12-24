@@ -41,6 +41,11 @@ def phase(text):
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
     # Same-day annual occupancy forecast with a regional direction.
+    # Normalize issuer abbreviations only with matching action, vehicle and scale.
+    issuer = re.search(r"([가-힣a-z]{2,8})(?:증권|證)[, ]", text)
+    scale = re.search(r"(\d+)억", text)
+    if issuer and scale and "사모펀드" in text and "진출" in text:
+        return f"fund-entry:{issuer[1]}:{scale[1]}"
     # Preserve the speaker group even as other relocation statements age in/out.
     if ("한은" in text and "전직 금통위원" in text and "이전" in text
             and re.search("반대|한은 입장 적극 지지", text)):

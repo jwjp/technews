@@ -12,6 +12,10 @@ STAGES = [
     re.compile(r"보조금.{0,10}(?:승인|허가)|(?:승인|허가).{0,10}보조금"),
     re.compile(r"준공|완공|개통식"),
 ]
+DIGEST = re.compile(r"^\[(?:위클리|주간뉴스|뉴스 종합)|뉴스 종합")
+OUTLOOK = re.compile(r"\[(?:환율|증시|외환|주간증시|주간채권)전망\]")
+DEPUTY = re.compile(r"(국토|기재|산업|과기|재경|환경|해수|행안)(?:부)?\s*(?:[12]차관|차관)")
+MINISTER = re.compile(r"(국토|기재|산업|과기|재경|환경|해수|행안)(?:부)?\s*장관")
 MARKET = re.compile("코스피|코스닥|나스닥|원.?달러 환율")
 MOVE = re.compile(r"(\d+\.\d+)\s*(?:에\s*)?(?:\(?개장|\(?마감|출발|거래 마쳐)")
 
@@ -31,6 +35,16 @@ def incompatible(a, b):
         return False
     award, win, event, words, steps, markets, closes = profile(a)
     award2, win2, event2, words2, steps2, markets2, closes2 = profile(b)
+    if bool(DIGEST.search(a)) != bool(DIGEST.search(b)):
+        return True
+    if bool(OUTLOOK.search(a)) != bool(OUTLOOK.search(b)):
+        return True
+    for x, y in ((a, b), (b, a)):
+        if re.search("가결|법안 통과", x) and re.search("대비|입법 촉구|통과 촉구", y) and "가결" not in y:
+            return True
+        if ("차관" in x and "장관" in y and "장관" not in x and "차관" not in y
+                and set(DEPUTY.findall(x)) & set(MINISTER.findall(y))):
+            return True
     if markets and markets2 and markets.isdisjoint(markets2) and closes and closes2:
         return True
     if steps and steps2 and steps.isdisjoint(steps2):
