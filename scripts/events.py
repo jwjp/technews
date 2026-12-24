@@ -125,7 +125,7 @@ def signals(text):
     return ""
 
 
-def vectors(articles):
+def vectors(articles, summaries=None):
     if os.getenv("EVENT_VECTORS") != "1":
         return {}
     try:
@@ -135,6 +135,9 @@ def vectors(articles):
             import embed
         with embed.np.load(embed.ROOT / "vectors.npz", allow_pickle=False) as data:
             lookup = dict(zip(data["keys"], data["vectors"]))
+        if summaries is not None:
+            summaries.update({i:lookup[k] for i,x in enumerate(articles)
+                              if (t:=embed.excerpt(x)) and (k:=embed.key(t)) in lookup})
         return {i: lookup[embed.key(x["title"])] for i, x in enumerate(articles) if embed.key(x["title"]) in lookup}
     except Exception as exc:
         print("::warning::Using lexical matching:", type(exc).__name__)
@@ -143,7 +146,8 @@ def vectors(articles):
 
 def enrich(articles, sources):
     start = time.monotonic()
-    vec = vectors(articles)
+    summaries = {}
+    vec = vectors(articles, summaries)
     news = {s["id"] for s in sources if s.get("type") in ("news", "economy")}
     times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp()/3600 for a in articles]
     text = [normalize(a["title"]) for a in articles]
@@ -240,6 +244,11 @@ def enrich(articles, sources):
             for m in merged:
                 members[m] = merged
             break
+    if __package__:
+        from .pair_model import apply_model
+    else:
+        from pair_model import apply_model
+    members = apply_model(articles, vec, times, summaries, signatures, sources, members)
     for i, a in enumerate(articles):
         group = members[i]
         if len(group) > 1:

@@ -24,9 +24,11 @@ from pathlib import Path
 
 
 if __package__:
+    from .pair_model import sketch
     from .data_paths import LOCAL_ARTICLES
     from .classification import SECTIONS, article_topics, reclassify
 else:
+    from pair_model import sketch
     from data_paths import LOCAL_ARTICLES
     from classification import SECTIONS, article_topics, reclassify
 
@@ -213,8 +215,12 @@ def entries_from(root: ET.Element, source: dict) -> list[dict]:
         if summary.casefold() == title.casefold():
             summary = ""
         body = child_text(entry, "{http://purl.org/rss/1.0/modules/content/}encoded", f"{ATOM}content")
-        length = len(clean_text(body, 100000)) if body else 0
+        full = clean_text(body, 100000) if body else ""
+        length = len(full)
+        excerpt = full[:1800] if length >= 100 else clean_text(description, 1800)
+        marks = sketch(excerpt) if excerpt != title else []
         result.append({
+            **({"contentSketch": marks} if marks else {}),
             **({"readMinutes": (length + 499) // 500} if length >= 500 else {}),
             "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:20],
             "title": title,
@@ -250,6 +256,8 @@ def carry_identity(incoming: list[dict], previous: list[dict]) -> None:
         entry["id"] = old["id"]
         entry["firstSeenAt"] = old.get("firstSeenAt", old["publishedAt"])
         entry["sourceIds"] = list(dict.fromkeys(entry["sourceIds"] + old["sourceIds"]))
+        if old.get("contentSketch") and not entry.get("contentSketch"):
+            entry["contentSketch"] = old["contentSketch"]
         entry["summary"] = entry["summary"] or old.get("summary", "")
         entry["aliases"] = sorted(urls - {entry["url"]})
 
@@ -295,6 +303,8 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
                 match["categories"] = (match["categories"] + " " + article["categories"]).strip()
             if link_quality(article["url"]) > link_quality(match["url"]):
                 match["url"] = article["url"]
+            if article.get("contentSketch") and not match.get("contentSketch"):
+                match["contentSketch"] = article["contentSketch"]
             if not match.get("summary") and article.get("summary"):
                 match["summary"] = article["summary"]
             if article.get("readMinutes"):
@@ -306,6 +316,8 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
             copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds")}
             if article.get("readMinutes"):
                 copied["readMinutes"] = article["readMinutes"]
+            if article.get("contentSketch"):
+                copied["contentSketch"] = article["contentSketch"]
             copied["firstSeenAt"] = article.get("firstSeenAt", article["publishedAt"])
             copied["categories"] = article.get("categories", "")
             copied["aliases"] = article.get("aliases", [])

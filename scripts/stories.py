@@ -1,4 +1,4 @@
-"""Group articles that report the same news, using only their titles."""
+"""Group articles that report the same news, using titles and available source evidence."""
 from collections import Counter, defaultdict
 from datetime import datetime
 import math

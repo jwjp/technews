@@ -78,6 +78,7 @@ def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None
                     write_feeds(target / "feeds", data, SECTIONS, SLUGS)
                     data["feedSlugs"] = SLUGS
             for article in data[name]:
+                article.pop("contentSketch", None)
                 article.pop("categories", None)
                 article.pop("aliases", None)
             data[name], older = split_articles(data[name])
