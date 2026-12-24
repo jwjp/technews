@@ -12,10 +12,17 @@ STAGES = [
     re.compile(r"보조금.{0,10}(?:승인|허가)|(?:승인|허가).{0,10}보조금"),
     re.compile(r"준공|완공|개통식"),
 ]
-DIGEST = re.compile(r"^\[(?:위클리|주간뉴스|뉴스 종합)|뉴스 종합")
+DIGEST = re.compile(r"^\[(?:위클리|주간뉴스|뉴스 종합|분양캘린더|급등락주 짚어보기)|뉴스 종합")
 OUTLOOK = re.compile(r"\[(?:환율|증시|외환|주간증시|주간채권)전망\]")
 DEPUTY = re.compile(r"(국토|기재|산업|과기|재경|환경|해수|행안)(?:부)?\s*(?:[12]차관|차관)")
 MINISTER = re.compile(r"(국토|기재|산업|과기|재경|환경|해수|행안)(?:부)?\s*장관")
+# Distinguish editorial formats, follow-ups and incompatible reporting periods.
+FORMAT = re.compile(r"^\[[^]]*(?:칼럼|사설|기고)\]")
+APOLOGY = re.compile("고개 숙|사과문|공식 사과|대국민 사과")
+INCIDENT = re.compile("해킹|뚫렸|유출|침해사고")
+FINANCE = re.compile("파이낸싱|대출 약정|금융 약정")
+YEARLY = re.compile(r"작년|지난해|연간")
+QUARTER = re.compile(r"[1-4]분기")
 MARKET = re.compile("코스피|코스닥|나스닥|원.?달러 환율")
 MOVE = re.compile(r"(\d+\.\d+)\s*(?:에\s*)?(?:\(?개장|\(?마감|출발|거래 마쳐)")
 
@@ -37,9 +44,21 @@ def incompatible(a, b):
     award2, win2, event2, words2, steps2, markets2, closes2 = profile(b)
     if bool(DIGEST.search(a)) != bool(DIGEST.search(b)):
         return True
+    if bool(FORMAT.search(a)) != bool(FORMAT.search(b)):
+        return True
+    if INCIDENT.search(a) and INCIDENT.search(b) and bool(APOLOGY.search(a)) != bool(APOLOGY.search(b)):
+        return True
     if bool(OUTLOOK.search(a)) != bool(OUTLOOK.search(b)):
         return True
     for x, y in ((a, b), (b, a)):
+        if YEARLY.search(x) and not QUARTER.search(x) and QUARTER.search(y) and not YEARLY.search(y):
+            return True
+        if FINANCE.search(x) and re.search("완공|준공", y) and not FINANCE.search(y):
+            return True
+        if "수주" in x and "전략 공개" in y and "수주" not in y:
+            return True
+        if "취약점" in x and "취약점" in y and x.count("·") >= 3 and y.count("·") < 2:
+            return True
         if re.search("가결|법안 통과", x) and re.search("대비|입법 촉구|통과 촉구", y) and "가결" not in y:
             return True
         if ("차관" in x and "장관" in y and "장관" not in x and "차관" not in y
