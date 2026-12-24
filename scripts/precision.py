@@ -60,6 +60,8 @@ def incompatible(a, b):
         if all(firms) and firms[0] != firms[1]:
             return True
     for x, y in ((a, b), (b, a)):
+        if re.search("쏟아지는 호평|사용 후기|실사용기", x) and (DEBUT.search(y) or MODEL.fullmatch(y)):
+            return True
         if PREVIEW.search(x) and not PREVIEW.search(y) and (DEBUT.search(y) or MODEL.fullmatch(y)):
             return True
         if "지방이전" in x and REACTION.search(x) and "지방이전" in y and not REACTION.search(y) and "정부" in y:
