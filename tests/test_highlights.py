@@ -101,5 +101,12 @@ class HighlightTests(unittest.TestCase):
         self.assertGreaterEqual(PER_SECTION, 40)
 
 
+    def test_internal_notices_are_routine_but_public_reorganisations_are_not(self):
+        from scripts.highlights import routine
+        self.assertTrue(routine(["하나증권, 각자대표 체제 맞춰 조직개편"]))
+        self.assertTrue(routine(["시큐브, 안티랜섬웨어 솔루션 보안기능확인서 획득"]))
+        self.assertFalse(routine(["정부 조직개편 확정…기후부 신설"]))
+        self.assertFalse(routine(["스포티파이, 조직 개편...400명 감원"]))
+
 if __name__ == "__main__":
     unittest.main()
