@@ -27,7 +27,7 @@ def main():
         group = by_section[section]
         other = sum(not topics for topics in group.values())
         print(f"{section}: {len(group)} articles, other {other} ({other / len(group):.1%})")
-        sample = [row for row in labels if row["split"] == "test" and row["section"] == section
+        sample = [row for row in labels if row["split"].startswith("test") and row["section"] == section
                   and row["id"] in group]
         hit = clean = relevant = predicted = 0
         for row in sample:
@@ -39,7 +39,7 @@ def main():
             clean += found and topics <= accepted
             relevant += len(topics & accepted)
             predicted += len(topics)
-        print(f"  frozen test: {len(sample)}/{len([r for r in labels if r['split'] == 'test' and r['section'] == section])} retained, "
+        print(f"  frozen test: {len(sample)}/{len([r for r in labels if r['split'].startswith('test') and r['section'] == section])} retained, "
               f"hit {hit}/{len(sample)}, clean {clean}/{len(sample)}, relevant tags {relevant}/{predicted}")
 
 

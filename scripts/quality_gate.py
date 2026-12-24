@@ -10,12 +10,22 @@ from tempfile import TemporaryDirectory
 from collections import defaultdict
 
 if __package__:
-    from .classification import sections_of
+    from .classification import reclassify, sections_of
 else:
-    from classification import sections_of
+    from classification import reclassify, sections_of
 
 
-def baseline():
+def labeled(sources):
+    """Labeled articles with the text they were judged on, so they outlive the archive."""
+    known = {source["id"] for source in sources}
+    with open("reports/topic-inputs.csv", encoding="utf-8", newline="") as file:
+        rows = [{**row, "sourceIds": [s for s in row["sources"].split("|") if s in known], "topics": []}
+                for row in csv.DictReader(file)]
+    return [row for row in rows if row["sourceIds"]]
+
+
+def baseline(articles, sources):
+    """Classify the same articles with the rules before their last change."""
     rev = subprocess.check_output(["git", "log", "-1", "--format=%H", "--",
                                    "scripts/classification.py", "scripts/topics.json"], text=True).strip()
     with TemporaryDirectory() as temp:
@@ -23,20 +33,26 @@ def baseline():
             Path(temp, name).write_bytes(subprocess.check_output(["git", "show", f"{rev}^:scripts/{name}"]))
         code = "import json,sys,classification as c; d=json.load(sys.stdin); c.reclassify(d['articles'],d['sources']); print(json.dumps(d['articles']))"
         return json.loads(subprocess.check_output([sys.executable, "-c", code], cwd=temp,
-                          input=Path(".local/articles.json").read_bytes(), env={**os.environ, "PYTHONUTF8":"1"}))
+                          input=json.dumps(dict(articles=articles, sources=sources)).encode(), env={**os.environ, "PYTHONUTF8":"1"}))
 
 
-def metrics(data, articles):
+def by_section(data, articles):
     types = {s["id"]: s.get("type") for s in data["sources"]}
     topics = defaultdict(dict)
     for a in articles:
         for section in sections_of(types[s] for s in a["sourceIds"]):
             topics[section][a["id"]] = set(a.get("topicsBySection", {}).get(section, a["topics"]))
+    return topics
+
+
+def metrics(data, articles, samples):
+    topics = by_section(data, articles)
+    judged = by_section(data, samples)
     n = hits = clean = 0
     with open("reports/topic-labels.csv", encoding="utf-8-sig", newline="") as file:
         for row in csv.DictReader(file):
-            guessed = topics[row["section"]].get(row["id"])
-            if guessed is None or row["split"] != "test":
+            guessed = judged[row["section"]].get(row["id"])
+            if guessed is None or not row["split"].startswith("test"):
                 continue
             main = set(filter(None, row["main"].split("|")))
             allowed = main | set(row["also"].split("|"))
@@ -48,8 +64,8 @@ def metrics(data, articles):
     return dict(n=n, hits=hits, clean=clean, other=other)
 
 
-def inspect(data, articles, stories, previous):
-    result = metrics(data, articles)
+def inspect(data, articles, stories, previous, samples=()):
+    result = metrics(data, articles, samples)
     seen = set()
     titles = set()
     repeats = 0
@@ -95,8 +111,11 @@ if __name__ == "__main__":
     rows = data["articles"] + json.loads((folder / "archive.json").read_bytes())["articles"]
     from event_score import report_pairs
     report_pairs(rows)
-    before = metrics(data, baseline())
-    result, failures = inspect(data, rows, data["highlights"], before)
+    collected = json.loads(Path(".local/articles.json").read_bytes())
+    samples = labeled(data["sources"])
+    before = metrics(data, baseline(collected["articles"], collected["sources"]), baseline(samples, data["sources"]))
+    reclassify(samples, data["sources"])
+    result, failures = inspect(data, rows, data["highlights"], before, samples)
     print("이전 분류 규칙", describe(before))
     print("배포 후보", describe(result), "중복", result["duplicate"])
     if not data["highlights"] or failures:

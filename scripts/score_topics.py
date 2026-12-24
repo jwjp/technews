@@ -45,7 +45,7 @@ def score_labels():
     with (REPORTS / "topic-labels.csv").open(encoding="utf-8-sig", newline="") as stream:
         rows = [{field: set(filter(None, value.split("|"))) if field in {"main", "also", "before", "after"} else value
                  for field, value in row.items()} for row in csv.DictReader(stream)]
-    for split in ("dev", "test"):
+    for split in dict.fromkeys(row["split"] for row in rows):
         for section in [*dict.fromkeys(row["section"] for row in rows), "all"]:
             group = [row for row in rows if row["split"] == split and section in ("all", row["section"])]
             for field in ("before", "after"):
@@ -58,7 +58,7 @@ def score_labels():
                     clean += found and row[field] <= accepted
                     tags += len(row[field])
                     right += len(row[field] & accepted)
-                print(f"{split:4} {section:13} {field:6} hit {hit}/{len(group)}, clean {clean}/{len(group)}, "
+                print(f"{split:15} {section:13} {field:6} hit {hit}/{len(group)}, clean {clean}/{len(group)}, "
                       f"relevant tags {right}/{tags}")
 
 
