@@ -1,5 +1,5 @@
 name: Cache event embeddings
-description: Run local MiniLM with a bounded fallback to lexical clustering
+description: Run multilingual-e5-small locally with a bounded fallback to lexical clustering
 runs:
   using: composite
   steps:
@@ -7,15 +7,15 @@ runs:
       continue-on-error: true
       with:
         path: |
-          .local/events/model_quantized.onnx
-          .local/events/tokenizer.json
-        key: minilm-2c4055b-v1
+          .local/events/e5-model_quantized.onnx
+          .local/events/e5-tokenizer.json
+        key: e5-small-761b726-v1
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       continue-on-error: true
       with:
         path: .local/events/vectors.npz
-        key: event-v1-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: event-v1-
+        key: event-e5-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: event-e5-v1-
     - shell: bash
       run: |
         if timeout 75 python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2 &&

@@ -22,6 +22,12 @@ _PART = re.compile(r"(\d+)\s*(?:부|편|화|주차|탄|회차|일차|장)(?![가
 _SKIP = re.compile(r"^\s*\[(?:포토|사진|인사|부고|카드뉴스|표)\]|\s外\s*$|뉴스 종합|^(?:ask|tell) hn", re.I)
 _SUBJECT = re.compile(r"^\W*([^\s,]{2,20})(?:\s[^\s,]{1,12}){0,2},\s")
 _IDENTIFIER = re.compile(r"\bCVE-\d{4}-\d+", re.I)
+# These headlines repeat a form, so two alike ones still report different things.
+SERIES = re.compile(r"^\s*\[(?:인사|부고|표|시황|신차공개|급등락주)|뉴스 종합|주요 일정|오늘의|시세\(|신고가|\s外\s*$")
+PHOTO = re.compile(r"\[(?:포토|사진)[^\]]*\]")
+# A report on the reaction or the inquiry is a new event, not the event it follows.
+STEPS = (re.compile(r"\[특징주\]|[%대]\s*(?:급등|급락)"),
+         re.compile(r"(?:조사|수사)[에를]?\s?(?:착수|중|나서|나섰)|압수수색"))
 # Market updates look alike every day, so only the same session may match.
 _MARKET = re.compile(r"코스피|코스닥|증시|나스닥|환율|장중|마감|시황")
 MARKET_WINDOW_HOURS = 10
@@ -43,12 +49,23 @@ def parts(title: str) -> set[str]:
     return {next(filter(None, groups)) for groups in _PART.findall(title)}
 
 
+def same_name(a: str, b: str) -> bool:
+    """Recognize short forms such as 개보위 for 개인정보위원회, which keep some letters in order."""
+    for x in re.split(r"[·∙ㆍ・&\-]", a.lower()):
+        for y in re.split(r"[·∙ㆍ・&\-]", b.lower()):
+            short, long = sorted((x, y), key=len)
+            letters = iter(long)
+            if len(short) >= 2 and short[0] == long[0] and all(letter in letters for letter in short):
+                return True
+    return False
+
+
 def conflicts(a: str, b: str) -> bool:
     """Tell apart headlines that differ only in who did it, or in the date of a daily column."""
     if incompatible(a, b):
         return True
     left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
-    if left and right and left[1] not in b and right[1] not in a:
+    if left and right and left[1] not in b and right[1] not in a and not same_name(left[1], right[1]):
         return True
     for pattern in (r"[가-힣]{2,5}\d+구역", r"아우디|볼보|BMW|토요타|현대차|기아|벤츠|테슬라"):
         names = [set(re.findall(pattern, t)) for t in (a, b)]
@@ -79,6 +96,15 @@ def conflicts(a: str, b: str) -> bool:
     if all(numbers) and not numbers[0] & numbers[1]:
         return True
     return a != b and re.sub(r"\d+", "", a) == re.sub(r"\d+", "", b)
+
+
+def comparable(a, b):
+    """Digests and numbered series repeat a headline without repeating the event."""
+    if any(SERIES.search(t) or PHOTO.search(t) for t in (a, b)):
+        return False
+    if any(bool(step.search(a)) != bool(step.search(b)) for step in STEPS):
+        return False
+    return parts(a) == parts(b)
 
 
 def group_stories(articles: list[dict], news_sources: set[str]) -> list[list[int]]:
@@ -127,7 +153,7 @@ def group_stories(articles: list[dict], news_sources: set[str]) -> list[list[int
             # Two posts in one blog are never two reports of the same news.
             if any((sources[current] & sources[member]) - news_sources for member in story):
                 continue
-            if any(conflicts(titles[-1], title) for title in titles[:-1]):
+            if any(conflicts(titles[-1], title) or not comparable(titles[-1], title) for title in titles[:-1]):
                 continue
             if sum(similarity(current, member) for member in story) / len(story) >= AVERAGE_MATCH:
                 best, chosen = score, story
@@ -139,15 +165,23 @@ def group_stories(articles: list[dict], news_sources: set[str]) -> list[list[int
     return list(unique.values())
 
 
-def assign_stories(articles: list[dict], sources: list[dict], *, semantic=True) -> None:
+def assign_stories(articles: list[dict], sources: list[dict], *, semantic=True, trace=None) -> None:
     """Mark members with the ID of the oldest article in their story."""
+    # The result must not depend on the order in which the feeds were read.
+    articles = sorted(articles, key=lambda item: (item["publishedAt"], item["id"]))
     for article in articles:
         article.pop("story", None)
         article.pop("stage", None)
     if not articles:
         return
+    if __package__:
+        from .events import enrich, vectors
+    else:
+        from events import enrich, vectors
+    vec = vectors(articles) if semantic else {}
     news_sources = {source["id"] for source in sources if source.get("type") in {"news", "economy"}}
-    for story in group_stories(articles, news_sources):
+    # With vectors the pair model decides alone. It is more precise than word overlap.
+    for story in [] if vec else group_stories(articles, news_sources):
         for position in story:
             articles[position]["story"] = articles[story[0]]["id"]
     # A syndicated blog headline may be too short to survive token filtering.
@@ -163,8 +197,4 @@ def assign_stories(articles: list[dict], sources: list[dict], *, semantic=True) 
             seen.update(item["sourceIds"])
             if other is not item:
                 item["story"] = other["story"] = other["id"]
-    if __package__:
-        from .events import enrich
-    else:
-        from events import enrich
-    enrich(articles, sources, semantic=semantic)
+    enrich(articles, sources, vec, semantic=semantic, trace=trace)
