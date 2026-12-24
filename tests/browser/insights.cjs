@@ -10,7 +10,7 @@ module.exports = async function checkInsights(browser, url) {
     const first = page.locator(".article-card").first();
     await first.waitFor();
     await page.waitForSelector("#archive-status", {state:"hidden"});
-    await first.locator(".subtle-action").first().click();
+    await first.locator(".read-action").click();
     await first.locator(".save-action").click();
     await page.locator('[data-panel="settings"]:visible').first().click();
     await page.fill("#companies", "삼성전자, 엔비디아");

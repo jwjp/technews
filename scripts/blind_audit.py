@@ -59,6 +59,13 @@ def verdict(inputs, classify=judge):
             and korea(d1)[:10] == korea(d2)[:10] and
             set(re.findall(r"내년|올해|20\d\d년", t1)) & set(re.findall(r"내년|올해|20\d\d년", t2))):
         return votes, "C", "needs_source"
+    # A translation may change the condition before an otherwise identical
+    # question. Do not force a negative without checking the original link.
+    if "B" in votes and abs(datetime.fromisoformat(d1) - datetime.fromisoformat(d2)) <= timedelta(hours=6):
+        questions = [re.sub(r"요?[?？]?$", "", t.replace(" ", "")) for t in (t1,t2)]
+        if (all(q.endswith(("일까", "할까", "될까", "을까")) for q in questions)
+                and len(os.path.commonprefix([q[::-1] for q in questions])) >= 9):
+            return votes, "C", "check_original"
     if votes[0] != votes[1]:
         # Short cross-posts may differ only by a publisher tag or a synonym.
         canonical = [re.sub(r"\s+", "", re.sub(r"^\[[^]]+\]\s*", "", t)).replace("구독을취소", "구독을해지")
@@ -127,13 +134,13 @@ def audit(rows, generated, prior, classify=judge):
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
     if pairs:
-        prior = prior + [dict(date=generated, model=MODEL, protocol=4, revision=os.getenv("GITHUB_SHA"),
+        prior = prior + [dict(date=generated, model=MODEL, protocol=5, revision=os.getenv("GITHUB_SHA"),
                               pairs=pairs, metrics=metrics(pairs))]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
     print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
-    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 4 for p in batch["pairs"]]))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 5 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
     if len(pairs) < 12 or current["scored"] < len(pairs)/2:

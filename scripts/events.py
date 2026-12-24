@@ -41,6 +41,16 @@ def phase(text):
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
     # Same-day annual occupancy forecast with a regional direction.
+    # Preserve the speaker group even as other relocation statements age in/out.
+    if ("한은" in text and "전직 금통위원" in text and "이전" in text
+            and re.search("반대|한은 입장 적극 지지", text)):
+        return "statement:former-mpc:relocation"
+    site = re.search(r"([가-힣0-9]+(?:역세권|구역))\s*(?:재개발|재건축)", text)
+    price = re.search(r"(\d+(?:\.\d+)?)억", text)
+    contractor = re.search(r"ipark현대산업개발|ipark현산|[가-힣a-z]+건설", text)
+    if site and price and contractor and "수주" in text and not re.search("취소|실패|무산|해지", text):
+        name = contractor[0].replace("ipark현산", "ipark현대산업개발")
+        return f"contract:{name}:{site[1]}:{price[1]}"
     annual = re.search(r"(내년|올해|20\d\d년)\s*(?:새\s*)?아파트\s*입주", text)
     rising = re.search(r"(서울|경기|인천|부산|대전|대구|경남|충남)(?:·[가-힣]{2})?(?:는|은)?\s*(?:늘|증가)", text)
     if annual and rising and not re.search(r"\d+월|분기|상반기|하반기", text):
