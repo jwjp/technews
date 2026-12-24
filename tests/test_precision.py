@@ -1,10 +1,32 @@
+import csv
+from pathlib import Path
 import unittest
+
+from scripts.event_score import evaluate_pairs
 
 from scripts.precision import incompatible
 from scripts.stories import conflicts
 
 
 class PrecisionTests(unittest.TestCase):
+    def test_separate_audit_and_unseen_pairs(self):
+        seen = set()
+        for name in ("holdout", "final", "check", "release", "blind"):
+            with Path(f"reports/precision-{name}.csv").open(encoding="utf8") as f:
+                rows = list(csv.DictReader(f))
+            pairs = [tuple(sorted((r["left"], r["right"]))) for r in rows]
+            self.assertEqual(len(set(pairs)), len(rows))
+            if name == "blind":
+                self.assertFalse(seen.intersection(pairs))
+            seen.update(pairs)
+        items = [{"id": key} for key in {i for p in pairs for i in p}]
+        sample = "precision-blind.csv"
+        main = evaluate_pairs(items, sample, baseline=True)
+        linked = evaluate_pairs(items, sample, audit=True, baseline=True)
+        self.assertEqual((main["n"], main["tp"], main["fn"]), (60, 7, 11))
+        self.assertEqual((linked["n"], linked["fp"]), (89, 1))
+        self.assertEqual(evaluate_pairs([], sample)["n"], 0)
+
     def test_stages_and_award_subjects(self):
         for lead, other in [
             ("A건설 재건축 수주", "B건설 재건축 수주"),
