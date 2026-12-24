@@ -1,0 +1,509 @@
+id,sources,title,categories,summary
+e73f5084281b00c6bbd6,hnko,"Show HN: My DeepSeek Harness Plugins: Kanban, Handoff, Sidecar, YAML Workflows", ,"📝 The sidebar lists only running sessions and those waiting for you, not every session. Review a presented commit without leaving the session and quote lines back to the agent. Continue a long session in a fresh one with a brief. 🔗 Read more: https://lukstei.com/dsh-plugins/"
+589711807508b3fb56f3,awesome,JuiceFS P2P 워밍업 — GPU 노드들이 캐시를 서로 나눠 채우게 하기, ,"AI 모델을 학습하거나 서빙할 때는 가중치와 학습 데이터를 공유 파일 시스템 하나에 올려 두고, 여러 GPU 노드가 같은 데이터를 동시에 읽는 구성이 일반적입니다. JuiceFS처럼 오브젝트 스토리지를 백엔드로 쓰는 파일 시스템은 이런 구성에 잘 맞습니다. 데이터는 오브젝트 스토리지에 한 벌만 있고, 각 노드가 그것을 마운트해서 함께 읽습니다. 네이버에서 JuiceFS를 도입한 과정은 AI 플랫폼을 위한 스토리지 JuiceFS 도입기 , Hadoop 생태계와의 연동은 JuiceFS: 오브젝트 스토"
+2c12b3dea23c9cdff6aa,velopers,[메가존클라우드] Microsoft AI — 자율 통제 한계와 자율 에이전트 통제 병목을 깨는 법제화 전략: 2027 프런티어 안전 경계 분석, ,"프런티어 AI와 자율 에이전트의 통제 위험에 대응하는 Microsoft의 법제화 제안을 분석했습니다. 출시 전 평가, KYC, 최소 권한, 감사 로그와 안전 브레이크 준비 사항을 정리했습니다."
+f39a9c17175504220267,hnko,가장 빠른 새로운 범용 메모리 할당자 Fibmalloc, ,"📝 독립 실행형 할당자 python3 scripts/standalone을 빌드합니다. python3 스크립트/독립형. 경고각 할당자를 해당 할당자와 함께 유지하세요. 🔤 Original: Fibmalloc, the new fastest general-purpose memory allocator 🔗 Read more: https://github.com/rfgplk/fibmalloc"
+6424fec57a523f58f8cf,indieblog,Serve Robotics 주행 모델: 배달 로봇이 규칙 대신 눈치를 배웠다, ,"& Serve Robotics의 Shared-Space Foundation Model은 배달 로봇 주행을 손으로 짠 규칙에서 학습 모델로 옮깁니다. 회사는 적용 초기에 사람 개입이 3분의 1 줄고 붐비는 곳의 속도가 50% 넘게 올랐다고 밝혔습니다. 덤불, 주의 테이프, 개 목줄처럼 규칙으로 적기 어려운 보도 위 문제를 어떻게 나눴는지와, 발표에 빠진 것을…"
+dd3c7f380ec579d322e0,velopers,"[AWS] 헤럴드경제의 AI 뉴스룸 혁신: AWS, SmileShark와 함께 한 73년 언론사의 AX 도전기", ,"AWS와 Bedrock으로 CMS 연동 번역과 기사 초안 지원 서비스의 AX 사례를 소개했습니다. MCP, 검색·공공 데이터, 검증 파이프라인으로 기자 업무 흐름을 개선했습니다."
+f47c57a3e7de5468bca9,geeknews,Show GN: nest-ultrafast - NestJS 앱을 코드 수정 없이 실행 파일 하나로 빌드하기, ,"NestJS 앱을 코드 수정 없이 실행 파일 하나로 만들어주는 빌드 도구를 만들고 있어서 소개드립니다. 아직 pre-alpha라 실서비스에 쓸 단계는 아니고, 피드백을 받고 싶어서 올립니다. 어떤 도구인가요 nest build 대신 npx nest-ultrafast build 를 쓰면 ./dist/app 실행 파일 하나가 나옵니다. 실행할 때 Node.js와 node_modules 가 필요 없습니다. 기본 빌드는 미리 빌드한 엔진을 npm으로 받아 앱을 붙이는 방식이라 Rust 설치도 필요 없습니"
+48475ba80c429913a34d,hnko,Pesto – Kubernetes용 무료 오픈 소스 데스크톱 클라이언트, ,"📝 클러스터, kubectl, 하나의 창. kubectl, kubeconfigpesto는 컨텍스트, 인증 플러그인 및 RBAC를 사용하여 이미 보유하고 있는 kubectl 및 조타 장치를 구동합니다. pesto에 내장된 데모 작업 공간의 스크린샷. 🔤 Original: Pesto – free, open-source desktop client for Kubernetes 🔗 Read more: https://pesto.pt/"
+ae6b2ecabbe2ae0234c3,velopers,[밸런스히어로] 금융 AI가 말한 숫자는 어디서 왔을까? : ACM ICAIF '26 발표 후기, ,금융 AI의 정확한 숫자도 출처가 불명확하면 문제가 되는 이유를 실험으로 분석했습니다. 프롬프트 허용목록의 한계와 도구 기반 추적 구조의 필요성을 제안했습니다.
+2df579b30963748d610a,geeknews,"LlamaIndex OCRia Nano 1.5 - GPU 없이 CPU에서 실행하는 3,200만 파라미터 문서 인식 모델", ,"GPU 없이 일반 CPU에서 PDF와 스캔 문서를 처리할 수 있도록 설계한 3,200만 파라미터 규모의 초경량 문서 파싱 모델 문자 영역 감지와 인식을 담당하는 OCR 모델에 표와 문서 레이아웃을 분석하는 LayoutNet을 결합 한국어, 중국어, 일본어 인식을 위한 별도의 518만 파라미터 CJK 모델 포함 PDF에 이미 포함된 텍스트와 OCR 결과를 병합하고 각 요소의 위치 정보를 포함한 Markdown이나 JSON으로 변환 개발팀 벤치마크에서 16 vCPU, 32GiB 메모리 환경으로 초당"
+4f0f9bfa0c2f19ee7999,geeknews,"전 국민 무료 AI 서비스 ‘모두의 AI’ 출시 - 전화, 문자, 카카오톡, TV로도 이용 가능", ,"과학기술정보통신부가 국내 AI 모델을 기반으로 SK텔레콤, 카카오, KT와 함께 개발한 전 국민 무료 AI 서비스 3종 을 12월 15일 동시 출시함 SKT 에이닷올(A.ll) 은 앱 설치나 회원가입 없이 전화와 문자로 AI를 이용할 수 있으며, 앱에서는 사용자 대신 전화를 걸거나 공공 증명서 79종을 발급할 수 있음 카카오 톡톡박사 는 카카오톡에서 KTX 예매, 한글(HWP) 문서 편집, 공공시설 예약 등을 처리하고 놓치기 쉬운 정부 혜택을 먼저 알려줌 KT 이음큐브 는 부동산, 금융, 교육,"
+98da2d744f9ea37d99e5,indieblog,"Sakana Code: 사카나 AI의 오픈소스 코딩 에이전트, Codex를 이긴 건 모델 덕일까", ,"& Sakana Code는 사카나 AI가 공개한 오픈소스 코딩 에이전트입니다. 자사 모델 Fugu Max v2를 넣어 평균 75.4%를 풀었고, 같은 모델을 넣은 Codex는 72.5%였습니다. 점수를 시험별로 나눠 보니 에이전트 프로그램이 벌린 차이는 1점쯤, 나머지는 모델의 몫이었습니다. 설치법과 권한 설정, 코드가 어디로 가는지도 정리했습니다. 이 글…"
+4ded3dfee3d423d20be3,indieblog,이슈 관리 - 결국은 리더의 관심, ,
+df5f8b9d12160ca7427e,hnko,Show HN: Whiteboard (YC W26) – code review for the 10k-line PR, ,"📝 Unchanged code folds away. Every diagram must link to the code underneath. com/devdotfast/whiteboard Whiteboard Desktop, open source. 🔗 Read more: https://whiteboard.build/"
+69c95e4df81dab47c235,hnko,여러 방글라데시 은행이 사이버 공격 위험을 해결하기 위해 디지털 서비스를 중단했습니다., ,"📝 해당 은행에는 Sonali Bank, Agrani Bank, Rupali Bank, Bangladesh Development Bank(BDBL), City Bank, United Commercial Bank(UCB), Prime Bank, Dutch-Bangla Bank, Eastern Bank, BRAC Bank 및 Bank Asia가 포함됩니다. 예방 조치를 취하는 은행으로는 Sonali Bank, Agrani Bank, Rupali Bank, Bangladesh Development Ba"
+2d5104d4f6a738b5c68f,velopers,[아정당] Slack 인프라 요청을 처리하는 AI 에이전트 Delamain | by 아정당, ,"Slack 인프라 요청을 조사·승인·IaC 반영까지 처리하는 Delamain의 구조를 소개했습니다. 도구 호출 검사와 최소 권한, 승인 체계로 운영 변경을 통제했습니다."
+172af79746c69e771307,indieblog,gRPC. swift에선 어떨까?, ,"RPC(Remote Procedure Call)란? 사실 대부분은 REST 를 사용하기 때문에 익숙하지 않을 수 있지만 RPC 역시 서버-클라이언트 구조 간의 API 통신 방식이다 간단한 ai의 설명을 확인해보자 RPC(Remote Procedure Call)는 원격 함수를 로컬 함수처럼 호출하는 통신 방식으로, 1984년 Birrell과 Nelson의 논…"
+c3b58ac48be9a6e9d5ca,hnko,C 라이브러리에서 Unix 동적 링커 분리, ,📝 ) Litmaps Toggle Litmaps(Litmaps는 무엇입니까?) DagsHub Toggle DagsHub(DagsHub는 무엇입니까?) ScienceCast Toggle ScienceCast(ScienceCast는 무엇입니까?) 🔤 Original: Decoupling the Unix Dynamic Linker from the C Library 🔗 Read more: https://arxiv.org/abs/2612.23815
+2e99f8634df247203632,geeknews,"1.111B Class .xyz 도메인, 연간 약 1달러의 숫자 전용 도메인", ,"1.111B Class 는 숫자로만 구성된 6~9자리 .xyz 도메인으로, 등록과 갱신 비용이 저렴한 선택지임 대상 범위는 000000.xyz 부터 999999999.xyz 까지 이며, 6자리, 7자리, 8자리, 9자리 숫자 도메인을 모두 포함함 레지스트리는 갱신을 포함해 연간 약 1달러 의 가격을 유지하기로 했다고 하나, 이 약속이 계속 지켜질지는 불확실함 홈랩 서비스용 도메인을 찾던 개인 사례에서는 Namecheap에서 0.85달러 에 등록함 낮은 등록 비용은 악성 행위자도 끌어들이며 , .x"
+69815555705a7e74ede4,hnko,M5 Max MacBook의 Linux에서 70fps로 Cyberpunk 2077을 재생할 수 있습니다., ,📝 57 FPS15:31~15:41통합 빌드에 대해 초기 스택을 다시 테스트했습니다. 스택당 3개의 실행이 완료되었습니다. 패치된 빌드가 먼저 실행된 다음 이전 ARM64EC 빌드가 실행되었습니다. 61 FPS18:16–18:21메사 경계 및 설명자 변경 사항을 검토했습니다. 빌드당 2번의 전체 실행. 🔤 Original: Cyberpunk 2077 playable at 70fps on Linux on M5 Max MacBook 🔗 Read more: https://weirdware.io/auro
+523a48ab4fba9d1eeecc,geeknews,"PostHog, MCP 서버 버그로 시작된 침해 사고 경위 공개", ,"12월 6일 공격자가 MCP 서버 버그로 내부 서비스에 접근한 뒤, 폐기된 내부 엔드포인트의 SQL injection(쿼리 32회)과 권한 검증 버그로 권한을 상승시킴 데이터 웨어하우스에서 14일치 쿼리 로그와 내부 AI trace를 뒤져 평문으로 남아 있던 서드파티 AI 제공사 키 329개를 탈취함 (Google 250, OpenAI 26, Anthropic 25 등) 고객 321명의 이름·이메일이 조회됐고, 전체 조직의 0.5% 미만에 해당함 AI Observability 키를 쓰는 2,365"
+3816aedf3847929c4d7b,hnko,How Diplomats See the World, ,"📝 I’d never operated in that world. Similarly, government officials usually prefer to stay private so that people don’t inundate them with cold outreach. This means that people with the most accurate information are also the least likely to share it publicly, but are sometimes wi"
+4b9867d832a40cf70fa4,geeknews,Don McLean 별세, ,"“American Pie”와 “Vincent”의 싱어송라이터 Don McLean이 81세로 별세함 . 2026년 12월 10일 미국 캘리포니아주 팜스프링스에서 심장질환 합병증에 따른 심정지로 사망함 “ American Pie ”는 Buddy Holly의 죽음을 접한 소년 시절의 기억을 미국의 문화적 격변과 연결한 곡으로, 1972년 Billboard Hot 100에서 4주간 1위를 기록함 반세기 넘는 활동에서 “ Vincent ”, “ And I Love You So ” 등 사랑과 상실, 예술가의"
+dcdb175f80f040f5f235,hnko,PiSKuit: GL.iNet의 고정 Mediatek 드라이버에서 WPA2/WPA3 우회(및 기타), ,📝 첫 번째 기사부터 테스트 하네스에 5개의 드라이버를 로드했습니다. 첫 번째 기사에서는 OWE를 나열하지만 Diffie-Hellman 요소가 없는 연결 요청이 라우터를 재부팅했습니다. build_owe_dh_ie는 할당되지 않은 구조에서 라우터의 Diffie-Hellman 키를 구축했습니다. 내 혼합 네트워크에서 라우터는 상태 0으로 응답하고 메시지 1을 보내지 않았으며 몇 초 후에 재부팅되었습니다. 🔤 Original: PiSKuit: WPA2/WPA3 Bypasses (and More) on
+8fb198f225ddf27942c3,velopers,[삼성] AI는 똑똑하지만 우리 팀의 노하우를 모릅니다: 사내 지식 검색과 공용 스킬로 만든 자가 진화 개발 플랫폼, ,사내에 흩어진 개발 이력과 암묵지를 통합 검색·공용 스킬로 활용하는 플랫폼을 소개했습니다. 개발 사용 기록을 축적해 검색과 스킬을 함께 개선하는 자가 진화 구조를 다뤘습니다.
+7b94187572ce1b550f8e,indieblog|awesome,"페이퍼 제로 #3: 팩스로 온 서류도 종이 없이, 받는 순간부터 화면에서 처리까지", ,"사람이 팩스함을 열어 서류를 찾던 일을, 팩스가 도착하는 순간 업무 시스템에 등록되도록 바꾸기"
+317bdc0ba56415b56494,geeknews,"Grafana, 관측 가능성을 위한 오픈 웨이트 모델 공개", ,"Grafana Labs가 대시보드 작성과 장애 조사를 수행하는 O11y-1 Flash , AI 에이전트가 사용자 요청을 수행했는지 평가하는 Gavel-1 모델군을 공개함 O11y-1 Flash 는 Qwen3.8-27B를 Grafana 에이전트 작업 데이터로 미세 조정한 모델로, 자체 인프라에서 실행하고 Apache 2.0 라이선스로 수정할 수 있음 공개 벤치마크 o11y-bench 에서 O11y-1 Flash는 64개 과제 중 52개를 세 번의 시도 모두 성공해 81.3% 를 기록했으며, 공식 순"
+25995887b3a8c68d7cce,geeknews,"잘 가, Anthropic - Claude Ultra 구독을 모두 해지하는 이유", ,"Claude에 5,945.90달러 를 쓴 사용자가 Anthropic의 최근 발표를 계기로 Claude Ultra 구독을 모두 해지 하고 데이터를 내보낸 뒤 앱을 삭제하기로 함 최첨단 AI를 이용하는 가치가 비용보다 크다고 여겨 상당한 불편을 감수해 왔지만, 이번에는 분노를 넘어 강한 거부감 을 느낌 LLM 사전 학습 을 시작으로 실리콘밸리 기업 한 곳이 자신이 무엇을 말하고 생각해도 되는지 자의적으로 정하는 것을 받아들일 수 없다고 판단함 모델을 계속 이용하는 것보다 Anthropic의 통제에서"
+0e6525780b25591f40c5,hnko,Dario Amodei는 TRACE 법을 통해 공개 LLM을 파괴하고 싶어합니까?, ,"📝 Trenton Bricken — 의회의 Moolenaar; 2026년 5월 19일; $7,000. Peter Lofgren — 의회의 Moolenaar; 2026년 5월 20일; $7,000. Collin Burns — 의회의 Moolenaar; 2026년 10월 6일; $3,500. 🔤 Original: Dario Amodei wants to destroy open LLMs through the TRACE Act? 🔗 Read more: https://impidev.substack.com/p"
+022cf1a563d60b206a3f,geeknews,"영국, 귀족원을 폐지하고 선출직 상원으로 대체 추진", ,"앤디 번햄 영국 총리가 10개년 국정 계획 을 발표하며, 현 의회 임기 중 입법을 마치고 다음 총선에서 영국의 각 구성국과 지역을 대표하는 상원을 선출하겠다고 밝힘 버킹엄궁 은 이례적으로 공식 성명을 내고, 개편 절차와 양원 간 관계, 기존 귀족원의 전문성과 법안 심사 기능을 보존하는 방안을 정부와 협의 중이라고 밝힘 노동당은 1910년부터 귀족원 폐지 를 추진해 왔지만, 대규모 헌정 개혁은 복잡하고 시간이 오래 걸리는 데다 유권자의 우선순위에서도 밀려 번번이 실현되지 못함 10개년 계획에는 사회"
+11b9e5682384cefcffa9,hnko,AMD의 베니스 SoC: 데이터 운하 탐색, ,📝 베니스의 최대 속도는 약 1.6TB/s로 이는 각 IO 다이가 약 800GB/s의 메모리 대역폭을 처리한다는 의미입니다. 9996은 대략 1을 읽습니다. 🔤 Original: AMD's Venice SoC: Navigating the Data Canals 🔗 Read more: https://chipsandcheese.com/p/amds-venice-soc-navigating-the-data
+05f6c4f3319af3469c5b,hnko,새 서버의 첫 번째 단계, ,📝 $ sudo vim /etc/locale. UTF-8 $ sudo 로케일-gen $ sudo 업데이트-로케일 LANG=en_US. $ sudo apt install nginx $ sudo systemctl 활성화 --now nginx $ sudo ufw 허용 80/tcp 브라우저에서 도메인을 엽니다. 🔤 Original: First steps on a new server 🔗 Read more: https://david.alvarezrosa.com/posts/first-steps-on-a-new
+ec649527483ea25deda3,techblogposts,AI는 똑똑하지만 우리 팀의 노하우를 모릅니다: 사내 지식 검색과 공용 스킬로 만든 자가 진화 개발 플랫폼, ,
+336fae63e0d89e5aa84b,techblogposts|indieblog,오디언스 엔진을 떠받치는 데이터 인프라, ,ClickHouse Cloud 이관기 1편: MATCH란 무엇인가 2편: MATCH Console & MAI 3편: 통합임베딩으로 개인화 푸시 4편: 캠페인 메타엔진 5편: 오디언스 엔진을 떠받치는 데이터 인프라 안녕하세요. 무신사 Core-E Personalization 팀에서 MATCH의 데이터 인프라를 만드는 데이터 엔지니어 최민영입니다. 이번 글은…
+38bbe0f432e5ad4a3fbc,geeknews,OnePlus Pad 2 Pro에서 네이티브로 구동하는 macOS, ,"XNU 커널 이 가상화 계층 없이 태블릿 하드웨어를 직접 제어해 macOS 27.3 개발자 베타를 실행하는 오픈소스 프로젝트임 Snapdragon 8 Elite 의 코어 8개를 모두 활용해 Apple M2와 M3 사이의 CPU 성능을 내며, Adreno 830 GPU로 하드웨어 그래픽 가속을 지원함 13.2인치 120Hz 화면에서 멀티터치와 필압 감지 스타일러스 를 사용할 수 있고, 마그네틱 키보드 커버의 트랙패드도 macOS 기본 제스처를 지원함 Android, Ubuntu, macOS 를 한"
+28a9a7785aa141f12486,hnko,Show HN: Undertone - 초음파에 가까운 소리를 사용하는 오프라인 암호화 메시징, ,📝 게시물은 기기 키로 서명됩니다. 장치 저장소 공개 게시물 관리 저장된 게시물을 제거합니다. 공개 게시물과 설정을 유지하세요. 🔤 Original: Show HN: Undertone – Offline encrypted messaging using near-ultrasonic sound 🔗 Read more: https://sparkyniner.github.io/undertone/
+efb24dca7e4314ffa73a,geeknews,불확실한 시기에 제품을 키우는 법 - 매일 작은 승리를 쌓아라, ,"불확실한 환경에서도 매일 중요한 일에 집중 하고 조금씩 개선을 거듭 하면 결국 무시할 수 없을 만큼 뛰어난 제품 을 만들 수 있음 비슷한 시기에 2인 팀으로 출발한 폼 빌더 세 곳 중 Tally의 연간 반복 매출(ARR)은 600만 달러 를 넘어섰지만, 나머지 두 곳의 매출은 그에 비해 미미함 Tally는 기능을 추가하면서도 제품의 단순함을 유지하고, 무료 사용자에게도 4시간 이내에 답변하며, 초기에는 잠재 고객에게 하루 100~200건의 DM 을 보냄 팟캐스트 호스팅 서비스 Transistor는"
+d9f00612018fb0e1565b,indieblog,macOS 기반 STM32 개발 환경 구축 - STM32CubeCLT와 VS Code, ,macOS를 사용한 지도 어느덧 3년 가까이 됐다. 업무가 바쁘다 보니 macOS Sonoma로 업데이트한 이후에는 새로운 OS로 업그레이드하지 않고 기존 개발 환경을 그대로 유지하며 사용하고 있었다. 그런데 최근 ESP-IDF 4.4.3에서 6.1로 마이그레이션하기 위한 확인 작업을 진행하면서 Python 환경이 꼬이기 시작했다. 기존 환경을 계속 유지하…
+c1f7b154882f6b2e0412,indieblog,Decepticon — AI 에이전트 24개가 팀을 짜서 수행하는 레드팀 모의 해킹, ,"모의 해킹(펜테스트)은 사람이 오래 붙어 있어야 하는 일이다. 열린 포트를 찾고, 취약점을 확인하고, 들어간 뒤에는 권한을 올리고 옆 서버로 넘어간다. 단계마다 쓰는 도구가 다르고, 앞 단계 결과를 보고 다음 수를 정해야 한다. Decepticon은 이 과정을 AI 에이전트 여러 개에게 통째로 맡기는 오픈소스 자율 레드팀 에이전트다. 레드팀은 실제 공격자처…"
+68dc811e56235ea2042a,hnko,"AI가 인문학, 사회과학 분야 논문에 관심을 돌릴 때까지 기다리세요.", ,📝 Paul Graham@paulg가짜 과학 논문을 밝히는 것은 시작에 불과합니다. 지금까지 그것들을 보호해 온 유일한 것은 아무도 그것을 읽지 않는다는 것입니다. 이제 곧 변화가 일어날 것입니다. 🔤 Original: Wait till AI turns its attention to papers in the humanities and social sciences 🔗 Read more: https://twitter.com/paulg/status/2132515722815316160
+addcb44d429565dd4608,indieblog,"Swift API Design Guidelines 1 (기본 원칙, 명명)", ,"이번주 회고 에서 말했듯이 명명에 대한 고민이 많이 들어 공식 문서를 기반으로 기준을 확립해볼려고 한다 아무래도 완벽한 공식이라기보단 관행에 가까우니 100% 따라하기보단 자신만의 스타일을 만들기위한 기반으로 사용하는게 좋을듯하다 API Design Guidelines? Delivering a clear, consistent developer experie…"
+5e63ddd64ea6a6dd7f0b,hnko,인류학은 과학적 자유에 대한 가장 큰 위협 중 하나가 되고 있습니다., ,📝 이 브라우저에서는 JavaScript가 비활성화되어 있는 것으로 감지되었습니다. x를 계속 사용하려면 JavaScript를 활성화하거나 지원되는 브라우저로 전환하세요. 서비스 약관 개인 ​​정보 보호 정책 쿠키 정책 인쇄물 광고 정보 © 2026 X Corp. 🔤 Original: Anthropic is becoming one of the greatest threats to scientific freedom 🔗 Read more: https://twitter.com/mark_k/status/2
+c04448a4d11845fd39b4,indieblog,[SW Architecture] ISO/IEC 25010 품질 특성 체계, ,소프트웨어 품질을 9개 특성으로 나눈 ISO/IEC 25010:2023 정리
+164638029e1d7aec4ee8,geeknews,초기 스타트업은 언제부터 광고비를 써야 할까?, ,"HubSpot에서 10년간 유료 광고를 맡았던 렉스 겔브는 목표 고객을 정하고 그 고객들이 제품을 계속 쓰는지 확인한 뒤 광고를 시험해 보라고 권함 제품 시장 적합성(PMF)을 찾기 전에도 제품 사용 방식을 관찰하고 인터뷰할 사람을 빠르게 모으려는 목적이라면 광고비를 사용자 조사 비용 으로 쓸 수 있음 시리즈 A 기업에는 월 1만~5만 달러로 최소 두 달간 테스트할 것을 권하되, 실패해도 감당할 수 있는 범위에서 영업 주기와 자금 사정에 맞춰 조정함 B2B SaaS와 AI 기업이라면 구매 의도가"
+2216db65db911c610d52,hnko,AI 없이는 일할 수 없을 때까지 AI는 저렴했습니다., ,📝 4년 전 ChatGPT가 무료로 출시되었습니다. 무료 액세스 권한을 받은 연구원은 약 2명이었습니다. 그러면 고객은 해당 작업이 전달되기를 기대합니다. 🔤 Original: AI was cheap until we couldn't work without it 🔗 Read more: https://www.thepricer.org/ai-was-cheap-until-we-couldnt-work-without-it/
+1002949f141ab09ced9f,indieblog,"Diffusers.js: 브라우저에서 그림·영상·노래를 만드는 허깅페이스 라이브러리, 서버 대신 4GB를 받는다", ,"& Diffusers.js는 허깅페이스가 공개한 자바스크립트 라이브러리입니다. 서버와 API 키 없이 방문자의 그래픽카드로 그림, 영상, 노래를 만듭니다. M4 Max 맥북에서 PyTorch와 같거나 조금 빨랐지만, 크롬의 실험 기능을 켠 값입니다. 모델마다 3.6–13.1GB를 받아야 하고 상업적으로 못 쓰는 모델도 있어, 어떤 앱에 맞는지 정리했습니다.…"
+4f352acfe5e20c04b7f8,hnko,"Google Fi, 두 번째 5G 네트워크로 Verizon 추가", ,"📝 Mauria Finley 부사장, Google 스토어 및 Google Fi Share x. 요약은 Google AI에 의해 생성되었습니다. 요약은 Google AI에 의해 생성되었습니다. 🔤 Original: Google Fi adds Verizon as a second 5G network 🔗 Read more: https://blog.google/products-and-platforms/products/google-fi-wireless/super-network/"
+079e5e18fa8936af50a9,awesome,‘이삭토스트’는 어떻게 ‘착한 프랜차이즈’로 불리게 됐을까?, ,"최근 SNS를 보면 ‘극호’로 불리는 프랜차이즈가 있습니다. 바로 ‘이삭토스트’입니다. 시작은 4년 차 아르바이트생 이순채 씨가 지난 11월 25일 유튜브에 올린 ‘이삭토스트 1인칭 알바생 시점’ 영상이었는데요. 주문이 들어오면 달걀을 풀고, 식빵 여러 장을 동시에 굽고, 커피와 수프까지 챙기는 14분짜리 근무 장면이 12월 15일 기준 조회 수 2,400만 회를 넘었습니다(관련 기사). 그런데 제 눈길을 더 오래 붙잡은 […] The post ‘이삭토스트’는 어떻게 ‘착한 프랜차이즈’로 불리게"
+18b0b71b20d751f024bd,geeknews,Show GN: GridNib - SQL 조회 결과에서 셀을 고치고 커밋 전에 변경을 검토하는 에디터, ,"가볍게 쓸 수 있고 셀 편집까지 무료인 DB 툴을 찾다가, 제 손에 맞는 게 잘 안 보여서 직접 만들었습니다. 테이블을 열어 값을 확인하다가 오타 하나를 발견할 때가 있습니다. 고치고 싶은 값이 있는데 그 한개 때문에 키를 복사하고 UPDATE 문을 다시 쓰는 게 번거로웠습니다. 그래서 GridNib에서는 엑셀처럼 셀을 더블클릭해서 바로 고칠 수 있게 했습니다. 커밋하기 전에 어느 행의 어떤 값이 바뀌는지 한눈에 볼 수 있고, 마음이 바뀌면 롤백할 수 있습니다. PostgreSQL, MySQL,"
+f06994123d4382f13179,hnko,루프 엔지니어링의 원리, ,📝 느린 피드백은 루프를 불안정하게 만듭니다. 열린 PR 수가 해당 제한에 도달하면 해당 루프가 일시 중지됩니다[1]. 루프 닫기 제공되지만 피드백을 받지 못하는 기능은 개방형 루프입니다. 🔤 Original: Principles of Loop Engineering 🔗 Read more: https://jonathannen.com/principles-of-loop-engineering/
+fadb48547289ea2c8b5c,zdnet,"배터리 자립 실패한 유럽…""韓·中 94% 장악""",배터리 유럽 파워코 IAA CATL 폭스바겐 ACC IT 일반 ,
+610887bf8a4ad5cf78ad,aitimes,내년 공공 SW·ICT장비 사업 7.3조…AX 투자 확대에 22% 증가, ,
+2e62c3f61cdaa3e0477d,etnews-security,"美 4개주, 美·中 AI 기업에 집단소송…고위험 AI 개발 중단 요구", ,
+6c77c5974f825802c43e,irobotnews,"유엔디로보틱스 이철수 대표, ‘2026 신기술실용화 촉진대회’서 은탑산업훈장 수훈", ,
+f328de4a0468f1425d92,etnews-mobility,티맵서 신차 장기렌트 견적 비교·상담…지엔에이와 제휴, ,
+4d64950f5aae908d19f0,aitimes,오픈AI도 보고 듣고 말하는 AI 출시...구글과 '실시간 AI 비서' 경쟁, ,
+c2c95975885e4fb101ab,itworld,"더 중요해진 AI 역량의 증명, 결과물이 아닌 판단의 기록으로","Artificial Intelligence, Hiring, IT Leadership, IT Management Artificial Intelligence, Hiring, IT Leadership, IT Management ",
+3049d5089aa15b618904,dailysecu,상상인플러스저축은행 해킹 피해 확대…고객 통장 비밀번호까지 유출, ,
+5430a0997a70e2105fef,itdonga,"루토닉스, '루블리스' 브랜드로 K-헤어케어·뷰티 확산 나서 [SBA 글로벌]",뉴스 ,
+ad636de2970a83b40aa9,etnews-security,"[ET시론] 개인정보보호 책임 강화, 인재양성이 뒷받침돼야", ,
+530d0b465a6ec34928a2,zdnet,"삼성전자, 리벨리온 투자 검토에 차세대 'R200' 칩 파운드리 향방 주목",삼성전자 반도체 엔비디아 파운드리 상장 리벨100 리벨리온 고객 내년 반도체ㆍ디스플레이 ,
+f425b9110b137a83a83b,irobotnews,"투모로 로보틱스, 피지컬 AI 통합 개발 플랫폼 ‘하빌리스 콘솔 1.0’ 공개", ,
+739c09983c6c73c05ebf,dailysecu,그린피스도 메타엠 해킹 피해…위탁업무 종료 2년 지나도록 상담 이력 남아 있었다, ,
+2f0589f21d4f90c6b186,irobotnews,주간 로봇 기업 주가 동향(12/07 ~ 12/11), ,
+16c9cebfaff78ba36af3,itdonga,[위클리_피지컬AI] 영상이 아닌 물리법칙으로 로봇 학습을 진행하려는 산학계 외,뉴스 ,
+d8686cdae23f4d642de5,dailysecu,비트 개발 서버 해킹에 AI 코딩 도구도 표적…클로드 코드·코덱스 인증정보 노려, ,
+322c27cfccdd64e43562,irobotnews,"빅웨이브로보틱스, 로봇 자동화 사업 성장 본격화…2027년 매출 458억원 전망", ,
+7310db67c6a581ea47a0,aitimes,"메타, 인간 뇌 활동 데이터 11만3000시간 학습한 AI 모델 공개", ,
+59c3f970db203a88f600,dailysecu,"홍성욱 에어코드 대표, 정보보호산업 발전 유공 과기정통부 장관 표창", ,
+39e186b7c730381dc055,autoherald,"'유럽 전기차 94% 韓·中 배터리 탑재' 한국 57%·중국 37%, 공급망 장악", ,
+508102b2b1ddf615c7dc,motorgraph,"12월 중고차 시세, 오너가 꼽은 '눈길에 몰기 좋은 차' 1위는 지프 체로키", ,
+f2715b0d8501c6d0b3ab,motorgraph,"콘티넨탈타이어, 메르세데스-AMG CLA에 신차용 타이어 공급", ,
+352bb4256494455389de,etnews-it,2025년 웹툰산업 매출 2조4763억…전년比 8.3% 성장, ,
+253b1b45abc4a744f050,zdnet,"불량 잡던 AI, 이젠 공장 운영까지…제조업 '자율운영' 시대 온다",ABB 제조업 AI 팩토리 AX IT 일반 ,
+0ef677849714a67b88e1,etnews-mobility,"세계 3번째 무인택시, 서울 상륙", ,
+01b50bfb6a5a87eea5e0,aitimes,"정부, AI 해킹에 'AI 방패'로 맞선다…'상시 예방' 체계로 전환", ,
+129914f240fd8be4f892,etnews-it,[포토] 통신인프라점검도 로봇이 '척척', ,
+058b32648d2dedc54429,techm,"SOOP 계열사 플레이디, 광고 본업 수익성 개선...자사주 소각·배당으로 주주환원 강화", ,
+36cd736b62102d214880,irobotnews,"큐렉소 '큐비스-조인트 THA', 서울부민병원서 로봇 인공고관절 수술 100례 달성", ,
+3b13a5c626e49110eb5c,dailysecu,경희대 포털·인포21 개인정보 유출…주민등록번호·외국인등록번호도 유출 항목에, ,
+28c13ed8fccb6d31ef49,etnews-mobility,"대한항공, '대테러 업무 유공' 대통령 표창 수상", ,
+ef6e8b344bd92422a4d0,aitimes,"제논, 한국가스공사 '에이전틱 AI' 고도화 사업 추가 수주", ,
+d690d31e9f0e4ae1fbba,etnews-sw|etnews-ai,"반도체 최적화 맡겼더니 결혼 준비…오픈AI, 에이전트 테스트 중단", ,
+728b9a94bdc3eda99735,itdonga,머니스테이션 “금융시장 해석하는 독자 AI 기술로 글로벌 공략” [SBA 글로벌],뉴스 ,
+c14255ae7f4a032b1e7f,dailysecu,소노스테이션 해킹 피해 확대…협력사 임직원 이어 일반 회원 개인정보도 유출, ,
+66c06e9f096278049223,irobotnews,"한국로봇사용자협회, '2026 제조로봇 표준공정모델 기술 확산 및 산업협력 교류회' 개최", ,
+d46c128106192e106f01,zdnet,"안랩 이명수 팀장, AI 위협 분석 공로 KISA 원장상 수상",안랩 보안/해킹 ,
+15e185a316539316f6ce,dailysecu,"포티넷, 아르텍스·오픈AI 모델로 AI 해킹 실험…“기존 공격 도구 중심 탐지 한계”", ,
+22ae71fa4bda7c05a662,aitimes,AI 활용도 인사고과에 반영하던 메타...내년부터 직원별 '토큰 예산제', ,
+11700fad43f1fa0be02b,etnews-mobility,"보쉬, MS 협업 AI 어시스턴트 '앨리 콕핏' CES 2027 공개", ,
+5455ad28c8caa48f95f0,techm,"[글로벌] 오픈AI, 막대한 AI 투자에 자금 조달 부담...금융기관 대출 조건 강화 요구", ,
+0639fc271df1ba42573e,etnews-security,"KISA-현대해상, 중소기업 사이버보험 가입 지원…피해 보상까지", ,
+18402beda327717a569c,irobotnews,"美 피지컬 인텔리전스, 15억달러 투자 유치...범용 인공지능 모델 ''π1'' 공개", ,
+96fe3e1e19aea88707c9,motorgraph,"한국타이어, 헝가리에서 ‘2026 타이어 기부 프로그램’ 활동", ,
+5f1d81a1e4d047f1d89b,techm,"통신사, ESG 강화...KT·LG유플러스·SKB, 고객 접점 확대", ,
+f2241eb9edcd718638a0,dailysecu,고비 스마트홈 보안 결함…다른 이용자의 조명까지 원격제어 가능, ,
+eb25a01532bfb3ed318f,autoherald,"'앞좌석은 우수, 뒷좌석은 미흡' 기아 EV3·셀토스, 美 안전도 평가 고배", ,
+34f76823cba11f08a927,techm,'로스트아크 아버지' 금강선의 깜짝 선물...아만·클라우디아 조형물에 담긴 1년의 정성, ,
+ccf109c9b75d7f7e01fa,jackpasi-blog,그깟 30만원 준다고 내가 넘어갈 줄 알았어? 네이버 메이트 선정,★★ 부친자 블로그운영기 ★★ ,
+5277e6418b45e5e93135,babybear-blog,투자지침서 특별판 발송 (9월 30일까지 신청분),공지 사항 ,
+2f3f4adfa4fcad51ddad,jackpasi-blog,아파트로 16억 벌었지만 부동산 불로소득에는 부정적인 추미애,★★ 부동산뉴스 인사이트 ★★ ,
+d97f26b4e894c39e7d0e,mer-blog,스페이스X의 도전은 성공할수 있을까? (feat 휴대폰 시장 진출),피드메이커4기(경제) ,
+5b8ad08239d31a8574c0,mer-blog,"재미있는 기사 뜯어보기(feat 영국인들, 한국증시 100조원 팔았다)",피드메이커4기(경제) ,
+c8a649ff11cda95382a0,mer-blog,이번에는 네타냐후가 물러날까?,경제/주식/국제정세/사회 ,
+da1fac3a567a22f7b810,mer-blog,회사생활썰...발표 잘 하는 법,주절주절 ,
+eba69c5a243be6d79628,jackpasi-blog,천만 원 넣고 월 39만 원 받는 단지가 있는데 시세도 4천 오름,오피스텔 ,
+465e27d2ab8b160d7466,jackpasi-blog,오은영 대포부부 투자실패 왜 하필 사이클이 유사한 대구 포항이냐,지방 ,
+9ba3dc5920888d5c08d1,jackpasi-blog,그동안 천억 벌었으니 400억대 빌라 샀겠죠 수지 라브르27 매수,★★ 부동산뉴스 인사이트 ★★ ,
+2fb23b30d36751d14391,mer-blog,연준까지 엔비디아를 저격하고 있나? (feat 연준 금융안정보고서),피드메이커4기(경제) ,
+4bf2e8c1daca7a74245a,jackpasi-blog,부모님 선물 사 가라고 5만원 준 집주인 전 현금보단 이것을 줍니다,★★ 부동산뉴스 인사이트 ★★ ,
+8597fe38ee32c82e023d,mer-blog,미장에 삼각파도가 덮쳤다. 어떻게 해야할까..,피드메이커4기(경제) ,
+4bd9e3657bcb3b1dd262,jackpasi-blog,지리교육 전공하고 여행과 부동산업을 하는데 이게 다 하나같다,부동산 실전스킬 ,
+c8dd98cb001af8b39610,mer-blog,일론 머스크는 데이터센터에 태세전환을 했나?,피드메이커4기(경제) ,
+605e17b1309e9326c432,mer-blog,"세무사시험 수석합격자, AI활용 부정행위 시인, 수능은 어쩔?",경제/주식/국제정세/사회 ,
+2f883a4084e7c7a813eb,mer-blog,재무부 분기조달계획에 숨겨진 비밀,피드메이커4기(경제) ,
+187717095ec3b9fc35ff,mer-blog,12년간 문을 닫았던 단골집이 다시 오픈 했는데...,건강/의학/맛집/일상/역사등 ,
+adbd6a933f2e3580c580,richnote-blog,불확실성을 대하는 태도가 중요하다,오윤섭의 부자노트 ,
+30e920b50cda5a82e944,jackpasi-blog,40대에 순자산 90억도 걱정되고 외롭다는데 이 정도면 끝 아닌가,★★ 부동산뉴스 인사이트 ★★ ,
+60574fe7d59fc86e9348,mer-blog,주절주절...첫 차 이야기등,,
+4de403ca23d9e3a1e46c,babybear-blog,부동산 민심은 어디에 있는가?,최신글 모음 ,
+37606baf93eb56a2f541,jackpasi-blog,플피에 월세도 나오는 물건 사려니 신분이 확실한지 물어보더라,오피스텔 ,
+4a3ba65cadfbd3ed9aa8,jackpasi-blog,송파롯데캐슬 20억짜리를 10억에 줍니다 이제 앞으로 줍줍없어요,,
+c8228f456a5045d377e5,awesome|mer-blog,"2027년, 전월세시장은 괜찮을까?",피드메이커4기(경제) ,"2027년 1월 1일부터 전세대출관련 변화가 있고, 전월세 시장에 퍼팩트스톰이 올것 같아서 정리해 봅니다. 1. 2027년 1월 1일부터 1주택자에 대한 전세대출 보증비율이 10%p씩 낮아짐. 2. 수도권 또는 규제지역뿐만 아니라 기타지역에서도 보증비율이 낮아지는 것임. 3. 보증비율이 낮아진다는 것이 은행의 전세대출 한도가 줄어든다는 의미는 아님. 4. 은행이 2억원의 전세대출을 해준다고 가정하면, 기존에는 보증기관이 1억6천만원을 보증하고, 은행은 4천만원의 위험을 부담했음. 5. 보증비율이"
+8162b62488e46774197c,jackpasi-blog,부부공동명의 1주택자에 마귀 다주택자와 같은 종부세 부과하다니,,
+70d58d09b8d13a80a226,jackpasi-blog,약 4000만원 받고 산 원룸 오피에 나중 월세 25만원 추가한다면,오피스텔 ,
+31d681aae00813d8441e,jackpasi-blog,500억 부동산 자산가 하정우가 선택한 신혼집 어퍼하우스 남산,서울+수도권 ,
+29017bfbfa665bed94b8,mer-blog,바이낸스 사태가 무엇일까?,경제/주식/국제정세/사회 ,
+0f69b4bb7151f2766dee,mer-blog,이번주에 봐야할 한가지가 있다면?,피드메이커4기(경제) ,
+f5b572bb43c022187dbc,mer-blog,앤트로픽과 오픈AI가 공동성명을 낸 이유. 내 은행앱은 괜찮을까?,피드메이커4기(경제) ,
+03c36aeea343e3d24b24,mer-blog,구글 실적쇼크 뜯어보기,피드메이커4기(경제) ,
+143806178936878710eb,mer-blog,"젠슨 황과 앨리스 황 이슈의 나비효과, 동남아 데이터센터 비상",피드메이커4기(경제) ,
+046e51760db3622d6870,mer-blog,꿈의 암 치료제가 모더나에서 터졌다는데 어떤걸까? A/S,건강/의학/맛집/일상/역사등 ,
+d0a601bad6ba67917774,awesome|mer-blog,일본이 미국 핵무기 반입을 허용하려는 비밀,경제/주식/국제정세/사회,"일본이 비핵 3원칙을 건드리기 시작했습니다. 일본의 비핵 3원칙이 만들어진 배경과 숨겨져 있었던 이야기, 최근 일본의 움직임을 정리해 봅니다. 1. 1945년, 히로시마와 나가사키에 원자폭탄이 떨어지며 일본은 전쟁에서 핵무기의 공격을 받은 유일한 국가가 됨. 2. 일본 국민들의 핵무기에 대한 거부감은 다른 나라와 비교하기 힘들 정도로 강했음. 3. 일본 정부 입장에서는 고민이 있었음. 4. 1949년 소련이 핵실험에 성공했고, 1964년에는 중국도 핵무기를 보유하게 됨. 5. 주변국들은 핵무기를"
+33d0247ec82de19f30a9,mer-blog,하늘을 난 테슬라의 로드스터에 숨겨진 비밀,피드메이커4기(경제) ,
+f67e719132c4d5883fa0,mer-blog,"미국국채 입찰부진,미국국채의 '아묻따'매수자들이 사라지고 있다.",피드메이커4기(경제) ,
+3a21d3e39a9a342c454b,babybear-blog,투자지침서 특별판 발송 (9월 7일까지 신청분),공지 사항 ,
+2bb6be68e07436afb4e2,mer-blog,체코원전 시공계약이 깨진 비밀,피드메이커4기(경제) ,
+f2e9e62e0388f19a6761,jackpasi-blog,이제 원주 떠나며 돌이켜보니 부동산 상황판에 물건이 넘쳤네요,부동산 실전스킬 ,
+d4df7714744bba463de6,mer-blog,"경기도 재정문제가 최근 시끄러운데, 뭐가 문제일까?",피드메이커4기(경제) ,
+c6edb827451f430ac66e,richnote-blog,[마감종료] 8월 29일(토) 특강-26년 세제 개편안 대응전략,강의 ,
+acb024706b8a48e89256,mer-blog,독감 4가 백신이 사라진 비밀,건강/의학/맛집/일상/역사등 ,
+5ff9e4568d9ac4e3c486,mer-blog,인텔이 하루에 28.6%가 빠졌다. 이건 뭐지?,피드메이커4기(경제) ,
+9b7457387cb70cf3b668,mer-blog,증안펀드가 국장의 구원투수가 될 수 있을까?,피드메이커4기(경제) ,
+55429d46381c024cc246,mer-blog,인턴 주급을 6천달러씩 주는제인 스트리트는 괜찮을까?,피드메이커4기(경제) ,
+ac5aa0a437add8c7065a,mer-blog,한국 반도체 시작 썰 (feat 삼성전자),,
+ed6f6cd3ae90cf5a453d,mer-blog,최근 미장의 돈이 몰려가는 곳,주절주절 ,
+170eea9968db41e75831,mer-blog,비대면진료와 처방약 배송이 확대되나?,,
+279fb83956e7a9a9bbb3,jackpasi-blog,월 15에 지방으로 몰리더니 이번엔 호남반도체 수몰 보상금까지?,지방 ,
+e97deb0954852945454d,ajunews-investment,"카카오페이, 금융 초보 위한 '금융 워크북' 출간", ,
+58528134ab79b83b1681,etoday-market,"미래에셋, 'TIGER 글로벌메모리반도체TOP10 ETF' 신규 상장…5개국 제조사 집중 투자",일반 ,
+2b17026435d986e9ea7b,mk-realestate,LH 공공재건축 첫 사업인가 … 광진 중곡아파트 348가구로,부동산 ,
+f60c27ee18e7e39cd50f,hankyung-realestate,방배·마곡까지…신혼부부 '미리내집' 823가구 공급, ,
+645c61fd735a466527e5,newsis-finance,"금양그린파워, 강동그린에너지 지분 5.44% 108억에 취득 결정", ,
+e21a7954c43eacb7ee4f,ajunews-investment,"[아주경제 오늘의 뉴스 종합] 금융위, 해킹 발생 5대 지주·은행 소집…비공개 회의 개최 外", ,
+4548d90079750f0b2b6f,etoday-realestate,지방 가구당 자동차 1.21대인데⋯아파트 주차 공간은 1.01대,일반 ,
+2c332dc465b248e6e132,newsis-economy,"[속보]EU, 27개 회원국서 테슬라 주행보조 시스템 사용 승인안 가결", ,
+4c838e48d5fe740a0818,mk-economy,"“건설사 다니는 사위, 괜찮을까요”…매출 49조·종사자 16만명 증발",경제 ,
+a13630aa38c9ccefdfdf,mk-economy,나랏빚 156조 급증 … 부채비율 53% '역대 최고',경제 ,
+4bd29f2d76c12ae155bd,etoday-market,"한국피아이엠, 1주당 2주 배정 200% 무상증자 결정…주주가치 제고",일반 ,
+e3e754c060f151f572b4,etoday-economy,해양수도권 육성에 1000억원 펀드…조선·해양산업ㆍ지역기업 투자,일반 ,
+6b7145b0124dc2bf132c,hankyung-economy,"[포토] 삼성전자, 신형 비스포크 AI 콤보 첫선", ,
+c9c1eda4ec7cbe9d131a,newsis-economy,'65세 정년' 2028년 11만명 첫 수혜…2036년 되면 61만명 '정점', ,
+2e3c3d9e9d5430b5c254,etoday-economy,"기후장관 ""기후변화 극심…한중일 환경협력계획 성과 1년 앞당기자""[TEMM27]",정책 ,
+6b3da2fba4ac9d52c7cc,hankyung-finance,연말엔 배당주?…이젠 배당액 보고 나중에 사도 됩니다, ,
+522a0ee5271b877748f4,ajunews-investment,[AJU+MONEY] 고점 뒤 엇갈린 주가…보안주 약진·낙폭 상위엔 동전주, ,
+36e6d7245a2f98bc4c50,ajunews-economy,"핀란드, 러시아 접경·해안에 드론 방어망 구축", ,
+47d34e76dd01805f17aa,fnnews-economy,"한국은행 2029년 세종 이전설에..노조 ""경제 불안 초래, 졸속·불법 행정""",경제|일반경제 ,
+e170145984a5452c4cdc,ajunews-investment,"상상인플러스저축은행, 해킹 피해…계좌·비밀번호 등 개인정보 유출", ,
+94940a9c2436d55a0ffa,fnnews-realestate,"IPARK현대산업개발, '의정부역 센트럴 아이파크 2단지' 1월 공급...브랜드 타운 조성",부동산|건설 ,
+7c1b203e15b14c037b75,mk-stock,"현대차·GM, 신차 공동개발 접는다 … 80만대 양산 구상 흔들",증권 ,
+31aa3c1255e32318b19d,mk-realestate,공간정보산업 매출 11.5조…데이터·SW가 성장 이끌었다,부동산 ,
+2327df04d43bbda7d32a,hankyung-finance,"웨이버스, 상장 후 첫 현금배당…주당 100원씩 총 9.3억원", ,
+0e104a62af780b2a8f1a,etoday-market,"LS증권, 연말 맞아 영등포 쪽방촌에 겨울나기 생필품 기부",일반 ,
+029a8ec8fbb1372a3548,ajunews-economy,美 뉴욕주 검찰도 엔비디아 조사…젠슨 황 혼외관계 의혹 확대, ,
+11868923fa6635986659,fnnews-realestate,전국 아파트 평균 월세 100만원… 서울은 170만원 찍었다,부동산|부동산일반 ,
+054494d765074d2e99db,newsis-finance,"IBK기업은행, 6000억 규모 RE100 펀드 가동…재생에너지 보급 지원", ,
+33b10feaab0a52d6770c,mk-economy,"“형, 나한테 재산 주기로 한 거 맞지?”…숨지기 직전 수천만원 챙긴 동생 [어쩌다 세상이]",경제 ,
+267d256b17cae0377190,newsis-economy,대기업 손잡은 농식품 벤처·창업 31곳…판로 확대 성과, ,
+f2beda722d3132b26ca5,newsis-finance,주담대 변동금리 또 오른다…어느새 연 6%대 중반까지 '껑충'(종합), ,
+ddba7b4fdf0133fc7108,newsis-economy,"유·무상 원조 연계해 기업 해외진출 지원…재경부, 후보사업 24개 선정", ,
+c8d22c97e5d6805906d1,hankyung-economy,"""中기업, 美데이터센터도 못쓰게 해야""…對中 통제수위 높이는 美의회", ,
+6a525eb7657d0db1a430,hankyung-realestate,"LH, 서울 도심복합 신규 후보지 5곳 주민과 첫 간담회", ,
+b368381bd9422639e2f7,fnnews-stock,기관 8400억 순매수에 코스피 5140선…삼전닉스 강세[fn오후시황],증권|코스피 ,
+5d2ec16a922d8d7ce765,hankyung-economy,"""나보다 세금 더 낸다""던 비서에게 40억 유산…주변 챙기고 떠난 버핏", ,
+15a1d5e55e0ad40f47d2,hankyung-economy,팔아놓은 장비 수리도 허가…美매치법 '두 얼굴', ,
+207742763976e74ae9f8,hankyung-realestate,서울·경기 토허구역 6개월 연장…규제지역도 유지, ,
+4ca5b0df84e5a5b9828b,etoday-realestate,"쌍용건설이 시공한 싱가포르 우드랜드 종합병원, 친환경 건설 부문 수상",업계 ,
+068c87901556e770be63,etoday-economy,중앙·지방·교육 재정 한곳에⋯‘모두의 재정’ 문 열었다,정책 ,
+179ea28398307385c016,ajunews-investment,은행은 되고 새마을금고·신협은 안 되고…전세보증금 보호 사각지대, ,
+f3cfc42fa4460803bb23,hankyung-finance,"""현대차가 돌아왔다""…이재용 GV90·아틀라스 쌍끌이 주가 폭발 [분석+]", ,
+162f43b70ec5f1e1c47c,hnko,과학 논문에서 보고되지 않은 난수 생성 탐지, ,"📝 OG PubPeer 댓글그러나 먼저, 그 PubPeer 댓글에서 주목할만한 점은 무엇입니까? 난수 시드를 설정하면 난수 생성기가 매번 정확히 동일한 숫자 시퀀스를 생성합니다. 그들은 그것이 시드 42가 있는 NumPy 생성기에서 나온 것이라고 추측했습니다. 🔤 Original: Detecting unreported random number generation in scientific papers 🔗 Read more: https://moreisdifferent.blog/p/detecting-r"
+61716e6ac4af2260d0da,hnko,OriDomi – DOM을 종이처럼 접습니다, ,"📝 OriDomi에는 CSS3 변환, 특히 보존 3D 지원을 지원하는 최신 브라우저가 필요합니다. OriDomi를 확인하여 브라우저 지원을 테스트할 수 있습니다. 지원되지 않는 브라우저에서 OriDomi 인스턴스를 초기화하면 다시 시작됩니다. 🔤 Original: OriDomi – fold the DOM like paper 🔗 Read more: https://oridomi.dmotz.net/"
+f361c1c24b83dab262d3,velopers,"[무신사] ML 서빙, 모델만 완성하면 될까요?: 모델을 서비스하기 위해 DeciML이 풀어 온 문제들", ,"DeciML은 실시간·배치·비동기 방식으로 ML 서빙과 운영 기준을 플랫폼화했습니다. DuckDB, Kubernetes 확장, 메모리·지연·피처 버전 관리의 선택 기준을 공유합니다."
+826cc832eb3724df166f,geeknews,Ask HN: 요즘 어떤 일을 하고 계신가요? (2026년 12월), ,현재 어떤 작업이나 프로젝트 를 진행하고 있는지 궁금함 최근 어떤 주제에 호기심 을 느끼고 있는지도 궁금함
+4d9ae3cc08d25d16eb9a,awesome,영생, ,"영생? 노화 멈추는 사업 하는 회사가 있다. 삼성도 투자했다(삼성넥스트로 투자). 2025년 실리콘밸리에서 1,110만 달러 투자 받았는데 투자 회사는 액셀(페이스북에 투자했던 회사)이다. 팀은 세 명인데 말도 안 된다. 알리나(하버드 의대 박사), 이리나 콘보이(스탠퍼드·UC버클리에서 20년간 노화 역전 연구), 마이클(도어대시에 일부 인수된 10억 달러 규모 AI 기업 출신). 말도 안 되는 세 명이 모인 회사다. 3년밖에 안 됐는데 성과도 꽤 있다. 투자 당시 275곳이던 파트너 클리닉이 지"
+03f92b635e17f41524cb,indieblog,Google Cloud Universal Ledger로 국경 간 결제 정산 현대화, ,"*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 중동에서 암호화폐 정책 수립을 선도하는 국가이자 이 지역에서 최초로 오픈 뱅킹을 의무화한 국가인 바레인 왕국이 차세대 결제 인프라의 설계자가 되겠다는 비전을…"
+3b6964b9f6828c33a5b8,indieblog,소개, ,"& AI 읽어주는 남자 는 새로 나온 AI 논문과 모델, 도구를 현업 엔지니어가 바로 판단할 수 있게 풀어 쓰는 블로그입니다. 발표문을 옮기는 데서 멈추지 않고, 수치가 어떤 조건에서 나왔는지와 어디서 통하지 않는지를 함께 적습니다. 신윤호 관심 분야는 멀티모달 AI와 컴퓨터 비전, 그리고 AI 에이전트입니다. 최근엔 로봇에도 흥미를 갖고 있습니다. 경력…"
+c81a3d17ff63a6c8a387,hnko,Show HN: 나는 80세이고 AI로 지혜 놀이터를 만들었습니다, ,📝 지혜의 탁자 - 의자를 끌어올려라 탁자가 놓여 있다. 역사상 가장 현명한 마음을 지닌 인생의 큰 질문을 위한 놀이터입니다. 또는 테마를 탭하여 테이블에 누가 있는지 시작하세요. 🔤 Original: Show HN: I'm 80 and built a wisdom playground with AI 🔗 Read more: https://wisdomtable.ai/
+17c181c6286ee3ace6e5,hnko,OnePlus Pad 2 Pro의 기본 macOS, ,📝 하이라이트 기본 실행: XNU 커널은 가상화 계층 없이 하드웨어를 직접 구동합니다. 8개의 CPU 코어가 모두 활성화되어 동일한 장치에서 Linux와 동등한 성능을 발휘합니다. 뛰어난 가치: 태블릿 가격으로 터치 및 스타일러스를 지원하는 macOS 장치입니다. 상태 ✅ 지원됨 🟡 부분적으로 지원됨 ❌ 아직 지원되지 않음 상태 기능 참고 사항 ✅ 시스템 macOS 27. 🔤 Original: Native macOS on OnePlus Pad 2 Pro 🔗 Read more: https://git
+84eadbe56c8f4edd3685,velopers,"[밸런스히어로] 100% 커스터마이징 시대, 하나로 통합한 AI 업무 환경", ,"Claude와 Codex, 업무 도구를 단일 환경에 통합한 AI 업무비서 구조를 소개했습니다. 세션 관리·엔진 전환·팀 공용 봇·자동 릴리즈로 운영 병목을 줄였습니다."
+30b31eb546031e5c0eb7,geeknews,우리 도시의 Hacker News 커뮤니티 찾기, ,meet.hn 은 같은 도시에 있는 Hacker News 사용자를 지도에서 찾을 수 있는 서비스임 지도에서 도시 아이콘 을 클릭하면 해당 도시의 사용자 목록을 볼 수 있음 커뮤니티에 참여하려면 먼저 사이트에서 가입 양식 을 작성해야 함 양식 아래에 표시된 텍스트를 HN 프로필의 ‘about’ 항목 에 붙여 넣어야 함 프로필에 텍스트를 추가한 뒤 ‘ Join ’ 버튼을 눌러 참여할 수 있음 도시별 사용자 찾기와 참여 방법 meet.hn 지도에서 도시 아이콘 을 클릭하면 해당 지역의 Hacker Ne
+6444a30bf9110ff845a9,indieblog,"Claude를 많이 쓰면 삶이 나빠질까? Anthropic이 사용자 2,000명에게 물어봤다", ,"& Anthropic이 Claude.ai 사용자 2,192명(3월)과 그중 624명(9월)에게 삶의 만족·역량·자기 이해·관계를 물었습니다. Claude.ai 사용 시간은 어느 점수와도 이어지지 않았고, 의도적으로 쓰는 정도가 따라붙었습니다. 6개월 새 유의하게 줄어든 점수는 역량(4.21에서 4.12)뿐이며 사용량으로는 설명되지 않았지만, 9월까지 남은…"
+74ceec1c306f237acc37,hnko,"HN에게 전하세요: Opus 5.5는 ""생물학적 인접"" 코드에 대한 작업을 거부합니다.", ,📝 저는 단지 건강한 기증자의 정상 상태 데이터를 분석하고 있을 뿐입니다. 나는 또한 Opus 5를 보았습니다. 2는 (현재로서는) 계속 작동합니다. 🔤 Original: Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code 🔗 Read more: https://news.ycombinator.com/item?id=50968353
+1dfcaa3ae4f41dac0ea8,indieblog,Iterable 및 CustomerLake를 활용한 실시간 타겟 오디언스: 고객의 관심이 가장 높을 때 다가가세요, ,최신성이 떨어지는 타겟층의 비용많은 팀에서 참여 데이터가 야간 배치(nightly batch)로 레이크하우스에 도달하므로 모든 타겟층이 하루 뒤처지게...
+6e1746a746665de7d506,techblogposts,Amazon Bedrock Runtime과 Mantle의 차이와 선택 기준, ,
+a293a3c4d99f7035cad3,geeknews,"영국 경찰, 활동가를 상대로 휴대전화 데이터 추출 기술 사용한 사실 드러나", ,"Greater Manchester Police 가 팔레스타인 관련 활동에 연루됐다는 혐의로 체포한 활동가의 기기에서 데이터를 추출했으며, 이 정보가 이후 다른 활동가와 공동 피고인의 증거 파일에 등장함 증거 파일에는 Signal에서 이미 삭제돼 앱에서 더 이상 보이지 않던 대화 가 포함돼 있었음 데이터를 추출당한 Lena는 체포 6개월 뒤 경찰로부터 추가 조치를 하지 않겠다는 통보 를 받고 기기를 돌려받음 다른 활동가 Nara는 2024년 첫 체포 당시에는 기소되지 않았지만 이후 다시 압수수색을"
+faa6ad3aac048a92c806,hnko,다크테이블 5.8.0, ,📝 AppImage 62dd003880061ca3840ec5087bfbf0a3873afffde55fedbd992a3a91d9607346 Darktable-5. AppImage $ sha256sum darktable-5. AppImage ae0b62258c2d8f7046d0078ed5d6bf70d20a0872ef274f5397b43effa293164f Darktable-5. 🔤 Original: Darktable 5.8.0 🔗 Read more: https://www.darktable.org/202
+74ad0bf6aa4d187f9770,geeknews,창작자가 AI로 만들었다고 밝힌 히트곡 8곡에 AI Music 탐지기를 돌려 봤습니다, ,"2026년 가장 많이 재생된 AI 곡 가운데 일부는 AI 사용을 공개한 채 만들어졌습니다. 머무르(MEOMURU)의 “꿈꾸던 어른이 되었나요?”는 멜론 TOP 100 정상에 올랐고 SBS 인기가요 1위에도 올랐는데, 제작진은 기본 작곡과 노래를 Suno가 맡았다고 밝혔습니다. 조선힙합은 영상 설명란에 작곡가를 “Suno”로 표기합니다. Xania Monet의 창작자 Telisha Jones는 Suno로 음악을 생성한다고 밝혔습니다. 그래서 이런 곡 여덟 곡에 AI Music Index 탐지기(M1"
+0f41d43fd79b335751e9,indieblog,Qodana 2026.3 릴리스: 새로운 기능, ,"Qodana 2026.3 릴리스부터 Qodana에서 Dart 및 Flutter 프로젝트를 분석할 수 있어, 코드 분석 결과를 팀과 함께 검토할 수 있습니다. 베이스라인 일치의 정확도가 높아졌습니다. 4가지 시나리오에서 수행된 대상 검증에서 평균 정밀도가 45%에서 90%로 향상되었습니다. Qodana는 파일 이동, 이름 변경 또는 리팩터링 후에도 기존 문제…"
+9bcb154207b834a4891c,indieblog,"Node.js 26, 인증 없이 원격 코드 실행 가능한 취약점(CVE-2026-143945) 긴급 업데이트 권고", ,"[생성형 AI 제작 이미지] Node.js 프로젝트가 Node.js 26 버전에서 발견된 원격 코드 실행 취약점(CVE-2026-143945)을 해결한 보안 업데이트(Node.js 26.15.1)를 배포했습니다. 이번 취약점은 Node.js에 포함된 V8 자바스크립트 엔진의 JSON 처리 기능( JSON.parse() )에서 발생하는 메모리 손상 결함으로,…"
+5085980f99ddc5d7ba29,hnko,Qwen-SVG, ,"📝 오디오 | 코드로 사운드 합성 🎵 — 은 양자화된 코사인 계수를 저장하고 는 낮은 수준의 노이즈를 나타냅니다. 사운드(MP4)와 함께 렌더링된 비디오를 보거나 소스 파일(SVG)을 다운로드하여 브라우저에서 엽니다. 오디오 | CodeAudio를 사용하여 사운드를 합성하면 주파수 구성 요소, 에너지 값 및 게인을 통해 음성, 음향 효과 및 음악이 표현됩니다. 🔗 Read more: https://github.com/QwenLM/Qwen-SVG"
+c09691639b89ba7bb983,geeknews,"독일 연방의회, 인터넷 서비스 제공업체의 IP 주소 보관 의무화 법안 가결", ,"독일 연방의회가 2026년 12월 18일 인터넷 서비스 제공업체(ISP)에 IP 주소와 해당 회선 가입자의 이름 을 3개월간 보관 하도록 의무화하는 법안을 가결함 수사기관이 IP 주소로 회선 가입자를 식별 할 시간을 확보하는 것이 목적이며, 보관 대상에 통신 내용은 포함되지 않음 가입자 기본정보를 수집하거나 저장하지 않고 그럴 의무도 없는 사업자는 보관 의무에서 제외 되며, Freifunk와 호텔 네트워크가 통상 이에 해당함 수사기관은 기존 최장 보관 기간인 7일 이 지나서야 범죄를 인지하거나 압"
+b5d0d80d1e69dfd9019e,velopers,[AWS] AWS 환경에서 Physical AI 모델 구축하기 – (3) 시뮬레이션, ,Physical AI 개발에서 시뮬레이션의 역할과 물리·world model 기반 구성 차이를 설명했습니다. AWS 서비스로 학습·데이터 생성·평가·배포 검증을 운영하는 방법을 소개합니다.
+a4d74870e1e14ca45d43,geeknews,폴 그레이엄 - AI가 인문학과 사회과학 논문을 읽기 시작하면 벌어질 일, ,"AI가 가짜 과학 논문을 밝혀내는 것은 시작에 불과하며, 곧 인문학과 사회과학 논문에도 눈을 돌릴 것으로 전망함 지금까지 이들 논문을 보호해 온 유일한 요인은 아무도 읽지 않는다는 사실 이었지만, 이제 그 상황이 바뀌려 하고 있음 AI는 난해한 논문을 이해하지 못하는 데 그치지 않고, 각 문단이 실질적으로 아무런 내용도 담고 있지 않다는 사실까지 입증 할 수 있을 것으로 예상함 마치 프로그램을 디컴파일하듯 논문의 복잡한 문장을 풀어내면, 그 ‘소스 코드’는 축하 카드에 적힌 상투적인 문구 수준 에"
+29be0fd66b817044d0fe,hnko,WebAssembly 사용 방법 재계산, ,"📝 대부분의 사람들은 여전히 ​​""브라우저 성능 트릭""(Figma, Photoshop 등)으로 WASM을 제출합니다. 그래도 여전히 설득력이 있습니다. WASM이 진정으로 제공하는 것은 기본적으로 기능 기반 격리입니다. 🔤 Original: Recalculating How We Use WebAssembly 🔗 Read more: https://sarah.dev/blog/recalculating-how-we-use-webassembly/"
+a6e25540d908aca87225,indieblog,DeepEval G-Eval 심판은 빠진 사실을 찾아내고도 통과시켰다, ,"Obsidian 플러그인의 LLM 판정을 DeepEval로 테스트했다. G-Eval 심판은 빠진 사실을 찾고도 부분 점수를 줬고, 기준값은 데이터마다 달라 결국 쓰지 않기로 했다."
+5a6c14512d1c24101c06,techblogposts,AWS re:Invent 2026 참가 후기, ,
+790bc5eb565f2a89e2ad,geeknews,Show GN: RubraSpice: 작고 가벼운 Windows용 네이티브 SPICE 클라이언트, ,"QEMU/KVM, libvirt, TrueNAS에서 가상 머신을 돌린다면 그 화면에 SPICE로 접속하실 겁니다. Windows에서는 보통 GTK·GLib·GStreamer 런타임이 딸린 virt-viewer를 설치하거나 브라우저 콘솔로 버텨야 했습니다. RubraSpice는 ISO C23으로 Win32 API 위에 처음부터 새로 만든 SPICE 클라이언트이고, 1.3 MB 실행 파일 하나로 배포됩니다. 내려받아 실행하면 끝입니다. 설치할 것이 없습니다. TLS는 기본으로 검증하고(평문 TCP는"
+20c6adaf0b3a87394a33,hnko,Zoom의 맞춤형 비디오 코덱에서 제로데이 RCE 찾기, ,📝 Zoom이 원격 회의에 사용된다는 점을 고려하면 zlt라고 생각했습니다. 그런 다음 버퍼보다 ​​큰 SEI 프레임을 사용합니다. 당신이 할 수 있는 일은 해당 함수의 위치를 ​​가리키는 vtable을 악성 비디오 프레임에 삽입할 수도 있는 악성 쉘코드의 위치로 덮어쓰는 것입니다. 🔤 Original: Finding a zero-day RCE in Zoom's custom video codec 🔗 Read more: https://mrbruh.com/zoom/#exploitation
+e95b2720ae4499a78eff,hnko,게임에서의 차량 프로그래밍, ,📝 이는 엄밀히 말하면 자동차에 관한 게임이 아닌 게임에서도 다양한 장르의 주요 요소입니다. 그럼에도 불구하고; 이 두 게임 모두 핵심은 자동차 프로그래밍입니다. 그들은 단지 그 경험의 다양한 측면에 우선순위를 둘 뿐입니다. 🔤 Original: Programming Vehicles in Games 🔗 Read more: https://wassimulator.com/blog/programming-vehicles-in-games
+c77bcd8d34353cfbe23a,geeknews,libexpat과 Sorona.xyz는 같은 팀이 아님, ,"Sorona.xyz 가 libexpat을 포함한 오픈소스 프로젝트의 버그 바운티 프로그램을 운영하지만, libexpat 측은 취약점을 Sorona가 아닌 프로젝트에 직접 신고 해 달라고 요청함 Sorona 약관은 제출 내용을 기밀로 취급하지 않으며, 영향받는 공급업체와 고객, 정보 파트너 등 제3자에게 공유하거나 판매 할 수 있도록 함 제출 내용의 공개 여부와 시점, 대상 은 Sorona가 통제하며, 제출자는 Sorona가 허용하는 경우 외에는 공개할 수 없음 libexpat 측은 이 조건으로 인"
+02ac6bca6a58604b1294,awesome,"자체 멀티모달 기술을 하나로, 온디바이스 옴니모달 AI 모델 Kanana-2-o-1.3b 개발기", ,"안녕하세요. 카카오 Multimodal Model Training팀에서 옴니모달 AI 모델 ‘Kanana-o’를 연구·개발하는 Edwin(강우영), James(이재명), Jayden(부종철), Brook(박범희), Daniel(김영준)입니다. Kanana-o는 텍스트뿐 아니라 이미지와 음성을 함께 이해하고, 음성으로도 답할 수 있는 카카오의 자체 옴니모달 AI 모델입니다. 저희는 2025년 5월 옴니모달 AI 모델 개발기를 국내 최초로 공개한 데 이어..."
+3e17ccb29dac81906c81,indieblog,"AI 인프라 구축, 사내 데이터를 전부 연결하고도 실패하는 이유", ,AI가 회사의 데이터를 읽는 것 vs 회사의 일을 이해하는 것은 어떻게 다를까
+610a1ab6131342ac85d2,hnko,AI로 실제 픽셀 아트 게임을 만드는 방법, ,"📝 픽셀 아트를 좋아하고 AI로 게임을 만들지만 아직 결과에 만족하지 못하는 제작자를 위한 것입니다. AI 픽셀 게임이 슬롭처럼 보이는 이유 픽셀 아트는 의도적으로 작은 그리드에 만들어진 그림으로, 각 픽셀은 작은 색상 세트로 의도적으로 배치됩니다. 이 중 어느 것도 AI가 좋은 픽셀 아트를 만들 수 없다는 의미는 아닙니다. 🔤 Original: How to Make Real Pixel Art Games with AI 🔗 Read more: https://mopan.ai/blog/how-to-ma"
+a6a7ebfb165d23f26384,indieblog,[네이버 부스트캠프] 10/28 회고, ,"회고를 작성한지 꽤 오랜 시간이 지났다 직전 회고가 9/7이니 약 50일 만에 회고를 작성한다 어느 순간부터 그저 앞만 보고 달려가기 바빴던거 같다 뭔가 깊이 있는 고민이나 시도를 통해서 성장하기보다는 당장 눈앞의 미션을 쳐내는데 급급했다 그러다 번아웃이 오기도 했고, 그때 쯤부터 회고를 작성하지 않았다 매일 똑같은 말만 적게 되면서 크게 의미를 느끼지 못…"
+47e4986b01e77ebc9ebe,techblogposts|indieblog,누구나 만들 수 있는 데이터 모니터링 시스템 구축기, ,"안녕하세요, 데이터가치화팀 레오(Leo.park)예요. 오늘은 데이터 품질이 무엇이고 왜 챙기기 어려운지, 모니터링 시스템을 어떻게 구축했는지, 더 나아가 에이전트를 활용해 쉽게 모니터링을 만들 수 있게 한 과정을 소개해 보려고 해요. 데이터 모니터링을 어떻게 시작해야 할지 고민 중이라면 도움이 될 거라고 생각해요. 지난 9월, iOS 앱 새 버전의 행동…"
+54c34293906ccea5624b,hnko,AI 공격 도구가 기술 부채에 대한 마진 콜을 하고 있습니다., ,"📝 보안 전문가들은 이러한 공격 플랫폼이 침입을 간소화하고 가속화하는 데 도움이 되며 사이버 범죄자들이 새로운 ""제로 데이"" 취약점을 악용하는 것이 아니라 조직이 정보 보안 뼈대를 어디에 묻어 뒀는지 신속하게 찾아냄으로써 만연한 성공을 거두고 있다고 경고합니다. "" 정보 보안 용어 중 ""기술 부채""라는 문구가 있는데, 이는 이러한 자율 공격 플랫폼이 현재 큰 성공을 거두고 있는 이유를 적절하게 설명합니다. ""O 없이 이러한 공격을 수행하는 사람들이 많이 있습니다. 🔤 Original: AI att"
+655dfb08450052838c3f,indieblog,Qwen4 35B 로컬 — Ollama(올라마) 실행법 · Claude 코딩 비교, ,"@import url(""https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css""); .pw-post.pw-post.pw-post :where(div),.pw-post.pw-post.pw-post :whe…"
+27bb06d063a8fe8221c6,geeknews,"Mistral AI CEO, Anthropic의 LLM 사전학습 연구 지원 제한에 “남에게 배운 걸 갚는 방식치곤 별로다”", ,Mistral AI 공동 창업자 겸 CEO인 Arthur Mensch가 차기 Claude Opus부터 LLM 사전학습 연구 요청 을 차단하겠다는 Anthropic의 방침을 비판함 차단 대상에는 모델 크기와 무관하게 Mensch가 공동 집필한 Chinchilla 논문 이 다룬 스케일링 연구도 포함됨 Anthropic은 같은 연산량으로 더 강력한 모델을 만드는 알고리즘을 Claude가 쉽게 찾아내면 위험한 AI의 확산이 빨라질 수 있다고 설명함 Anthropic의 내부 연구용 모델에는 같은 제한을 적
+93d2346134fed8224893,autoherald,"전기차 생산 확대 발목 잡는 배터리, 테슬라 4680 개발 책임자도 퇴사", ,
+bd8afd751f48ae7e703b,aitimes,"테슬라 'FSD', EU 27개국 출시 길 열려...내년 1월 최종 승인", ,
+c19c9466f5128c54193b,aitimes,"미드저니, 'V9' 출시...이미지 생성에 '추론 모드' 본격 도입", ,
+0a00d8d6005336a7ba31,irobotnews,"현대모비스, 보스턴 다이내믹스에 로봇 액추에이터 공급 시작… CES 2027서 '핸드 그리퍼' 공개", ,
+d14131330ed81504bce3,irobotnews,"에이딘로보틱스, 英 UCL과 지능형 산업현장 점검 로봇 국제공동연구", ,
+f5542c2e9245b895b4c0,aitimes,"해남, 논 필지별 기상재해·병해충 예측 관제시스템 구축…AI 상담도 도입", ,
+f080574a7aaabe778fdc,techm,"""5000만 카톡 이용자 AI로""...카카오 컨소시엄, 모두의 AI '톡톡박사' 출격", ,
+8cbc05287674381c9aa4,autoherald,"출범 5년 만에 누적 100만 대…지커, 르노와 손잡고 남미 시장 공략 가속", ,
+331228d1eff0260ce913,etnews-sw,박효대 에스넷 회장 “GPU·AI 인프라 수주 1600억원 돌파...AI 운영·관리로 사업 확장”, ,
+802262f063dafa1732f3,aitimes,"AI 에이전트의 흔한 거짓말은 ""완료했습니다""...일상 업무 성공률 최고 52%", ,
+a9d5b06e8de34e2fd54d,etnews-sw|etnews-ai,"서울시, 과장급 승진인사 단행…35명 4급 승진", ,
+43c0fd625aab0287c9ce,dailysecu,"AI스페라, 사이버 위협 인텔리전스 기술력으로 과기정통부 장관 표창 수상", ,
+2789b9809b7778834789,aitimes,'그록' 이용자 사망으로 머스크 피소...도박 중독·안전장치 쟁점, ,
+0101ac656c3f36858b91,aitimes,"메타, 개인 AI끼리 연결하는 '뮤즈 네트워크' 출시...AI 간 상거래도 구상", ,
+1fa7a1877526e52e02d9,dailysecu,"개인정보 유출 사고 10건 중 7건에 ‘이름’ 포함…엘세븐시큐리티, 이름·주소 탐지·차단 기능 강화", ,
+6d46d54d63e07cd3b6e3,etnews-it,NHN링크 “부정예매 막는다”…암표 대응 공로 대통령 표창, ,
+0a613d68774f954e0803,zdnet,"LG이노텍, FC-BGA에 3조원 추가투자…서버용 겨냥",LG이노텍 반도체 기판 투자 FC-BGA 서버 AI 반도체ㆍ디스플레이 ,
+4505e04132b1a77ecca7,dailysecu,랜섬웨어보다 무서운 데이터 파괴 공격…이스라엘 기업 노린 ‘랜드리퍼’, ,
+fc7e1ace1af3ff5404c2,zdnet,"고대 정보보호대학원, 5개 기업과 개인정보 보호·활용 전문인력 양성 협약",고려대학교 정보보호대학원 보안/해킹 ,
+c9df3df00b0c310fcc8f,autoherald,"기아, 더 기아 PV5 카고 하이루프 계약 개시 '향상된 비즈니스 편의성'", ,
+97cf87db08310e2b75cf,etnews-security,AI 해킹에 산업시설 비상…“보안 모니터링 10% 미만”, ,
+18efcfe5eca018f09cbf,dailysecu,"SGA솔루션즈, 성평등가족부 ‘가족친화인증’ 획득", ,
+edff382525c675c9b28a,dailysecu,"정부, AI 해킹 확산에 범정부 사이버보안 종합대책 발표…해커 무력화·처벌 강화·상시 능동 방어 추진", ,
+c907017ec625e137b66d,autoherald,"'2세대 E-클러치' 혼다, CB500 SUPER FOUR·CBR500R FOUR 국내 출시", ,
+d173696e63cd24113ac4,techm,"엔씨, 伊 리워드 플랫폼 '스크램블리' 인수...""캐주얼 게임 사업 기반 확장""", ,
+3515bc3d05cbe6e90660,dailysecu,"누리랩, ‘미노스 클라우드 매니저’ 출시…데이터 탈취형 랜섬웨어 대응 강화", ,
+3dbefe3891f4b1a2583f,etnews-mobility,"[사설] 로보택시, 데이터주권 지켜야 한다", ,
+c83721ed7b120d23d978,irobotnews,"우리나라 청소년 로봇 대표팀, 'WRO 2026' 결승전서 세계 향한 도전 펼쳐", ,
+0d5b0abf9cd360c3c56d,etnews-mobility,"현대차 공식 팬덤 '현대모터클럽', 충남 금산 오항리서 나눔 활동", ,
+393ef93e9c2d6bdf632c,etnews-mobility,"지커 코리아, 부산 신세계 센텀시티서 '지커 7X' 팝업스토어 운영", ,
+5b25c79821d18dbcef94,dailysecu,[단독] 다크웹에 '국내 대형 물류 운송 기업 배송정보 1천만건 판매’ 게시물 등장…진위 여부 파악 필요, ,
+ab4340a5d3fa56590e3b,etnews-security,"[2026 우수 정보보호 기술 성과]정부가 인정한 보안기술, 금융·제조·공공으로 확산", ,
+d79e79306a7570e7bf24,autoherald,자동차 안전도 평가 의외의 결과 '볼보 EX30·토요타 RAV4' 별★ 최하 등급, ,
+f984811e3583226bb6f5,etnews-it,"카카오게임즈, '드래곤 플라이트 키우기' 퍼블리싱 계약... 내년 글로벌 출시", ,
+ade6cae873a625eef3cc,irobotnews,"中 유니트리, 휴머노이드 로봇 스킬 라이브러리 공개", ,
+b8ff80dd370cb87af191,zdnet,"업무 자동화는 옛말…달파 ""AI, 기업 경영 판단까지 돕는다""",AI ACC26 달파 에이전트 RSI 컴퓨팅 ,
+83e9a15ee2c9bf0462be,techm,"펄어비스 '도깨비', 5년만에 깨어났다...오는 16일 정식 게임 플레이 영상 공개", ,
+3d917a3816de44314382,techm,"한진, 2027년 정기 임원 인사...경영 전문성·준법경영 강화", ,
+d92d641ff77d3a743966,aitimes,"과기정통부, SKB 분할 조건부 인가…AI 인프라 기업 'SK호라이즌' 내년 2월 출범", ,
+06b104427a3ba2fa11f7,autoherald,"떨어트린 부품 줍고 스스로 분류까지... 로봇 아틀라스, 이제 '눈치'까지 생겼다", ,
+87dbb51ab1b0b2fd5e16,awesome|mer-blog,"옛날 망한회사 이야기 (feat 엔비디아, IBM, 코어위브, 아이텔)",피드메이커4기(경제),"주말이라 가벼운 내용입니다. 1. 1960년대에 컴퓨터는 기업들에게도 아주 비싼 물건이었음. 2. 당시 컴퓨터 시장을 주도하고 있던 IBM은 컴퓨터를 쉽게 팔기위해 매달 사용료를 받으며 컴퓨터를 빌려주는 것을 시작함. 3. 1967년 12월, 미국 샌프란시스코에 아이텔(Itel)이라는 회사가 만들어짐. 4. 창업자인 피터 레드필드와 게리 프리드먼은 IBM 컴퓨터를 빌려주는 사업에 뛰어들었음. 5. 은행에서 돈을 빌려 IBM 컴퓨터를 구입한 뒤, 컴퓨터가 필요한 기업에 빌려주는 사업이었음. 6. 1"
+b4b2194ffba72f732163,richnote-blog,주택시장 혼조세에 투자방향을 생각하다,오윤섭의 부자노트 ,
+b8f3eccbf92c817840b5,mer-blog,국민연금은 코스피 얼마부터 국장을 본격적으로 살 수 있을까?,피드메이커4기(경제) ,
+0db699b66abce1786f58,richnote-blog,추석 이후 대기 매수자들을 위한 조언,오윤섭의 부자노트 ,
+ca549b177b90e8edbd3f,awesome|mer-blog,"네타냐후의 역전과 아이젠코트 재역전, 흥미로운 이스라엘 총리선출",경제/주식/국제정세/사회 ,"이스라엘 정권이 바뀌었습니다. 생각보다 흥미있었던 총리선출 과정과 아이젠코트가 어떤 인물인지, 중동에 어떤 변화가 생길지 등을 정리해 봅니다. 1. 2026년 12월 10일(현지시간), 이스라엘 의회에서 새로운 정부를 출범시키기 위한 신임투표가 진행됨. 2. 네타냐후는 마지막 순간까지 아이젠코트 정부 출범을 저지하기 위해 움직였음. 3. 이스라엘 의회는 크네세트(Knesset)라고 부르며, 전체 의석은 120석임. 4. 안정적인 정부 운영을 위해서는 과반인 61석을 확보해야 하지만, 정부를 출범시"
+f6dbed0870dd879c36bf,mer-blog,"일론 머스크는 디폴트라 했고, 소프트뱅크는 아니라고 부인한 것은?",피드메이커4기(경제) ,
+f006b75c2b9503b46227,jackpasi-blog,신고가 터지는 매도물건보니 매수자도 생각나고 임차인도 생각나고,부동산 실전스킬 ,
+8282526d28d4e987e256,mer-blog,스페이스X의 도전은 성공할 수 있을까? A/S,피드메이커4기(경제) ,
+3defda132f229150cc65,jackpasi-blog,트리마제로 40억 시세차익 낸 서강준이 선택한 상지리츠빌카일룸,★★ 부동산뉴스 인사이트 ★★ ,
+7db55f6ee736185984db,jackpasi-blog,서울 중저가 아파트도 내년 반토막 날 거라고 예상한 분이 있네요,★★ 부동산뉴스 인사이트 ★★ ,
+9c09e7c3e3d2ed2d4df5,jackpasi-blog,7500에 산 농지를 100주고 판 착한 마음씨의 정정옥 성평등비서관,★★ 부동산뉴스 인사이트 ★★ ,
+4d37d3d79a8b61ae5e28,jackpasi-blog,처음 받아본 법원과 공소청의 상법 위반 과태료로 기분이 찝찝함,부동산 실전스킬 ,
+312409442cbcefe99b27,awesome|mer-blog,정년을 65세까지 연장하면 무슨 일이 생길까? (feat. 일본의 경험),피드메이커4기(경제),"정년을 65세까지 연장하는 법안이 발의되어서, 상황을 정리해 봅니다. 1. 1998년, 한국은 국민연금을 받기 시작하는 나이를 단계적으로 늦추기로 함. 2. 평균수명은 길어지고 아이들은 적게 태어나면서, 연금을 받을 사람은 늘어나는데 보험료를 낼 사람은 상대적으로 줄어들기 때문임. 3. 1952년생까지는 60세부터 국민연금을 받을 수 있었지만, 이후 출생자들은 연금을 받기 시작하는 나이가 최대 65세까지 늦어지게 됨. 4. 연금을 늦게 주기로 하니 다른 문제가 생김. 5. 회사에서 60세에 퇴직하"
+02826e04cb275daacf6c,mer-blog,"무 이야기 (feat 우장춘 박사, 씨없는 수박, 가을 무, 월동 무)",건강/의학/맛집/일상/역사등 ,
+29107551473e5eb5a683,awesome|mer-blog,연준과 재무부의 돈풀기 합동작전이?,피드메이커4기(경제),"연준이 다시 돈을 푸는 이유가 뭘까? (fea.. : 네이버블로그 얼마 전 연준이 금리를 올리면서 돈을 풀기 시작했다는 글을 올렸습니다. 베센트 미국 재무장관이 하는 일과 연준이 하는 일을 연결해 보면 재미있는 그림이 나옵니다. 미국 국채 구하기 합동작전이 시작된 게 아니냐는 말이 나오는 이유를 정리해 봅니다. 1. 미국 정부는 세금으로 들어오는 돈보다 쓰는 돈이 많으면 국채를 발행해서 부족한 돈을 채움. 2. 미국 재무부가 국채를 발행할 때 고민하는 것 중 하나가 ""돈을 얼마 동안 빌릴 것인가"""
+6f67bf7d8b1a48436cde,jackpasi-blog,김어준 인정할 건 해야죠 딴지그룹 매출 455억 아현동 땅 145억 매입,★★ 부동산뉴스 인사이트 ★★ ,
+fd8d02b329284bccef8d,mer-blog,일본 엔화가 요즘 왜 이럴까?,피드메이커4기(경제) ,
+4f80de0f1b741baeb6d5,mer-blog,"올겨울, 난방비 폭탄 고지서가 날아올까? (feat 천연가스 시장 근황)",피드메이커4기(경제) ,
+be8bd24f224a3d2ef32d,babybear-blog,투자지침서 특별판 발송 (최종판),공지 사항 ,
+8a31fa9b044212ad13d6,mer-blog,오픈AI 매출 쇼크의 비밀,피드메이커4기(경제) ,
+214ddc83af2e80c1d255,jackpasi-blog,투자금 500만 원으로 연간 월세 500만 원 받을 수 있는 방법,,
+bdf3f6fbaf32e12fa59a,mer-blog,날씨가 갑자기 추워졌다. 조심해야하는 행동은?,건강/의학/맛집/일상/역사등 ,
+cb4739f38c28de70aac6,mer-blog,"맛있는 감자 이야기 (feat 수미, 남작, 두백, 감자찜, 감자튀김)",,
+3fa82b5e3fd2123d3b09,mer-blog,미국 정부와 빅테크 8개사가 동시에 움직였다. 무슨 일이 일어났나?,피드메이커4기(경제) ,
+49165287ec6308d57397,mer-blog,올해는 산타랠리가 올까?,피드메이커4기(경제) ,
+bca9efb09631fc4fcd92,mer-blog,"지금 우리 국장은? (feat 국민연금, 자사주, 홍라희 이재용 증여)",피드메이커4기(경제) ,
+107c372fc29e53b5d3b9,mer-blog,"대한항공 vs 호반, 경영권 전쟁이 시작되나?",피드메이커4기(경제) ,
+4143c43bfc88f6311f86,mer-blog,이스라엘 총선 출구조사 결과가 나왔다. 네타냐후의 운명은?,경제/주식/국제정세/사회 ,
+5dfdd8133970711f3d3e,awesome|mer-blog,"부산 커피 이야기 (feat 마리포사,모모스, 가미)",건강/의학/맛집/일상/역사등,"피클 이야기 : 네이버 블로그 피클 이야기 중간에 식당 하나를 다음과 같이 언급했습니다. 한국에서 서양 음식 옆에 새콤한 절임을 붙이는 습관은 1960년대부터 퍼진 경양식집에서 시작되었다. 얇게 편 돈가스에 수프와 빵, 그리고 단무지나 김치가 곁들여졌다. 부산에는 부전시장의 가미에 가면 비슷한 느낌을 받을 수 있다. 8천원을 받는 돈까스 정식도 나쁘지 않지만, 찹스테이크와 맥주를 시키면 추억의 맛을 느낄수 있다. . 직접 내려주는 핸드드립 커피도 그냥 준다. ---------------------"
+9f7e5648058c5dd07a09,jackpasi-blog,수십수백 채 오피 투자자에 큰 룰체인지 등장 LH가 HUG로 변경,오피스텔 ,
+cf4443d7ea70c9936977,mer-blog,오늘 미장에 무슨 일이 일어났나?,피드메이커4기(경제) ,
+a4bc8806b4f0a3e564f5,mer-blog,"한국 자주포가 미군을 만족시킨 비밀(feat 한화, K9)",피드메이커4기(경제) ,
+ac9c23150c415892fdd4,jackpasi-blog,HUG가 일하고 있네요 전세보증 사전심사로 보험 가입됩니다,부동산 실전스킬 ,
+7f81f62f5c717e4cf774,mer-blog,9월 CPI가 발표되었다. 결과를 뜯어보자,피드메이커4기(경제) ,
+dae03347c7d95fea4d29,mer-blog,한국인이 약 사러 일본까지 가는 이유?(feat 마운자로 가격의 실체),건강/의학/맛집/일상/역사등 ,
+d38aac774c6550272811,jackpasi-blog,공시지가만 360억짜리 땅인데 뭔 청년안심주택 사업을 한다고 해서,★★ 부동산뉴스 인사이트 ★★ ,
+097f2b52b1d2241d591e,jackpasi-blog,대부업체 4곳 채권최고액 238억 잡아 한남더힐 190억원 산 옥주현,★★ 부동산뉴스 인사이트 ★★ ,
+59ea0c509a5ff184c522,mer-blog,10월 20일 국장의 엘리스 상장 쇼크가 뭐지?,피드메이커4기(경제) ,
+a6c906dc276bef48fe42,mer-blog,오늘 나온 앤트로픽 상장 신고서 뜯어보기,피드메이커4기(경제) ,
+ba3ef69087cebe311c4c,mer-blog,어느새 방어철이 다가오고 있다.,건강/의학/맛집/일상/역사등 ,
+1461254e78c9fbc1cf8b,fnnews-stock,"바이오포트, 발행주식 4.4% 소각한다…연말 현금배당도 추진",증권|코스닥 ,
+5cdcff56dd7cd2797386,ajunews-investment,"AI로 불법금융 잡는다…금감원, 위법 의심 영상 8000건 적발", ,
+eef0f31f8a4d0a4488ca,etoday-market,현대차증권도 해킹 피해⋯고객 1만9000명 개인정보 유출,일반 ,
+7f400e5142381a7fd73a,newsis-economy,"포스코이앤씨 '더샵' 홈페이지 개인정보 유출…""해킹 의심""", ,
+47c2ecbfbe212f2171ef,hankyung-realestate,"서울시, 건축안전 유공자 20명 표창", ,
+030f14cba469654f411d,fnnews-stock,"미래에셋운용 ""내년 성장주·인컴 자산 균형 투자 필요""",증권|증권일반 ,
+395819c809f399c47c0c,ajunews-investment,美 사흘째 상승인데 산타랠리 요원한 韓 증시…25일 휴장 앞두고 반등할까, ,
+c98e9458b75c22295a57,ajunews-investment,"금융보안원, 중소금융사 380곳 보안 지원", ,
+161b5a6cdd551048d31f,etoday-realestate,서울 단독주택 공시가 5%대 상승⋯성수·송파 20억대도 보유세 1000만원 넘나 [2027 표준 공시가격] [종합],정책 ,
+818a9f5198b460f914b9,hankyung-finance,쪼그라든 대주주 의결권…국민연금 입김 더 세질 수도, ,
+2ee38f6994f243890f17,hankyung-finance,건설업 꺾이면 내수 못 살리는데…정부는 지원 대신 규제 늘렸다, ,
+611c194f8305d5fe2e80,fnnews-stock,토큰화 첫발도 못 뗀 韓… 크립토-월가 '합종연횡' 하는 美,증권|증권일반 ,
+720b2c039cf41bbc044a,newsis-finance,"스틱인베스트먼트, 육가공 전문기업 에쓰푸드에 700억 투자", ,
+19c1e239d3d720c1b771,etoday-realestate,40년 넘은 송파미성아파트 재건축⋯층수도 가구 수도 두 배로,정책 ,
+a68476f63f679a545338,hankyung-economy,"현대차그룹, '기술통' 임원 대거 발탁…삼성 출신 IT전문가 영입", ,
+f66225b2543dba2dfaec,hankyung-realestate,"""공공기관, 지방 거점도시로 옮겨야 일자리 생겨""", ,
+71487468e4af1a824f7c,mk-stock,"韓, 5년간 미국주식 284조원 쓸어담아…조세피난처 빼면 세계1위",증권 ,
+0e70494e23b855eb1e4c,hankyung-finance,오늘의 프리미엄9 콘텐츠 다이제스트(12월 16일), ,
+9d89d193ccc3fddb3c85,newsis-finance,"JW중외, '보팡글루타이드' 제2형 당뇨 3상 승인", ,
+4c457bc37a82a4a72c94,fnnews-stock,"가입자가 직접 굴리는 DC형·IRP, 주식형 비중 40%로 껑충 [퇴직연금 지각변동]",증권|증권일반 ,
+c16d2ee9889d3463230e,hankyung-finance,"“삼성전자 결산배당, 작년 11배 '6270원' 가능성”…연말 배당주 '들썩'", ,
+b7c272473be8d4709d2b,fnnews-economy,"인구보건복지협회, 영유아 부모 50명 모집…양육교육·상담 무료 지원",경제|일반경제 ,
+a860f67aca7739008175,ajunews-economy,한은 직원 1500명 청와대 앞 집결…29년 만에 장외투쟁, ,
+2669518e90d7d5486823,fnnews-stock,"""60만전자"" vs ""23만전자""…SK하닉도 105만~380만원, 증권가 전망 '극과 극' 왜",증권|증권일반 ,
+a8fd26c26eceece42123,hankyung-finance,AI 광통신 ETF 강세…반도체·CPU도 '들썩', ,
+570047fdfed4a0c4d65b,etoday-realestate,매물도 영업권도 ‘끼리끼리’⋯법 사각지대 놓인 부동산 중개 담합,일반 ,
+7612d423679563f9c5d4,etoday-market,"증권사들, 해외 토큰화 자산 시장 각축전…'14조 달러' 신시장 겨냥",일반 ,
+1c821088c56a4bddfe97,etoday-economy,"한·중 경제협력, 상품서 서비스로⋯""선도 협력사업 발굴해야""",정책 ,
+e6abe8fddaee951db169,etoday-realestate,"국토안전관리원, 공공건축물 그린리모델링 의무화 대비 기술지원",일반 ,
+c9532d7d65404bd9ca15,etoday-economy,"세계 최대 헤지펀드사, KIC 포럼서 ""불확실성 속 유연한 자산배분 중요""",일반 ,
+02c44f977155fcc124d9,newsis-economy,美반도체에 中로봇 '맞불'…미·중 AI 패권 전선 확대, ,
+3bccdfe4592b1ffe67b5,mk-realestate,경비·청소비는 작은 단지가 더 냈다…난방비는 대단지가 비싸,부동산 ,
+5ca02ab3bba9cb62d534,fnnews-realestate,"강남구, 논현동현 조합설립인가 4일 만에 처리…추진위 승인 8개월 만",부동산|부동산일반 ,
+a8f494e4687362087731,etoday-economy,"한은, '파편화된 혁신도시 탈피' 제언했는데⋯정부 ""지방이전하라는 거네""",일반 ,
+9c19424db3d628397d67,etoday-economy,"조선업 노사정 '산업안전 공동선언식' 취소⋯""현장 의견 더 담아 보완""",정책 ,
+4294b1e7433b36d77dc4,mk-stock,역대급 실적 소식에 주식 샀더니 주가는 ‘뚝뚝’…“도대체 이유가 뭐죠?”,증권 ,
+516b4641571865a37304,hankyung-economy,"이규호 코오롱 회장, '오너 4세 경영' 개막", ,
+61d0dc67ee12e8590d7e,hankyung-realestate,판커진 도시정비 시장…64조원 중 '빅3'가 절반 차지, ,
+23b25f83be04cf362800,fnnews-economy,"축평원, 안전경영 점검… 낙상사고 등 15% 감소",경제|일반경제 ,
+2c3f3ae82138f379003d,hnko,UTM 5는 Apple 가상화에 스냅샷과 일회용 VM을 제공합니다., ,📝 1은 새로운 Apple Core OpenGL 백엔드에서 지원됩니다(macOS만 해당). macOS 및 iOS 26의 QEMU VM 및 macOS 27의 Apple Virtualization VM과 함께 작동합니다. (macOS) Apple CoreGL 백엔드는 Vulkan 또는 DirectX를 지원하지 않습니다. 🔤 Original: UTM 5 brings snapshots and disposable VMs to Apple Virtualization 🔗 Read more: https://git
+965dccbbfa0bdfa2d2fa,velopers,[채널톡] gVisor 탓인 줄 알았습니다, ,GKE와 EKS에서 gVisor 샌드박스를 운영하며 지연·스냅샷·파일 오류의 원인을 분리해 분석했습니다. NFS 캐시와 파일 저장 방식을 조정하고 EKS 직접 운영의 보안·설정 관리 기준을 정리했습니다.
+b904d9583c5e20cfd91a,geeknews,Tell HN: Anthropic이 개발자를 영원히 필요로 하진 않는다, ,"지난 한 주 동안 Anthropic이 Claude 5.6의 사전학습 연구 용도를 제한 한 데 반발해 많은 개발자가 구독을 해지하고 경쟁 서비스로 갈아타며 Anthropic을 압박하려 하고 있음 하지만 한 가지 짚고 넘어가야 할 점은 개발자가 Anthropic의 최종 목표는 아니라는 것 임 현재 개발자가 고객의 상당 부분을 차지하지만, Dwarkesh Patel이 Anthropic과 OpenAI는 비밀리에 사용하는 내부 모델을 공개해야 한다 에서 표현했듯 이들은 재귀적 자기 개선(RSI)을 추구하면"
+de282a826c3dd926fdfa,indieblog,머신 속도의 계정 탈취에 대비해 클라우드를 강화하기 위한 실용적인 단계, ,"*이 콘텐츠는 AI 번역 도구를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역에는 오류나 누락이 포함될 수 있습니다. 정확한 정보는 영문 원본 을 참고해 주시기 바랍니다. 자율 시스템은 위협 경제학을 바꾸고 클라우드 방어를 재편하고 있습니다. 오늘날 이러한 변화는 기업의 클라우드 및 SaaS 환경 전반에서 발생하는 계정 탈취(A…"
+bfaf3b52de9fa42237e2,velopers,[아정당] Amplify Preview를 PR 단위로 되살리기, ,"Amplify에서 사라진 Preview를 Argo CD ApplicationSet으로 PR 단위로 재구축했습니다. 빌드 게이트와 태그 규칙, DNS·정리 정책의 운영 과제를 설명합니다."
+6777daf430774ae04292,hnko,영국 웹 아카이브: 무대 뒤에서 계속되는 작업, ,📝 영국 웹 아카이브: 뒤에서 계속되는 작업 최근의 어려움에도 불구하고 영국 웹 아카이브 팀은 국가의 온라인 유산을 보호하는 데 전념하고 있습니다. 우리는 2026년 중반에 영국 웹 아카이브를 복원하기를 희망하고 있습니다. 🔤 Original: The UK Web Archive: continuing our work behind the scenes 🔗 Read more: https://www.bl.uk/stories/blogs/posts/the-uk-web-archive-continuing-our-
+12aba15974a734489509,geeknews,"Anthropic의 새 언어 Rattle, 코드 출처를 추적해 보니 70%가 오픈소스에서 왔다", ,"Gary Gitton은 Anthropic의 Rattle 저장소 1,328만 줄 중 70.3% 를 오픈소스 이식분 52.0%와 기존 설계 및 형식 명세를 재구현한 18.3%로 분류 새 컴파일러 아키텍처는 전체의 약 5.8%인 77만 3천 줄로, 이 수치에는 Anthropic이 새로 생성한 증명과 테스트, 문서 395만 줄(29.7%)이 포함되지 않음 Lean 4 수학 라이브러리 Mathlib4의 번역과 이식 관련 자료 661만 줄을 제외하면 나머지 저장소의 59.2% 가 새로 생성한 증명과 테스트,"
+7c239928cb252052757b,geeknews,Blood - 네이티브 코드와 WebAssembly로 컴파일되는 시스템 프로그래밍 언어, ,"Blood 는 가비지 컬렉터나 수명 매개변수 없이 컴파일 시점에 메모리 소유권을 검사하는 시스템 프로그래밍 언어 함수가 사용하는 파일 시스템이나 시계 같은 서비스를 명시하면 컴파일러가 호출 대상을 결정하며, 테스트에서는 다른 구현으로 교체할 수 있음 이전 검사 결과를 재사용하는 증분 검사 로 Blood 자체 코드 360만 줄에서 컴파일러 함수 한 줄을 수정한 뒤 검사하는 데 약 0.2초가 걸림 자체 벤치마크에서 WebAssembly 모듈의 gzip 압축 후 크기가 Rust 버전보다 25~27% 작"
+faad6bb7cba9e599b521,geeknews,"UTM 5, macOS 27의 Apple Virtualization에서 스냅샷과 일회용 VM 지원", ,"UTM 5에서는 macOS 27의 Apple Virtualization으로 실행하는 가상 머신(VM)의 상태를 스냅샷 으로 저장하고 나중에 그 시점으로 되돌릴 수 있음 같은 환경에서 변경 사항을 저장하지 않고 실행 하는 옵션을 선택하면 VM을 종료할 때 해당 세션의 변경 사항을 버릴 수 있음 QEMU 기반 VM은 macOS와 iOS에서 스냅샷을 지원하며, iOS에서는 26 이상이 필요함 macOS에서는 스크립트로 스냅샷을 관리할 수 있고, 명령줄 도구 utmctl 에도 snapshot 과 disc"
+3eacec4bc83a1474aada,hnko,대상 모델 압축으로 인해 계산 승수 발생, ,"📝 이 게시물에서는 훈련된 모델을 선택된 목표(더 적은 매개변수, 더 적은 메모리, 더 빠른 디코딩)로 축소하는 동시에 성능을 유지하는 압축에 이를 사용합니다. 그 결과 더 적은 메모리가 필요하고, 더 빠르게 디코딩되며, 더 작은 NVLink 도메인에 더 많은 기능을 제공하는 모델이 탄생합니다. 간단한 실험에서 훈련된 변환기를 약 300,000개의 매개변수 중 더 작은 하나로 증류하면 3점만 얻었습니다. 🔤 Original: Targeted model compression leads to comp"
+02db8e6a0e882469a0c7,velopers,[KT 클라우드] [인사이트] 독파모 모델을 사내 업무에 적용하는 3가지 방식, ,"독파모를 종량제 API, 전용 서빙, 도메인 파인튜닝으로 적용하는 방식을 정리했습니다. LLM 성능뿐 아니라 데이터 소재지와 규제 요건에 따른 서빙 위치를 강조했습니다."
+ca08cb12a99449b2116d,velopers,[KT 클라우드] [분석] GatewayClass 본격 비교: NGINX vs. Istio vs. Envoy Gateway, ,"NGINX Gateway Fabric, Envoy Gateway, Istio Gateway의 데이터 플레인과 설정 전파 방식을 비교했습니다. 트래픽 특성, 변경 빈도, 서비스 메시 도입 여부에 따른 선택 기준을 정리했습니다."
+f335b55c48f998cc7150,geeknews,Dexter-1 - AI 에이전트의 마우스 조작을 전담하는 8억 파라미터 모델, ,"상위 언어 모델이 할 일을 정하면 실시간 화면을 보며 커서를 움직여 클릭, 드래그, 스크롤을 수행하는 Vision-Language-Action(VLA) 모델 마우스 조작을 텍스트 형태의 도구 호출로 생성하는 과정 없이 다음 커서 위치와 마우스 동작을 직접 예측 현재 화면과 커서 주변의 확대 이미지, 최근 2초간의 마우스 조작 이력 등을 입력으로 사용 한 번의 예측을 33ms 간격의 마우스 상태 4개로 변환하며, GPU와 네트워크가 충분히 빠르면 약 133ms마다 다음 동작을 예측 GPT-6.2 S"
+4a827bcadd8a6edf0138,hnko,Cloudflare의 Responsible AI 페이지에서 데이터에 대해 LLM을 교육하지 않는다는 메시지가 더 이상 표시되지 않습니다., ,📝 org/web/20261208220914/https://www. com/trust-hub/responsible-ai/12월 15일까지(다음 아카이브. com/trust-hub/responsible-ai/현재 고객 데이터에 대해 어떤 LLM을 교육하고 있는지 아는 사람이 있습니까? 🔤 Original: Cloudflare's Responsible AI page stops saying they don't train LLMs on your data 🔗 Read more: https://news.yc
+232e7cf5b1ff734af789,hnko,쓰라린 교훈은 아직도 우리에게 남아있다, ,📝 250(2026년 4월)Anthropic · Opus 4. 259(2026년 4월)Anthropic · Opus 4. 238(2026년 8월)Anthropic · Opus 5. 🔤 Original: The bitter lesson is still upon us 🔗 Read more: https://plicara.ai/essays/bitter-lesson-still-upon-us/
+55cf81027d1b9bd4a389,geeknews,Anthropic의 암호학 연구 노트 - MIT 또는 CC0 1.0으로 공개, ,"Anthropic이 암호학 연구 과정에서 작성한 초안과 구상 중인 아이디어를 crypto-notes 저장소에 공개 아직 다듬지 않은 아이디어를 공유해 암호학 분야의 논의를 활성화하는 것이 목적 별도 명시가 없는 한 어떤 보증도 없이 작성된 상태 그대로 제공 MIT 또는 CC0 1.0 중 하나를 선택해 이용할 수 있으며, 제3자 자료는 기존 라이선스 유지 저장소에서 풀 리퀘스트와 이슈는 받지 않음 공개 목적과 범위 crypto-notes 는 암호학 연구와 관련된 메모 초안과 구상 단계의 아이디어를"
+77e0dab604d00e6f6384,hnko,Neon 대 Opus: 벤치마크가 알 수 없는 것을 측정했습니다., ,📝 Gemini 4 Neon 및 Opus 5. 4%사용자 수정이 있는 세션-7. 그 표현으로 두 모델 모두 먼저 묻습니다. 🔤 Original: Neon vs. Opus: we measured what benchmarks can't tell you 🔗 Read more: https://devin.ai/blog/neon-vs-opus
+7675c8d1c5bb6296880e,geeknews,Show GN: 포토제니(PhotoJeni) - 각자의 휴대폰에서 함께 찍는 네컷 사진, ,"두 사람이 각자의 휴대폰에서 한 화면에 모여 네컷 사진을 찍을 수 있도록 만든 웹 서비스입니다. 초대 링크를 보내면 서로 다른 공간에서도 함께 포즈를 맞추고 사진을 찍을 수 있으며, 완성된 네컷 사진은 각자 저장할 수 있습니다. 앱 설치 및 회원가입 없이 이용 컬러·흑백 및 프레임 선택 배경 제거와 합성은 각자 기기에서 처리 사진과 영상은 서버에 저장하지 않음 마이크 사용하지 않음 혼자 테스트하실 때는 휴대폰 두 대로 이용하실 수 있습니다. 현재 무료 오픈 베타로 운영 중이며, 하루 이용 횟수에"
+b98bf01a178e31c5ef9e,indieblog,gVisor 탓인 줄 알았습니다, ,Kernel 만들기 (3): GKE에서 시작해 EKS로 옮기며 세션 지연과 파일 오류를 쫒은 과정
+ee68a0c8a7a43327e849,velopers,"[요기요] 요기요의 SRE 알림이, 요알이 개발기", ,"요알이는 AWS 운영 데이터와 모니터링 지표를 연결해 SRE 조사와 비용 점검을 자동화했습니다. Slack 런북과 읽기 전용 AI 에이전트로 장애 단서를 제공하고, 담당자가 최종 판단합니다."
+ddebeb8309df6b3ed561,geeknews,"Cloudflare, Responsible AI 페이지에서 고객 데이터를 LLM 학습에 쓰지 않는다는 문구 삭제", ,"12월 8일 웹 아카이브 에는 “Cloudflare의 차별점은 대규모 언어 모델(LLM)을 직접 학습하지 않아 고객이 자신의 데이터가 LLM 학습에 쓰일까 걱정할 필요가 없다는 점”이라는 문구가 있었음 다음 기록인 12월 15일 웹 아카이브 에서는 해당 문장이 사라짐 Cloudflare가 지금 고객 데이터로 LLM을 학습하고 있다면, 어떤 모델인지 아는 사람이 있나요? …"
+c8379d6d5f8e09895df1,geeknews,Show GN: HypePaper – 논문을 읽고 쓰는 사람을 위한 에이전틱 리서치 도구, ,"하루에도 특정 분야에만 수십 편의 arXiv 논문이 쏟아집니다. AI에 의한 구현과 실험 검증 가속화, 에이전틱 리서치 고도화 때문인지 인기 분야는 하루 평균 수백 편의 논문이 발표되기도 합니다. 불과 3~6개월 전의 탑티어 논문이 금세 옛날 논문처럼 느껴질 정도로 속도가 빨라졌어요. 예전에는 탑티어 학회와 저널에 게재된 논문이 기준이 되었지만, 이제는 동시다발적으로 발표되는 연구가 너무 많아 일일이 챙겨 보기도 어려워졌습니다. 저는 학술 연구를 전문으로 하지는 않지만 연구 환경에서 일하고 있습니"
+eb2f1eaca185a47c07a3,hnko,의사결정 모델을 위한 추론 엔지니어링, ,📝 의사결정 모델 추론 호출의 예 의사결정 모델에 대한 요청은 두 부분으로 구성됩니다. 상태: 모델이 세상의 상태를 이해하는 데 필요한 컨텍스트입니다. 의사결정 모델 아키텍처 모델 임베딩 및 순위 재지정과 마찬가지로 의사결정 모델은 크기가 작은 경향이 있습니다. 의사결정 모델은 레이어를 선택하기 위해 양방향 주의 마스크를 적용합니다. 🔤 Original: Inference Engineering for Decision Models 🔗 Read more: https://www.baseten.co/bl
+2f003fd780ffc974b2af,hnko,"사랑해요, 윌리엄 모리스", ,"📝 그들은 그것이 가짜 골동품이라고 생각합니다. 나는 윌리엄 모리스(William Morris)와 그의 가짜 중세 언어를 좋아합니다. 허니서클(1876), 윌리엄 모리스. 🔤 Original: I love you, William Morris 🔗 Read more: https://www.deadlanguagesociety.com/p/i-love-you-william-morris"
+a32bf933a5a7d4e91d62,geeknews,연차를 이기는 건 의욕이다 - AI 시대의 주니어 엔지니어를 위한 조언, ,"AI로 아이디어를 직접 구현하는 비용이 낮아지면서, 아직 조직에서 영향력이 크지 않은 엔지니어 도 작동하는 시제품으로 아이디어의 가치를 보여줄 수 있게 됨 새로 합류한 사람은 기존 구성원이 익숙해져서 놓친 불편을 발견하거나, 다들 불가능하다고 여긴 일에 의문을 제기하기 유리함 회사가 이루려는 목표를 먼저 파악하고, 성공하면 큰 차이를 만들 아이디어 하나에 집중해 주말 동안 프로토타입을 만들어 볼 것 Anthropic에서는 합류한 지 얼마 안 된 엔지니어 두 명이 주말에 Claude Code의 그래"
+7ebecf649dc9b9efa109,velopers,[농심NDS] AI 에이전트로 유전체 분석 59→14.6시간 | AWS re:Invent 2026 현장스케치, ,AWS re:Invent 세션의 AI 에이전트 기반 유전체 분석 파이프라인 구축·운영 과정을 정리했습니다. 파일럿과 사람 승인 절차로 실행 시간·비용을 최적화한 사례를 소개합니다.
+2e295bafe8ea108a354f,geeknews,일반 Rust 코드로 최적화된 CUDA보다 18% 더 빠르게, ,"VectorWare가 CPU용 Rust 라이브러리 hyalite 를 수정해 NVIDIA GPU 5종에서 스미스 워터먼 알고리즘의 핵심 검색 구간을 측정한 결과, 최적화된 CUDA 라이브러리 CUDASW++ 4.0 보다 처리량이 4~18% 높았음 Rust 스레드 하나를 GPU의 워프 하나 에, SIMD 레인을 워프의 32개 레인에 각각 대응시켜 CPU용 병렬 코드를 GPU에서도 효율적으로 실행 hyalite 에 이식 가능한 SIMD와 CUDASW++의 병렬 검색 방식을 적용하는 데 unsafe 나"
+2e4fe2b88333cf93e559,geeknews,"JetBrains, “기존 IDE는 사라지고 있다” — 차세대 통합 개발 환경 Focus와 IDE CLI 발표", ,"TL;DR 26년간 IDE를 개발해 온 JetBrains가 AI 에이전트 시대에 맞춰 기존 IDE 제품 전략을 전면 재편 모든 프로그래밍 언어, 저장소, AI 에이전트를 하나의 인터페이스에서 관리하는 새로운 IDE JetBrains Focus 를 2027년부터 제공 예정 AI 에이전트가 GUI 없이 JetBrains의 코드 분석 엔진을 직접 사용할 수 있는 IDE CLI 도 개발 중 Netflix가 IntelliJ IDEA의 코드 분석 엔진을 Claude Code 및 Codex에 연결한 실험에서"
+ac00329a4f2ae1d79525,hnko,스카이몰의 IP 주소는 도대체 어떻게 된 걸까요?, ,"📝 엔론의 IP 주소에 무슨 일이 일어났는가? 2016년에는 US Airways로부터 65,536개의 주소를 얻었고 65,536개의 주소를 Sabre로 이전했습니다. 미국인 이적 151. 🔤 Original: What the hell happened to SkyMall's IP addresses? 🔗 Read more: https://quin.fyi/posts/skymall.html"
+c18c3d9a00d607d578d7,geeknews,"AI가 기후에 미치는 악영향, 기존에 알려진 것보다 크다는 연구 결과", ,"AI가 화석연료 채굴 비용을 낮추고 경제 성장과 소비를 촉진하면서 발생하는 간접 배출량 이 데이터센터 전력 소비에 따른 배출량을 넘어설 수 있음 Nature Climate Change에 실린 연구에 따르면 기후 정책이 후퇴하는 최악의 시나리오에서는 향후 15년간 전 세계 온실가스 배출량이 최대 11% 증가 할 수 있지만, 강력한 기후 정책을 시행하면 오히려 감소할 수 있음 미국 일부 데이터센터가 전력망 용량 부족으로 도입하는 저효율 자체 가스 발전기는 전력망에서 전기를 공급받을 때보다 온실가스를"
+13fbd7554e5a71900c19,geeknews,"할리우드를 대표한 터프가이 겸 오스카 수상 감독 클린트 이스트우드, 96세로 별세", ,"뉴욕타임스는 클린트 이스트우드 가 2026년 12월 22일 미국 캘리포니아주 카멀 자택에서 96세로 별세했다고 보도함 TV 서부극의 카우보이로 출발해 〈더티 해리〉와 〈용서받지 못한 자〉의 주연이자 오스카 수상 감독으로 반세기 넘게 할리우드를 대표함 영화 약 40편을 연출하고 그중 여러 편에 직접 주연으로 출연했으며, 90대에도 작품 활동을 이어감 서부 개척지부터 전쟁터와 범죄가 만연한 도시까지, 위협에 맞서는 독립적인 성향의 터프가이와 반영웅을 주로 그려냄 신뢰하는 배우를 기용하고 재촬영을 최소"
+e04f38a477db4d77aa9b,geeknews,"Show GN: ops-harness - 여러 프로젝트를 한곳에서 관리하고, AI 에이전트가 맞는 프로젝트를 찾아 작업을 이어 ...", ,"여러 프로젝트를 폴더 하나(허브)에 등록해 두고 Claude Code나 Codex로 이어서 작업하는 도구입니다. 허브에서 에이전트를 열고 할 일을 말하면, 에이전트가 등록 정보를 보고 맞는 프로젝트를 찾아줍니다. [주요 기능] 세션을 마무리하면 현재 상태, 결정, 작업 기록이 프로젝트 안의 Markdown 파일 세 개에 남습니다. Claude Code로 하던 일을 Codex가 이어받을 수 있고, 반대도 됩니다. 마무리할 때 사용자가 바로잡은 점이나 되풀이된 실패를 규칙으로 남길지 묻습니다. 승인하"
+7c874882b5df32f6147e,hnko,Show HN: AI 연구소 및 해당 모델에 대한 HN 감정 추적, ,📝 2 out Kimi K3에 대한 HN 댓글 검색. 6 out Mistral 5 ↗ DeepSeek V4에 대한 HN 검색 댓글. 2 out DeepSeek V4에 대한 HN 댓글 검색. 🔤 Original: Show HN: Tracking HN sentiment on AI labs and their models 🔗 Read more: https://www.adriankrebs.ch/hn-lab-sentiment/
+c5304893a60f7bb4eea3,geeknews,우리는 소프트웨어 특이점에 진입하고 있다, ,"Claude Code 창시자 Boris Cherny는 소프트웨어를 기획하는 것보다 만드는 게 더 빨라지는 지점 , 즉 소프트웨어 특이점(Software Singularity) 에 진입하고 있다고 진단 어셈블리어에서 고급 언어로, 다시 AI 프롬프트로 넘어갈 때마다 사람이 원하는 것을 소프트웨어로 구현하는 데 드는 마찰이 약 10분의 1씩 감소 Anthropic에서 Claude가 작성한 코드 비중은 2025년 2월 한 자릿수 초반에서 현재 거의 100%에 이르며, Boris 자신도 1년 넘게 코드를"
+16cf5c3a07a6c87fabb7,hnko,HN에게 물어보세요: 한 페이지에 배우는 데 수년이 걸린 내용이 담긴 책이 있나요?, ,"📝 나는 거의 모든 문단과 문단이 당신에게 뭔가를 가르쳐 주는 책을 찾고 있습니다. 그리고 만약 당신이 이미 그 주제를 잘 알고 있다면, 당신은 그 페이지를 읽고 저자가 당신이 알아내는 데 수년이 걸렸던 내용에 적합하다는 것을 믿을 수 없을 것입니다. 나는 또한 당신이 그것을 읽기 전에 그 주제를 얼마나 잘 알고 있는지 알고 싶습니다. 🔤 Original: Ask HN: Books where one page holds what took you years to learn? 🔗 Read more: h"
+5c3b445c3c5f2c1227a4,hnko,문서화되지 않은 해커 뉴스 기능, ,"📝 그들의 댓글 답변(dang, tomhow, sctb)은 Hacker News 조정에 대한 의사 로그를 제공합니다. 반대표를 받은 댓글(즉, 댓글도 비슷하게 작동합니다. 🔤 Original: Undocumented Hacker News Features 🔗 Read more: https://github.com/minimaxir/hacker-news-undocumented"
+39a632e2a82b8ca45098,geeknews,Show HN: Inferrax - 통합 메모리 약 23 GiB로 95B MoE를 실행하는 Rust와 Metal 4.1 기반 LLM 엔진, ,"Inferrax 는 Apple Silicon에서 MoE 모델의 가중치 중 필요한 부분만 메모리에 올려 디스크 용량이 46.55 GiB인 Mistral Large 5 95B-A7B를 실행하는 추론 전용 엔진 토큰마다 각 레이어의 전문가 512개 중 10개만 활성화되는 특성을 이용해 필요한 전문가만 SSD에서 읽고 GPU 캐시 크기에 상한을 설정 M5 Max 자체 벤치마크에서 MXFP4 양자화와 19 GiB 전문가 캐시를 적용한 결과, 최대 물리 메모리 사용량은 Apple MLX 전체 로딩 시 42."
+de718908b0dc864b16a6,geeknews,잠든 사이에 만든 기계들, ,"AI에 큰 과제를 통째로 맡겼을 때 눈여겨볼 대목은 짧은 지시와 완성품 사이에서 AI가 스스로 내리는 판단 의 폭임 Claude Opus 5.6은 복잡한 기계를 만들어 달라는 주문에 가상의 황동 부품으로 작동하는 언어 모델을 만들고, 창업 연구에서는 영국 공개 기록을 골라 소유주 870만 명과 기업 1,110만 곳을 연결함 미국 806개 직업의 컴퓨터 작업 5,327개를 AI에 맡긴 실험에서 Claude가 그대로 써도 된다고 평가한 결과물은 일반 과제의 52%, 가장 어려운 과제의 11%였음 다른"
+90f2f8cb0f34c9b8400b,geeknews,보안 제보는 제발 그냥 이메일로 보내 주세요, ,"Lobsters 관리자는 보안 문제를 발견하면 별도 플랫폼 가입을 요구하지 말고, 수년 전부터 안내해 온 주소로 이메일을 보내 달라 고 요청함 Kohi Research Collective는 자동 코드 감사 도구로 Lobsters에서 취약점 55건을 검증했다며 1건의 상세 자료만 제공하고, 나머지 54건은 자체 플랫폼 KVC에 가입해야 볼 수 있다고 통보함 21일 안에 가입하지 않으면 Lobsters가 현재와 앞으로 배포하는 모든 소프트웨어를 기한 없이 블랙리스트에 올리고, 취약점을 개념 증명 코드"
+223bab0032d3f58e8d46,geeknews,"Zotero 11 - 여러 창과 라이브러리 탭 지원, 복합 검색과 인용 쪽수 자동 제안", ,"Zotero 팀이 참고문헌 관리 도구 Zotero 11 을 출시해 프로젝트별로 창을 나누거나 한 창에 여러 라이브러리 탭을 열 수 있게 됨 빠른 검색창에서 저자, 태그, 날짜 범위 등 여러 조건을 조합할 수 있고, Zotero가 인식한 조건을 입력 즉시 강조 표시함 리더에 열어 둔 문서를 인용할 때 현재 보고 있는 쪽수를 자동으로 제안하며, 날짜 범위와 대략적인 날짜, 기원전 날짜도 인용에 쓸 수 있음 Zotero 자체 테스트에서 항목 5만 개짜리 라이브러리의 로딩 속도는 2배로 빨라졌고, 앱 시"
+30cb14901e13f711d1bd,etnews-sw|etnews-security|etnews-ai,"디에스티인터내셔날, 에임인텔리전스와 손잡고 AI 보안 시장 공략", ,
+bbba69aa917f98aa8494,aitimes,"[게시판] 메가존, AI OS ‘에어 스튜디오‘ GS 1등급 인증 등 단신", ,
+e665d4d9e0be26910dc1,irobotnews,"한국로봇산업진흥원, 지역사회 취약계층 및 백혈병 환우 대상 연말 기부", ,
+f7a2659781ae0b9e8f2b,techm,스마일게이트 '카제나' 시즌6...최승현 PD 체제 대대적 변화 시발점 '관심집중', ,
+85570ad80a3fa043ad07,aitimes,"미스트랄, 과학 연구 전담 조직 출범...삼성·ASML·CERN과 협력", ,
+0f074093bc3742123b5e,etnews-mobility,"스트라드비젼, 'CES 2027'서 앱티브와 차세대 자율주행 위한 '비전 AI' 기술 공개", ,
+93475dcf78f37cca0d27,motorgraph,장인 정신과 창의성이 빚어낸 롤스로이스 2026 대표 비스포크 작품, ,
+f8ac8e736ff634d30e06,autoherald,"'10대 중 5대 이상 하이브리드' 토요타, 내년 530만 대 생산 추진", ,
+4bc5d1f5e4a6a95fe2ef,etnews-mobility,"정의선, CES 2027 간다…로보틱스 사업 경쟁력 강화", ,
+0289e1481c04496dfb46,etnews-sw|etnews-security|etnews-ai,"시큐브, AI 기반 랜섬웨어 대응 기술 적용 안티랜섬웨어 솔루션 rGRIFFIN 3.0 보안기능확인서 획득", ,
+0212c2398d2e121c5073,aitimes,"문샷, 플래그십급 지능에 출력 가격 8분의 1 '키미 플래시' 출시...텐센트도 가세", ,
+5dbfe367ff8fefda2687,autoherald,"'1회 충전 최대 713km' 폭스바겐 ID. 티구안, 90kWh 배터리 추가 전망", ,
+2ad0dcfe31ba3b7298bc,etnews-mobility,"폭스바겐 '골프', 올해 판매 87% 증가…GTI 역대 최대 실적", ,
+6bea57eadbd8c3260f02,techm,"""3년간 배당 매년 20% 이상 늘린다""...쏘카, 카셰어링 흑자 기반 주주환원 속도", ,
+9010e1e42e7b4bac87ca,irobotnews,"씨메스로보틱스, 제조·물류 라인 전체 무인화·휴머노이드로 사업 확장...총 300억원 투자 유치", ,
+8f6ace8a4bccce16a30e,autoherald,"[EV 트렌드] '전동식 창문도 뺐다' 3000만 원대 전기 픽업, 미국서 양산 돌입", ,
+ebce5a030bbadc8a54f9,zdnet,"""AI 패권, 기술보다 보급률이 좌우""…한국 '모두의 AI'에 주목한 美",미국 모두의 AI 인공지능 패권 소버린 AI 컴퓨팅 ,
+5c238e8324578ae21e7f,etnews-it,"SK텔링크, 한전과 스타링크 기반 산업용 원격 안전관제 개발", ,
+f1240d4c6c1ec0a0c3c0,motorgraph,"4,390만 원부터, 근본의 게임 체인저 KGM 렉스터 PHEV", ,
+aed599e45e43bd1457be,etnews-mobility,"현대차그룹, 아틀라스·모셔널 로보택시 티저 공개…CES 2027 '피지컬 AI' 바통 터치", ,
+236eaee445c2aa71a773,aitimes,맞춤형 AI 칩 출하량 내년 GPU 추월...구글 HBM 수요 엔비디아 육박, ,
+63ea3154970a13de7132,etnews-sw|etnews-ai,"위세아이텍, 에스컬레이터 AI 예지보전 국책과제 성공적 마무리", ,
+48cb2d385c4d489bd285,irobotnews,"티엑스알로보틱스, 고출력·고내구성 로봇핸드 '티-렉시온' 개발…2028년 상용화 목표로 휴머노이드 로봇 사업 확장", ,
+22ac3fa1cde0bb2eed68,autoherald,"'전고체 배터리' 생산 준비 돌입... 토요타, 이르면 내년 첫 탑재 전기차 공개", ,
+9977062943aadeabccc9,etnews-sw|etnews-security|etnews-ai|etnews-mobility,"'로봇 기술력 UP' 시스윈로보틱스, 자율주행 특허 잇단 획득", ,
+22fcd6436e77060f785a,itworld,소스 코드의 종말···AI 코딩 에이전트가 가져올 최종 추상화,"Artificial Intelligence, Software Development Artificial Intelligence, Software Development ",
+6b3eeaab384f24c727a2,aitimes,"앤트로픽 AI, 내부 감시망 우회...학습 데이터까지 무단 수정", ,
+923080d8aa6779b19d1f,techm,"스트리머·e스포츠에 AI 광고 기술까지…SOOP, 종합 마케팅 기업으로 영토 넓힌다", ,
+7ad1f2bb73b1b2a5e876,itdonga,SBA “서울뿌리산업지원허브 성과 속속…첨단 도시제조 거점으로”,뉴스 ,
+eedea11b34a6cf11c5fd,etnews-sw,시도새올 1527억원 본사업 발주 임박…SI 업계 '누구와 손잡나', ,
+0911276da883323ca9b1,dailysecu,"시큐브, AI 기반 안티랜섬웨어 솔루션 ‘rGRIFFIN 3.0’ 보안기능확인서 획득", ,
+e6a7ee0912fdfc150030,zdnet,"KAIST, AI 시대 평가위한 커리큘럼 개편 착수",KAIST AI 커리큘럼 AI네이티브 교육혁신 과학 ,
+48443113d482fbcee47b,aitimes,"딥시크 V4.1 플래시, 사이버 공격 평가 1위...오픈 모델도 공격 능력 급상승", ,
+c8edb3ce4687e246803f,motorgraph,"한국토요타자동차, 서울대학교 국제대학원과 아시아와 세계 강좌 후원 업무 협약 체결", ,
+7e1bb97ba3df1a4eff0e,irobotnews,"에스오에스랩, CES 2027 참가… 엔비디아 연동 자율주행•피지컬 AI 경쟁력 부각", ,
+0d30411c9dba1606c645,zdnet,"방미통위, 지역민방 8곳에 과징금 4억원...제주방송 형사고발",방송미디어통신위원회 지역민방 방송/통신 ,
+34c9a3bb0c0b3dd71b83,aitimes,"SK하이닉스, 내년 AI·반도체 펀드에 13조 쏜다…미국 HYAICO와 별개", ,
+2a8de0c1b91465446959,etnews-sw|etnews-security|etnews-ai,"와이즈스톤, 펀진 AI 시뮬레이션 데이터에 품질인증 최고 등급 수여", ,
+9dd39b4f2a33a7142618,etnews-it,IPTV 직접채널 허용·약관 신고 개선…방미통위 유료방송 발전방안 공개, ,
+8db246ee82c5457227ce,techm,넥슨 '오버워치' 신규 시즌 이벤트 전개...PC방·e스포츠 등 국내 맞춤 운영 가속, ,
+0fd6b5c76d7b3ab67dbd,awesome|mer-blog,엔비디아의 신용등급이 떨어진 비밀,피드메이커4기(경제),"엔비디아의 신용등급이 강등되었습니다. S&P의 보고서를 참고해서 이유를 정리해 봅니다. 1. 신용평가사가 기업을 바라보는 관점은 주식투자자와 다름. 2. 주식투자자는 기업이 앞으로 얼마나 많은 돈을 벌 수 있을지가 관심사이고, 신용평가사는 빌린 돈을 제대로 갚을 수 있을지가 관심사임. 3. 2026년 12월 22일, 세계 3대 신용평가사 중 하나인 S&P가 엔비디아의 신용등급을 AA에서 AA-로 한 단계 강등함. 4. 이게 끝이 아니었음. 5. 신용등급 전망도 부정적(Negative)으로 제시함."
+840864cd69f211da26d1,richnote-blog,27년 2월 반등이 유력한 세가지 이유,오윤섭의 부자노트 ,
+9f69574d6807f43e47bf,awesome|mer-blog,차세대 비만치료제 전쟁 (feat 글렘웨이 vs 레타트루타이드),건강/의학/맛집/일상/역사등,"노보노디스크와 일라이릴리가 차세대 비만치료제로 전쟁을 펼칠 예정입니다. 히스토리와 함께 정리해 봅니다. 1. 1901년, 당뇨병으로 사망한 환자들의 췌장을 조사하던 의사들이 이상한 물질을 발견함. 2. 췌장 안의 특정 부분에 정체를 알 수 없는 물질이 뭉쳐 있었던 것임. 3. 당시에는 이 물질이 무엇인지, 왜 당뇨병 환자의 췌장에 이런 물질이 쌓여 있는지 알 수 없었음. 4. 이 물질의 정체를 알아내는 데는 85년이 걸림. 5. 1986년, 스웨덴 연구팀이 췌장에 쌓여 있던 물질의 주요 성분을 분"
+660a730108251deb0b7d,jackpasi-blog,대통령님? 전월세 씨가 지금 늘어나고 있다고요? 데이터를 보세요,★★ 부동산뉴스 인사이트 ★★ ,
+4bb3c197d0017cc4f0e9,awesome|mer-blog,금융권에 폭탄 하나가 터지나? (feat 대부업),경제/주식/국제정세/사회,"대부업체에 돈을 빌려준 은행과 저축은행, 캐피탈사들이 정신없이 바빠지고 있습니다. 어떤 일이 벌어지고 있는지 정리해 봅니다. 1. 2016년 12월, 동양생명에 황당한 일이 발생함. 2. 동양생명은 육류 수입업체와 유통업체에 돈을 빌려주는 사업을 하고 있었음. 3. 미국이나 호주 등에서 소고기를 수입하면, 수입대금은 지급해야 하는데 소고기를 팔아서 돈을 회수하는 데는 시간이 걸림. 4. 그동안 필요한 자금을 빌려주는 것임. . 5. 동양생명등 금융회사들이 그냥 돈을 빌려주지는 않음. 6. 수입한"
+c75595aad05cd832144f,awesome|mer-blog,삼성전자와 SK하이닉스가 12월 31일을 신경 쓰는 이유,경제/주식/국제정세/사회,"SK하이닉스가 미국 공장을 포기한 비밀이라는 글을 쓴적이 있습니다. 변화가 있어서 A/S합니다. 39~59번은 이해를 돕기위한 기존글이니 기억나시면 스킵하시고, 60번으로 바로 가시면 됩니다. SK하이닉스가 미국 공장을 포기한 비밀 (fe.. : 네이버블로그 39. SK하이닉스의 공장건설 철회에는 낸드 시장의 분위기 변화도 영향을 미친것 같음. 40. 낸드 현물가격이 떨어지기 시작했기 때문임. 41. 낸드 가격이 떨어지는 이유는 스마트폰과 PC의 판매 부진이 주요 원인임. 42. 스마트폰 제조사들"
+33cb2d1cc2b421462bfd,etoday-market,"[특징주] MH머트리얼즈, 올해 351억 주주환원…영구자석 신사업 기대감에 상승세",특징주 ,
+aaa88a40e7a836e984b0,hankyung-finance,"코스피, 장 초반 1% 가까이 상승…5270선", ,
+e064171888b61511d061,fnnews-economy,"한은, 가계대출·부동산PF 위험 경계.. ""사이버 위협 등 새 리스크 대비해야""",경제|일반경제 ,
+ec777f42bf45bc9c8dcb,fnnews-realestate,"SH, 행복주택 486가구 내년 1월 11일부터 청약 접수",부동산|부동산일반 ,
+7cc3cbbd437d7e8c6f24,mk-realestate,“숨만 쉬고 살아도 매달 100만원 넘게 나가네”…서울 평균 월세 135만원 넘어,부동산 ,
+0cd723216e59871b7174,etoday-market,"비비안, 노숙인에 3000만원 상당 방한 의류 기부…임직원 거리 나눔 동참",일반 ,
+8a9cbc1d174b0d996b18,hankyung-finance,"하나증권, 각자대표 맞춰 조직개편…정보보안실 신설", ,
+ecc075cf7d383e1ff518,ajunews-economy,"트럼프 ""美 제품 안 사면 군사 지원 없다""…한국 등 동맹국 압박", ,
+4eec11155b81b1dbfe01,fnnews-stock,"하나증권, 각자대표 체제 새판 짠다…자산관리·디지털 역량 강화",증권|증권일반 ,
+025affa5c13cae25aec8,newsis-economy,초광역특구 노사정 실무협의…주52시간 예외·기간제 재논의, ,
+01111fcf73ce2fc7a0d1,fnnews-economy,"피치, 한국 신용등급 유지…내년 기준금리 3.75%까지 인상 전망",경제|일반경제 ,
+5ff89b4ffe1c076a2285,fnnews-stock,면세 성수기마저 '찬바람'…호텔신라 목표가 20%↓,증권|기업·종목분석 ,
+23c8be989bcfb41518e6,hankyung-finance,삼성전자 180조 투자…AI 인프라 수주 쓸어담을 '이곳' 뜬다, ,
+6ccdbb0491c7e484cad4,hankyung-realestate,"LH, 건설문화 혁신 우수사례 12건 선정…현장 댄스 릴레이도", ,
+88397f192f9027d7d41d,hankyung-realestate,"e편한세상 센텀 리버루체, 부산 금사역 인근…센텀2지구 개발 기대", ,
+8706e53f49b3d61ee72b,newsis-economy,"트럼프, 반도체 수출 통제법에 ""대규모 무역전쟁 우려"" (종합)", ,
+e6b351b37df5c2e6d7aa,fnnews-economy,대출금리 오르자 소비심리 석 달째 내리막..주택가격전망 12p 급락,경제|일반경제 ,
+5f9b87f0cab45d7ec8b0,fnnews-realestate,"국토안전원, 내년 안전관리 수준평가 364곳 지원…설명회 개최",부동산|정책 ,
+fb0d3d58da89941bca69,ajunews-investment,"[2026 아주경제 금융증권대상] 신한라이프, AI 가입설계 혁신…보험산업 디지털 전환 선도", ,
+6cf8cfe99b0c26f6256a,mk-stock,"[MK시그널] 피에스케이, PR 스트립 경쟁력과 실적 호조 등에 주가 상승세... MK시그널 추천 후 상승률 24.91% 기록",증권 ,
+3d2e03349e89683952d9,etoday-market,"이용철 ""새로운 형사사법체계 안착...진정한 개혁 완성할 것""",일반 ,
+c150d738e9a00f864bcc,etoday-realestate,롯데월드타워 옆 방이동 변신⋯상업·관광·업무 복합거점으로,정책 ,
+8df13f8ae093ae849a69,mk-economy,"보증받은 창업기업, 폐업 위험 절반 수준으로 감소",경제 ,
+37fef4ac3cb04617ae15,mk-realestate,수도권 중대형 아파트 분양 32% 늘어…지방 비중 3년 새 최저,부동산 ,
+3a50c62fc980b2a9fe69,mk-economy,이세훈 금감원 수석부원장 NH농협금융 차기회장 내정,경제 ,
+cc7e06456b6122d94fef,ajunews-economy,"[NNA] 필리핀 마닐라 공항, 이용객 피크는 1월 3일", ,
+ee3b8df16a91b2a46df1,hankyung-economy,"[속보] 11월 美 PCE 월간 0.1%, 연율로 3.8%↑…예상 웃돌아", ,
+1063c532206e0fd57959,hankyung-finance,"""베리에이셔널, 서클로부터 3억불 추가 투자 유치""", ,
+3d7707e4664d3d28496a,ajunews-investment,"[2026 금융증권대상-IB] 삼성증권, IPO 주관 1위…기업금융 강자로 우뚝", ,
+8c814f4d5e7bfbefdf5a,ajunews-economy,"EU, 체코 두코바니 원전 2기 국가보조금 최종 승인…한수원 사업 탄력", ,
+f51233d0107f661121ff,fnnews-stock,"""건설주, 내년에도 AI 인프라 수주 기대…원전주 비중 늘릴 때""",증권|시황·전망 ,
+12bf511b2d730a3ad191,newsis-finance,"IBK기업은행, 중소기업 근로자 가족에 장학금·치료비 지원", ,
+70a0e7c905540f56dc64,hankyung-realestate,삼성물산·토스페이먼츠 협업…빌딩플랫폼 '바인드'에 결제기능, ,
+4b9dd3b3aa2f08f43f32,hankyung-economy,"자본시장·보안 힘주는 신한금융, KB증권-안랩 등 외부출신 전격 기용", ,
+8dd26ff0d03ed22fe2dc,fnnews-economy,AI도 세대차 난다… 20대와 60대 이용 격차 11배,경제|일반경제 ,
+a81aa5d55d96f2970926,hankyung-economy,점자 달력이 깨운 호기심…초등학생의 '손끝 발명', ,
+2195c4afa363e6667fe0,hankyung-finance,백화점 주식 반토막 날 때 나홀로 '껑충'…불황에 빛났다, ,
+5fa015940dcac46a1121,fnnews-realestate,"‘로열파크씨티’ DK아시아, 12월 시행사 브랜드평판 1위… 호반건설·BS산업 뒤이어",부동산|부동산일반 ,
+33cb3a88b931d46d55b3,fnnews-stock,크리스마스 이브 '산타랠리' 오나…5300선 턱밑까지 오른 코스피 [fn오전시황],증권|시황·전망 ,
+5d09e83842b1eaa9c99e,ajunews-investment,"""금융위기 대응도 KTX 타고?""…금융기관 지방 이전에 노조 반발", ,
+2e50f8494646e2a84677,jackpasi-blog,22년부터 5년째 하락세 대구 결국 3위건설사 태왕이앤씨 법정관리,지방 ,
+768d183e39ef826dd231,jackpasi-blog,11월 1일부터 허그가 소형 오피스텔 전세보증금 한도를 높여줌,부동산 실전스킬 ,
+e793eb14f5b59d4c8f2d,mer-blog,메모리 다음으로 수급이 꼬일 영역은?,피드메이커4기(경제) ,
+8627619a3011c7b36d57,mer-blog,"일본 전국민 긴급요청의 비밀 (feat 최소 3일분 음식, 물 준비)",건강/의학/맛집/일상/역사등 ,
+ab4a6e6fe984e3adde33,jackpasi-blog,임차인이 보낸 ㅋ 문자에 긁힌 건 내 마음인 건가 내 통장인 건가,부동산 실전스킬 ,
+8fcccc1217d8ccfb621e,jackpasi-blog,(선착순 마감) 10월 17일(토) 서울 원룸 오피스텔 강의 접수,★★ 부친자 블로그운영기 ★★ ,
+5a39e135a168a6a0ba08,richnote-blog,덜 똘똘한 아파트에 대한 잘못된 생각,오윤섭의 부자노트 ,
+0cf825735b60835bbc1a,mer-blog,"일본을 보면, 재건축이 다르게 보일지도 (feat 아파트 이야기 5)",경제/주식/국제정세/사회 ,
+62ffbcc9448b459ccb22,mer-blog,지금 우리 국장은? (feat CPI에 이어서 PPI도 뜯어보자),피드메이커4기(경제) ,
+cb6372c2944da3186dee,awesome|mer-blog,주절주절...자본주의와 감자탕 이야기,주절주절,"신간이 나왔으니, 주소를 알려주면 책을 보내주고싶다는 메일이 하나 왔다. 비슷한 메일이 자주 와서 대부분 그냥 넘어가는데, 이번에는 그러지 않았다. 메일 제목이 눈에 들어왔기 때문이다. ""책을 보내드리고 싶습니다.“ 책 제목도, 출판사 이름도 없었다. 오히려 무슨 책인지 궁금해졌다. 메일은 대략 이런 내용이었다. 안녕하세요? 메르 님 편집자 ***이라고 합니다. 좀 뜬금없지만 책을 한 권 보내드리고 싶어 연락드립니다. 저는 비즈니스북스, 도서출판 길벗 등에서 < 하워드 막스 투자와 마켓 사이클의"
+dff93a26dc659bc3a85e,jackpasi-blog,계약갱신권이 끝난 세입자가 울고불고 난리라는데 이게 방법이 있나,부동산 실전스킬 ,
+f522567f774107977195,mer-blog,임대차 계약에 중요한 신상 판례가 나왔다 (feat 갱신권),피드메이커4기(경제) ,
+3fb5e4600c7906d42cb9,mer-blog,대한항공 vs 호반 경영권 전쟁 근황,경제/주식/국제정세/사회 ,
+01e15859c10a1086ce34,richnote-blog,부동산 증세는 왜 집값 폭등으로 이어질까?,오윤섭의 부자노트 ,
+9bc00ef42e9bc4d5b885,mer-blog,"1석싸움이 된 이스라엘 총선 개표상황, 네타냐후의 운명은? A/S",피드메이커4기(경제) ,
+fed093d4a6854e95c913,jackpasi-blog,배우인 게 뭐 중요합니까 강남에서 월세 60만 원짜리가 있겠어요,,
+4ba883aa6736a5321d7c,babybear-blog,뜨거워지는 경기 남부 주택 시장,최신글 모음 ,
+23f7b119612fb4ff806c,jackpasi-blog,분명 보증보험 안되는 전세금인데 왜 계약을 동일하게 연장할까,부동산 실전스킬 ,
+50b8ab9ef2ee2ea49bab,jackpasi-blog,만약 내가 2550억으로 강남 빌딩 샀는데 이게 자산5%면 어떨까,★★ 부동산뉴스 인사이트 ★★ ,
+d88e2ce00fc4782fbca2,mer-blog,"세상에서 가장 위험한 원소는? (feat 폴로늄-210, 담배, 간접흡연)",,
+ce85fd95cb30c3e39033,mer-blog,"의외로 흥미로운 아이티 상황 (feat 엘살바도르, 용병왕, 트럼프)",경제/주식/국제정세/사회 ,
+6084ba156b2c3474dfc2,mer-blog,"미국 중간선거, 생각보다 팽팽한 상원 판세분석",피드메이커4기(경제) ,
+607fb3c762527deb6e41,mer-blog,고등어 이야기 (feat 노르웨이 고등어 vs 국산 고등어),건강/의학/맛집/일상/역사등 ,
+89cdc8182267bc642172,jackpasi-blog,이번 또 부동산 투자 실패한 김동현 50억 넣어 두달만에 절반 날림,서울+수도권 ,
+e37cc075a1539a27f6bd,richnote-blog,[마감] 12월 5일(토) 특강-27년 주택시장 전망,강의 ,
+b79805153478a5f7128f,jackpasi-blog,투자금 300으로 월 50만원 세팅한 수강자분 저보다 훨씬 잘하네요,부동산 실전스킬 ,
+aad82a9dfac91f31a929,babybear-blog,투자지침서 특별판 발송 (8월 11일~8월 17일 신청분),공지 사항 ,
+9901096dfbf43aeabc79,jackpasi-blog,세탁기 옮기는 비용 20만원 그게 뭐라고 쿨하지 못해서 미안합니다,부동산 실전스킬 ,
+ec4a386e486da871c11c,mer-blog,2027년 예산안의 비밀,피드메이커4기(경제) ,
+32c683479be2d83242f9,mer-blog,중국 지도부가 대거 사라졌다. 종엄치당의 비밀,피드메이커4기(경제) ,
+7ebd27279db6d4a9c7e4,awesome|mer-blog,피클 이야기,건강/의학/맛집/일상/역사등 ,"2026년 6월 CNN은 피클이 '올해의 주인공(main character)'이 됐다고 보도했다. 미국에서 피클 열풍이 불고있다는 내용이다. 그 피클 아니다. 피클 맛 감자칩,팝콘등은 기본이고 맥도날드의 피클 셰이커 감자튀김, 스무디킹의 피클 스무디, 심지어 피클맛 치약까지 나온다고 한다. 단맛에 질린 신세대가 신맛이나 매운맛 같은 센 맛을 찾는다는게 피클 열풍의 이유로 꼽히고 있다. 피클(pickle)의 어원은 소금물을 뜻하는 네덜란드어 '페켈(pekel)'이다. 냉장고가 없던 시절 채소는 금방"
+6557fc0aa27f7596b644,mer-blog,주절주절....젠슨 황이 없어도 엔비디아가 돌아갈까?,주절주절 ,
+31ba68ebe37c9f0456d1,mer-blog,세계를 방황하고 있는 일본자금 근황,피드메이커4기(경제) ,
+bc3f92f0ce9289438cdd,mer-blog,"SK가 공시한 9,440억원 블록딜의 비밀 (feat SK하이닉스)",,
