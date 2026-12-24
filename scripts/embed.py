@@ -29,15 +29,21 @@ def key(title):
     return sha256((REV + title).encode()).hexdigest()
 
 
-def encode(articles):
+def excerpt(row):
+    text = row.get("summary","").strip()
+    return text[:240] if len(text)>=48 and text!=row["title"] else ""
+
+
+def encode(articles, cache_name="vectors.npz"):
     start = time.monotonic()
     ROOT.mkdir(parents=True, exist_ok=True)
-    cache = ROOT / "vectors.npz"
+    cache = ROOT / cache_name
     previous = {}
     if cache.exists():
         with np.load(cache, allow_pickle=False) as data:
             previous = dict(zip(data["keys"], data["vectors"]))
     keys = {key(a["title"]): a["title"] for a in articles}
+    keys.update({key(t): t for a in articles if (t := excerpt(a))})
     pending = sorted(set(keys) - previous.keys(), key=lambda k: (len(keys[k]), k))
     if pending:
         tokenizer = Tokenizer.from_file(asset("tokenizer.json", "b60b6b43406a48bf3638526314f3d232d97058bc93472ff2de930d43686fa441"))
@@ -59,7 +65,7 @@ def encode(articles):
             previous.update(zip(batch, vectors.astype(np.float32)))
     np.savez(ROOT / "pending.npz", keys=list(keys), vectors=[previous[k] for k in keys])
     (ROOT / "pending.npz").replace(cache)
-    print(f"MiniLM {len(keys)} titles, {len(pending)} new, {time.monotonic()-start:.1f}s")
+    print(f"MiniLM {len(keys)} texts, {len(pending)} new, {time.monotonic()-start:.1f}s")
 
 
 if __name__ == "__main__":

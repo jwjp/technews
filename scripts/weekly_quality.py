@@ -39,6 +39,9 @@ def main():
     data = json.loads(Path(".local/articles.json").read_bytes())
     articles, sources = data["articles"], data["sources"]
     reclassify(articles, sources)
+    baseline = [dict(a) for a in articles]
+    assign_stories(baseline, sources, semantic=False)
+    highlights(baseline, sources)
     assign_stories(articles, sources)
     since = datetime.fromisoformat(data["generatedAt"]) - timedelta(days=7)
     kinds = {s["id"]: s.get("type") for s in sources}
@@ -72,7 +75,7 @@ def main():
     from blind_audit import audit
     past = json.loads(previous.read_bytes()) if previous.exists() else {}
     history = past.get("history", [])
-    blind = audit(articles, data["generatedAt"], past.get("blind", []))
+    blind = audit(articles, data["generatedAt"], past.get("blind", []), baseline=baseline)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):

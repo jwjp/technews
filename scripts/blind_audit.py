@@ -78,7 +78,7 @@ def verdict(inputs, classify=judge):
     return votes, votes[0], "consensus"
 
 
-def sample(rows, since, excluded, seed, per_band=8):
+def sample(rows, since, excluded, seed, per_band=16):
     # Character bigrams, independent of the production tokenizer, vectors and clusters.
     index = defaultdict(list)
     bands = defaultdict(list)
@@ -113,14 +113,19 @@ def sample(rows, since, excluded, seed, per_band=8):
                 break
 
 
-def audit(rows, generated, prior, classify=judge):
+def audit(rows, generated, prior, classify=judge, *, baseline=None):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
+    excluded.update(Path("reports/calibration-ids.txt").read_text().splitlines())
     excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
     for name in ("event-pairs", "event-audit", "forward-review"):
         with Path("reports", name + ".csv").open(encoding="utf8") as f:
             excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
+    extra = Path("reports/semantic-holdout.csv")
+    if extra.exists():
+        with extra.open(encoding="utf8") as file:
+            excluded.update(r[k] for r in csv.DictReader(file) for k in ("left","right"))
     start = datetime.fromisoformat(generated) - timedelta(days=7)
     evidence = {x["id"]: {k: x[k] for k in ("id", "title", "publishedAt")} for x in rows}
     pairs = []
@@ -134,16 +139,24 @@ def audit(rows, generated, prior, classify=judge):
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
     if pairs:
-        prior = prior + [dict(date=generated, model=MODEL, protocol=5, revision=os.getenv("GITHUB_SHA"),
-                              pairs=pairs, metrics=metrics(pairs))]
+        batch = dict(date=generated, model=MODEL, protocol=6, revision=os.getenv("GITHUB_SHA"),
+                     pairs=pairs, metrics=metrics(pairs))
+        if baseline is not None:
+            before = {r["id"]: r.get("story",r["id"]) for r in baseline}
+            for p in pairs:
+                a,b = p["ids"]
+                p["baseline"] = "A" if before[a] == before[b] else "B"
+            batch["baseline"] = metrics([dict(p,prediction=p["baseline"]) for p in pairs])
+            print("동일 신규 표본 · 추가 모델 비활성", batch["baseline"])
+        prior = prior + [batch]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
     print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
-    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 5 for p in batch["pairs"]]))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 6 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
-    if len(pairs) < 12 or current["scored"] < len(pairs)/2:
+    if len(pairs) < 24 or current["scored"] < len(pairs)/2:
         print("::warning::Insufficient independent event labels")
     return prior
 

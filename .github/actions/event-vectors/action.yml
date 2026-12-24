@@ -20,6 +20,7 @@ runs:
       run: |
         if timeout 75 python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2 &&
            timeout 180 python scripts/embed.py; then
+          echo "OPENBLAS_NUM_THREADS=1" >> "$GITHUB_ENV"
           echo "EVENT_VECTORS=1" >> "$GITHUB_ENV"
         else
           echo "::warning::Embedding unavailable, using rules"
