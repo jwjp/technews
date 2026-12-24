@@ -6,10 +6,10 @@ import re
 
 if __package__:
     from .classification import SECTIONS, detect
-    from .stories import conflicts, tokens
+    from .stories import conflicts, tokens, incompatible
 else:
     from classification import SECTIONS, detect
-    from stories import conflicts, tokens
+    from stories import conflicts, tokens, incompatible
 
 DAYS = 7
 # The reader hides sources and shorter periods on its own, so it gets some spare stories.
@@ -298,11 +298,22 @@ def highlights(articles, sources):
         from .events import phase
     else:
         from events import phase
+    members = defaultdict(list)
+    for item in articles:
+        members[item.get("story", item["id"])].append(item["title"])
     for story in rank(articles, sources):
         if kept[story["section"]] < PER_SECTION:
             def headline(article):
                 return re.sub(r"\W", "", article["title"].casefold())
             reports = {a["id"]: a for a in story["articles"] if a["id"] not in used and headline(a) not in headlines}
+            # A bridge headline must not rejoin events separated earlier.
+            titles = []
+            for key, item in list(reports.items()):
+                group = members[item.get("story", key)]
+                if any(incompatible(a, b) for a in titles for b in group):
+                    del reports[key]
+                else:
+                    titles.extend(group)
             ordered = sorted(reports.values(), key=lambda a: a["publishedAt"], reverse=True)
             selected = ordered[:SHOWN_ARTICLES]
             voices = lambda rows: {publisher(by_id[s]) for a in rows for s in a["sourceIds"]}

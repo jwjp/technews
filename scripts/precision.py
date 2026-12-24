@@ -1,0 +1,53 @@
+"""Veto clearly different events without raising the global similarity floor."""
+from functools import lru_cache
+import re
+
+AWARD = re.compile(r"시상식|시상(?:…|\s|$)|수상|장관상|혁신상|기술대상|공로상|어워드|어워즈|표창|공모전")
+TAG = re.compile(r"^\s*\[[^\]]+\]\s*")
+WINNER = re.compile(r"수상|선정|영예|차지|인정|쾌거|등극|받아")
+CEREMONY = re.compile(r"시상식|수상자 발표|수상작 발표|시상 행사")
+GENERIC = set("대한민국 한국 올해의 올해 대상 수상 선정 시상 기업 기업상 부문 수상자 시상식 공모전 개최 연속 장관상 과기정통부 세계 최초 종합 서비스 혁신상 특별대상".split())
+STAGES = [
+    re.compile(r"입찰|발주|수주전"),
+    re.compile(r"보조금.{0,10}(?:승인|허가)|(?:승인|허가).{0,10}보조금"),
+    re.compile(r"준공|완공|개통식"),
+]
+MARKET = re.compile("코스피|코스닥|나스닥|원.?달러 환율")
+MOVE = re.compile(r"(\d+\.\d+)\s*(?:에\s*)?(?:\(?개장|\(?마감|출발|거래 마쳐)")
+
+
+@lru_cache(maxsize=12000)
+def profile(title):
+    raw = TAG.sub("", title)
+    words = {w for w in re.findall("[가-힣a-z]{2,}", raw.lower())
+             if w not in GENERIC and not w.endswith(("대상","시상식","어워드","수상"))}
+    return (bool(AWARD.search(title)), bool(WINNER.search(raw)), bool(CEREMONY.search(raw)),
+            frozenset(words), frozenset(i for i, p in enumerate(STAGES) if p.search(raw)),
+            frozenset(MARKET.findall(raw)), frozenset(MOVE.findall(raw)))
+
+
+def incompatible(a, b):
+    if a == b:
+        return False
+    award, win, event, words, steps, markets, closes = profile(a)
+    award2, win2, event2, words2, steps2, markets2, closes2 = profile(b)
+    if markets and markets2 and markets.isdisjoint(markets2) and closes and closes2:
+        return True
+    if steps and steps2 and steps.isdisjoint(steps2):
+        return True
+    if markets and markets2 and closes and closes2 and closes.isdisjoint(closes2):
+        return True
+    if award or award2:
+        # Event headers and organizer names alone are not evidence of a shared winner.
+        if event != event2 and (win2 if event else win) and not (
+                len(words & words2) >= 2 or re.search(r"수상자|\d+곳 선정", b if event else a)):
+            return True
+        if (award and award2) or (win and win2):
+            common = words & words2
+            if not common and words and words2:
+                return True
+            if TAG.match(a) and TAG.match(b) and win != win2 and len(common) < 2:
+                return True
+        if award != award2 and not (words & words2) and (win or win2):
+            return True
+    return False

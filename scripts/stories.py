@@ -4,6 +4,11 @@ from datetime import datetime
 import math
 import re
 
+if __package__:
+    from .precision import incompatible
+else:
+    from precision import incompatible
+
 WINDOW_HOURS = 48
 # A new article must closely match one member and resemble the story overall.
 BEST_MATCH = 0.5
@@ -40,6 +45,8 @@ def parts(title: str) -> set[str]:
 
 def conflicts(a: str, b: str) -> bool:
     """Tell apart headlines that differ only in who did it, or in the date of a daily column."""
+    if incompatible(a, b):
+        return True
     left, right = (_SUBJECT.search(_BRACKETS.sub(" ", title)) for title in (a, b))
     if left and right and left[1] not in b and right[1] not in a:
         return True

@@ -7,9 +7,9 @@ import time
 from decimal import Decimal
 
 if __package__:
-    from .stories import conflicts, tokens, parts
+    from .stories import conflicts, tokens, parts, incompatible
 else:
-    from stories import conflicts, tokens, parts
+    from stories import conflicts, tokens, parts, incompatible
 
 ALIASES = [("한국은행", "한은"), ("금융감독원", "금감원"), ("공정거래위원회", "공정위"),
            ("국토교통부", "국토부"), ("스페이스X", "스페이스엑스"), ("美", "미국"),
@@ -234,6 +234,8 @@ def enrich(articles, sources, *, semantic=True):
             if max(times[m] for m in merged) - min(times[m] for m in merged) > (span if direct else 48):
                 continue
             if len({signatures[m] for m in merged if signatures[m]}) > 1:
+                continue
+            if direct and any(incompatible(text[u], text[v]) for u in left for v in right):
                 continue
             if not direct and any(conflicts(text[u], text[v]) or len(words[u] & words[v]) < 2
                                   for u in left for v in right):
