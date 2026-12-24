@@ -119,7 +119,10 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
     excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
-    for name in ("event-pairs", "event-audit", "forward-review"):
+    excluded.update(Path("reports/precision-dev-ids.txt").read_text().splitlines())
+    for name in ("event-pairs", "event-audit", "forward-review",
+                 "precision-holdout", "precision-final", "precision-check",
+                 "precision-release", "precision-blind"):
         with Path("reports", name + ".csv").open(encoding="utf8") as f:
             excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
     extra = Path("reports/semantic-holdout.csv")

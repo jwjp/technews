@@ -7,9 +7,9 @@ import time
 from decimal import Decimal
 
 if __package__:
-    from .stories import conflicts, tokens, parts
+    from .stories import conflicts, tokens, parts, incompatible
 else:
-    from stories import conflicts, tokens, parts
+    from stories import conflicts, tokens, parts, incompatible
 
 ALIASES = [("한국은행", "한은"), ("금융감독원", "금감원"), ("공정거래위원회", "공정위"),
            ("국토교통부", "국토부"), ("스페이스X", "스페이스엑스"), ("美", "미국"),
@@ -40,7 +40,11 @@ def phase(text):
 
 def contextual_key(text):
     """Match a measured change or named action, never a company alone."""
-    # Same-day annual occupancy forecast with a regional direction.
+    # Normalize issuer abbreviations only with matching action, vehicle and scale.
+    issuer = re.search(r"([가-힣a-z]{2,8})(?:증권|證)[, ]", text)
+    scale = re.search(r"(\d+)억", text)
+    if issuer and scale and "사모펀드" in text and "진출" in text:
+        return f"fund-entry:{issuer[1]}:{scale[1]}"
     # Preserve the speaker group even as other relocation statements age in/out.
     if ("한은" in text and "전직 금통위원" in text and "이전" in text
             and re.search("반대|한은 입장 적극 지지", text)):
@@ -234,6 +238,8 @@ def enrich(articles, sources, *, semantic=True):
             if max(times[m] for m in merged) - min(times[m] for m in merged) > (span if direct else 48):
                 continue
             if len({signatures[m] for m in merged if signatures[m]}) > 1:
+                continue
+            if direct and any(incompatible(text[u], text[v]) for u in left for v in right):
                 continue
             if not direct and any(conflicts(text[u], text[v]) or len(words[u] & words[v]) < 2
                                   for u in left for v in right):
