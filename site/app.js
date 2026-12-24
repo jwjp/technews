@@ -114,7 +114,7 @@ function toggleId(key, id, notify = true) {
       toggleId(key, id, false);
     });
   }
-  const replacement = document.querySelector(`[data-article-id="${CSS.escape(id)}"] .${key === "savedIds" ? "save-action" : "subtle-action"}`);
+  const replacement = document.querySelector(`[data-article-id="${CSS.escape(id)}"] .${key === "savedIds" ? "save-action" : "read-action"}`);
   (replacement || $("#view-title")).focus({ preventScroll: true });
 }
 
@@ -168,7 +168,7 @@ function articleCard(article, related) {
   body.append(top, title);
   if (article.summary) body.append(make("p", "article-summary", article.summary));
   const bottom = make("div", "article-bottom");
-  const readButton = make("button", "subtle-action", state.readIds.includes(article.id) ? "읽음" : "읽음 표시");
+  const readButton = make("button", "subtle-action read-action", state.readIds.includes(article.id) ? "읽음" : "읽음 표시");
   readButton.type = "button";
   readButton.setAttribute("aria-label", state.readIds.includes(article.id)
     ? `읽음 · ${article.title}, 읽지 않음으로 표시` : `읽음 표시 · ${article.title}`);

@@ -62,6 +62,16 @@ class RecallTests(unittest.TestCase):
         assign_stories(rows, [{"id":"news", "type":"news"}])
         self.assertNotIn("story", rows[0])
 
+    def test_contract_and_translation(self):
+        a = contextual_key("ipark현산, 5596억 규모 숙대입구역세권 재개발 수주")
+        b = contextual_key("ipark현대산업개발, 숙대입구역세권 재개발 수주…공사비 5596억원")
+        self.assertTrue(a)
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, contextual_key("다른건설 숙대입구역세권 재개발 수주 5596억"))
+        pair = [["2026-12-19T11:02", "눈이 보이지 않으면 코드는 어떻게 보일까"],
+                ["2026-12-19T14:10", "시각 장애인일 때 코드는 어떻게 보일까요?"]]
+        self.assertEqual(verdict(pair, lambda *_: "B")[1], "C")
+
     def test_negative_controls(self):
         for left, right in [
             ("양양공항 국제선 3년 만에 재개", "제주공항 국제선 3년 만에 재개"),
