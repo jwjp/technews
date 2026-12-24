@@ -25,8 +25,9 @@ def evaluate_pairs(rows, filename="event-pairs.csv", *, audit=False, baseline=Fa
 
 def report_pairs(rows):
     stats = evaluate_pairs(rows)
+    print("회귀 확인용, 일부는 모델 학습에도 사용")
     print("사건 판정 표본", stats)
-    print("별도 평가 표본 · 보관 중", evaluate_pairs(rows, "semantic-holdout.csv"))
+    print("추가 회귀 표본 · 보관 중", evaluate_pairs(rows, "semantic-holdout.csv"))
     panel = "precision-blind.csv"
     current = evaluate_pairs(rows, panel)
     previous = evaluate_pairs(rows, panel, baseline=True)

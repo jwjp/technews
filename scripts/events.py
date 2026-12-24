@@ -129,7 +129,7 @@ def signals(text):
     return ""
 
 
-def vectors(articles, summaries=None):
+def vectors(articles):
     if os.getenv("EVENT_VECTORS") != "1":
         return {}
     try:
@@ -137,21 +137,21 @@ def vectors(articles, summaries=None):
             from . import embed
         else:
             import embed
-        with embed.np.load(embed.ROOT / "vectors.npz", allow_pickle=False) as data:
-            lookup = dict(zip(data["keys"], data["vectors"]))
-        if summaries is not None:
-            summaries.update({i:lookup[k] for i,x in enumerate(articles)
-                              if (t:=embed.excerpt(x)) and (k:=embed.key(t)) in lookup})
-        return {i: lookup[embed.key(x["title"])] for i, x in enumerate(articles) if embed.key(x["title"]) in lookup}
+        lookup = embed.load(embed.ROOT / "vectors.npz")
+        keys = [embed.key(article["title"]) for article in articles]
+        missing = sum(k not in lookup for k in keys)
+        if missing:
+            # A partial set would group the same titles differently from one run to the next.
+            print(f"::warning::Using lexical matching: {missing} titles have no vector")
+            return {}
+        return {i: lookup[k] for i, k in enumerate(keys)}
     except Exception as exc:
         print("::warning::Using lexical matching:", type(exc).__name__)
         return {}
 
 
-def enrich(articles, sources, *, semantic=True):
+def enrich(articles, sources, vec, *, semantic=True, trace=None):
     start = time.monotonic()
-    summaries = {}
-    vec = vectors(articles, summaries)
     news = {s["id"] for s in sources if s.get("type") in ("news", "economy")}
     times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp()/3600 for a in articles]
     text = [normalize(a["title"]) for a in articles]
@@ -166,7 +166,8 @@ def enrich(articles, sources, *, semantic=True):
     members = {i: g for g in groups.values() for i in g}
     index = defaultdict(list)
     checked = 0
-    for i in sorted(range(len(articles)), key=lambda n: (times[n], articles[n]["id"])):
+    # These rules describe known events. They stand in for the pair model when there are no vectors.
+    for i in [] if vec else sorted(range(len(articles)), key=lambda n: (times[n], articles[n]["id"])):
         if NOTICE.search(text[i]) or "뉴스 종합" in text[i] or len(words[i]) < 4:
             continue
         shared = Counter()
@@ -227,11 +228,8 @@ def enrich(articles, sources, *, semantic=True):
             if not direct and amounts[i] and amounts[j] and amounts[i].isdisjoint(amounts[j]):
                 continue
             checked += 1
-            sim = float(vec[i] @ vec[j]) if i in vec and j in vec else 0
             lexical = len(words[i] & words[j]) / max(1, len(words[i] | words[j]))
-            if not (direct or (lexical >= .27 and overlap >= 5 and sim >= .66)
-                    or (sim >= .79 and lexical >= .19 and overlap >= 4)
-                    or (amounts[i] & amounts[j] and lexical >= .23 and overlap >= 4)
+            if not (direct or (amounts[i] & amounts[j] and lexical >= .23 and overlap >= 4)
                     or (kinds[i] & kinds[j] and lexical >= .31 and overlap >= 5)):
                 continue
             merged = left + right
@@ -255,7 +253,7 @@ def enrich(articles, sources, *, semantic=True):
     else:
         from pair_model import apply_model
     if semantic:
-        members = apply_model(articles, vec, times, summaries, signatures, sources, members)
+        members = apply_model(articles, vec, times, signatures, sources, members, trace)
     for i, a in enumerate(articles):
         group = members[i]
         if len(group) > 1:

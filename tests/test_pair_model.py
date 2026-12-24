@@ -27,7 +27,7 @@ class PairModelTests(unittest.TestCase):
         rows = [dict(title=t, id=str(i), sourceIds=[str(i)],contentSketch=marks)
                 for i,t in enumerate(["상반기 신기술 자료 공개", "신기술 연구 자료 공개"])]
         def joined():
-            result = model.apply_model(rows,{},[0,1],{},["",""],[],{0:[0],1:[1]})
+            result = model.apply_model(rows,{},[0,1],["",""],[],{0:[0],1:[1]})
             return result[0] is result[1]
         self.assertTrue(joined())
         rows[0]["title"] += " 1분기"

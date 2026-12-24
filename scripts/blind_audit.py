@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import random
@@ -120,15 +121,12 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
     excluded.update(Path("reports/precision-dev-ids.txt").read_text().splitlines())
-    for name in ("event-pairs", "event-audit", "forward-review",
-                 "precision-holdout", "precision-final", "precision-check",
-                 "precision-release", "precision-blind"):
-        with Path("reports", name + ".csv").open(encoding="utf8") as f:
-            excluded.update(r[k] for r in csv.DictReader(f) for k in ("left", "right"))
-    extra = Path("reports/semantic-holdout.csv")
-    if extra.exists():
-        with extra.open(encoding="utf8") as file:
-            excluded.update(r[k] for r in csv.DictReader(file) for k in ("left","right"))
+    # Every reviewed pair, so that a new report cannot leak into the test by being forgotten here.
+    for path in sorted(Path("reports").glob("*.csv")):
+        with path.open(encoding="utf-8-sig") as file:
+            reader = csv.DictReader(file)
+            if {"left", "right"} <= set(reader.fieldnames or ()):
+                excluded.update(row[k] for row in reader for k in ("left", "right"))
     start = datetime.fromisoformat(generated) - timedelta(days=7)
     evidence = {x["id"]: {k: x[k] for k in ("id", "title", "publishedAt")} for x in rows}
     pairs = []
@@ -155,6 +153,14 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
+    print("95% 구간 · 정밀도", interval(current["tp"], current["tp"] + current["fp"]),
+          "재현율", interval(current["tp"], current["tp"] + current["fn"]),
+          "· 보류", f"{current['deferred']}/{len(pairs)}", "· 평가 자료와 겹친 기사",
+          len(excluded & {i for p in pairs for i in p["ids"]}))
+    for band in ("high", "mid", "low"):
+        print("제목 유사도", band, metrics([p for p in pairs if p["band"] == band]))
+    if history := [m["metrics"] for m in prior[:-1] if m.get("protocol") == 6][-1:]:
+        print("지난 평가", history[0])
     print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
     print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 6 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
@@ -162,6 +168,15 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
     if len(pairs) < 24 or current["scored"] < len(pairs)/2:
         print("::warning::Insufficient independent event labels")
     return prior
+
+
+def interval(hits, n):
+    """Wilson interval. A small sample shows its own uncertainty."""
+    if not n:
+        return "표본 없음"
+    p, z = hits / n, 1.96
+    middle, half = p + z*z/(2*n), z * math.sqrt(p*(1-p)/n + z*z/(4*n*n))
+    return f"{hits}/{n} [{(middle-half)/(1+z*z/n):.0%}, {(middle+half)/(1+z*z/n):.0%}]"
 
 
 def metrics(pairs):

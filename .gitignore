@@ -5,5 +5,7 @@ __pycache__/
 /.local/events/
 /.local/articles.json
 /.local/review.json
+/.local/judge-replay.json
+/.local/previous/
 /.local/review-*/
 /tests/browser/node_modules/
