@@ -116,6 +116,7 @@ class RuleTests(unittest.TestCase):
 
     def test_forms_and_steps(self):
         self.assertTrue(comparable("[인사이트] AI 인프라 구조", "AI 인프라 구조의 변화"))
+        self.assertTrue(comparable("오늘의집 매출 1조 돌파", "오늘의집, 매출 1조 첫 돌파"))
         self.assertFalse(comparable("[인사] LG전자", "[인사] LG디스플레이"))
         self.assertFalse(comparable("한전 152만명 개인정보 유출", "개인정보위, 한전 개인정보 유출 조사 착수"))
         self.assertFalse(comparable("[특징주] 다올투자증권 27% 급등", "다올투자증권 경영권 매각설"))

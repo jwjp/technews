@@ -23,7 +23,7 @@ _SKIP = re.compile(r"^\s*\[(?:포토|사진|인사|부고|카드뉴스|표)\]|\s
 _SUBJECT = re.compile(r"^\W*([^\s,]{2,20})(?:\s[^\s,]{1,12}){0,2},\s")
 _IDENTIFIER = re.compile(r"\bCVE-\d{4}-\d+", re.I)
 # These headlines repeat a form, so two alike ones still report different things.
-SERIES = re.compile(r"^\s*\[(?:인사|부고|표|시황|신차공개|급등락주[^\]]*)\]|뉴스 종합|주요 일정|오늘의|시세\(|신고가|\s外\s*$")
+SERIES = re.compile(r"^\s*\[(?:인사|부고|표|시황|신차공개|급등락주[^\]]*)\]|뉴스 종합|주요 일정|오늘의(?!집)|시세\(|신고가|\s外\s*$")
 PHOTO = re.compile(r"\[(?:포토|사진)[^\]]*\]")
 # A report on the reaction or the inquiry is a new event, not the event it follows.
 STEPS = (re.compile(r"\[특징주\]"),
