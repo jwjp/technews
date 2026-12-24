@@ -113,8 +113,9 @@ def sample(rows, since, excluded, seed, per_band=16):
                 break
 
 
-def audit(rows, generated, prior, classify=judge):
+def audit(rows, generated, prior, classify=judge, *, baseline=None):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
+    excluded.update(Path("reports/calibration-ids.txt").read_text().splitlines())
     excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
     excluded.update(i for pair in pilot["pairs"] for i in pair["ids"])
@@ -138,13 +139,21 @@ def audit(rows, generated, prior, classify=judge):
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
     if pairs:
-        prior = prior + [dict(date=generated, model=MODEL, protocol=5, revision=os.getenv("GITHUB_SHA"),
-                              pairs=pairs, metrics=metrics(pairs))]
+        batch = dict(date=generated, model=MODEL, protocol=6, revision=os.getenv("GITHUB_SHA"),
+                     pairs=pairs, metrics=metrics(pairs))
+        if baseline is not None:
+            before = {r["id"]: r.get("story",r["id"]) for r in baseline}
+            for p in pairs:
+                a,b = p["ids"]
+                p["baseline"] = "A" if before[a] == before[b] else "B"
+            batch["baseline"] = metrics([dict(p,prediction=p["baseline"]) for p in pairs])
+            print("동일 신규 표본 · 추가 모델 비활성", batch["baseline"])
+        prior = prior + [batch]
     print("### 독립 모델과의 일치도 · 사람 검증 전")
     current = metrics(pairs)
     print("신규", current)
     print("판정 근거", dict(Counter(p["reason"] for p in pairs)))
-    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 5 for p in batch["pairs"]]))
+    print("동일 평가 방식 누적", metrics([p for batch in prior if batch.get("protocol") == 6 for p in batch["pairs"]]))
     if current["scored"] >= 12 and current["accuracy"] < .80:
         print("::warning::Independent headline agreement below 80%, inspect blind pairs")
     if len(pairs) < 24 or current["scored"] < len(pairs)/2:

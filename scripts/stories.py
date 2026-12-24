@@ -132,7 +132,7 @@ def group_stories(articles: list[dict], news_sources: set[str]) -> list[list[int
     return list(unique.values())
 
 
-def assign_stories(articles: list[dict], sources: list[dict]) -> None:
+def assign_stories(articles: list[dict], sources: list[dict], *, semantic=True) -> None:
     """Mark members with the ID of the oldest article in their story."""
     for article in articles:
         article.pop("story", None)
@@ -160,4 +160,4 @@ def assign_stories(articles: list[dict], sources: list[dict]) -> None:
         from .events import enrich
     else:
         from events import enrich
-    enrich(articles, sources)
+    enrich(articles, sources, semantic=semantic)

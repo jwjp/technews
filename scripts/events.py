@@ -144,7 +144,7 @@ def vectors(articles, summaries=None):
         return {}
 
 
-def enrich(articles, sources):
+def enrich(articles, sources, *, semantic=True):
     start = time.monotonic()
     summaries = {}
     vec = vectors(articles, summaries)
@@ -248,7 +248,8 @@ def enrich(articles, sources):
         from .pair_model import apply_model
     else:
         from pair_model import apply_model
-    members = apply_model(articles, vec, times, summaries, signatures, sources, members)
+    if semantic:
+        members = apply_model(articles, vec, times, summaries, signatures, sources, members)
     for i, a in enumerate(articles):
         group = members[i]
         if len(group) > 1:
