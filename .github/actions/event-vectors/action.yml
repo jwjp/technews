@@ -1,5 +1,5 @@
-name: Cache event embeddings
-description: Run multilingual-e5-small locally with a bounded fallback to lexical clustering
+name: Cache event models
+description: Encode titles and score close pairs on this runner, with fallbacks when time runs out
 runs:
   using: composite
   steps:
@@ -7,21 +7,32 @@ runs:
       continue-on-error: true
       with:
         path: |
-          .local/events/e5-model_quantized.onnx
+          .local/events/e5-model.onnx
           .local/events/e5-tokenizer.json
-        key: e5-small-761b726-v1
+          .local/events/gte-model.onnx
+          .local/events/gte-tokenizer.json
+        key: event-models-fp32-e5-761b726-gte-ee64367
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       continue-on-error: true
       with:
-        path: .local/events/vectors.npz
-        key: event-e5-v1-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: event-e5-v1-
+        path: |
+          .local/events/vectors.npz
+          .local/events/rerank.npz
+        key: event-fp32-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: event-fp32-v1-
     - shell: bash
       run: |
-        if timeout 75 python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2 &&
-           timeout 180 python scripts/embed.py; then
+        limit=${EVENT_SECONDS:-330}
+        if timeout 90 python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2 &&
+           timeout "$limit" python scripts/embed.py; then
           echo "OPENBLAS_NUM_THREADS=1" >> "$GITHUB_ENV"
           echo "EVENT_VECTORS=1" >> "$GITHUB_ENV"
+          # Finished scores are kept in the cache, so a run that stops here lets the next one finish.
+          if timeout "$limit" python scripts/rerank.py; then
+            echo "EVENT_SCORES=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Pair scores incomplete, using the first stage"
+          fi
         else
           echo "::warning::Embedding unavailable, using rules"
         fi

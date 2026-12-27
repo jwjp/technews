@@ -1,9 +1,11 @@
 """Encode public titles locally, reusing vectors from the same model revision."""
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import time
 import urllib.request
 
@@ -14,25 +16,34 @@ from tokenizers import Tokenizer
 ROOT = Path(".local/events")
 REPOSITORY = "Xenova/multilingual-e5-small"
 REV = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
-FILES = {"onnx/model_quantized.onnx": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
+# The 8-bit file gives other vectors on processors without VNNI, and with them other groups.
+FILES = {"onnx/model.onnx": "4aa845c27760e06e9a686b9d8b5d440eae4b6612cd09e5b522b716d3941f77ff",
          "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"}
 # Stop before the job's own limit, and keep the finished vectors for the next run.
 MAX_SECONDS = 150
 
 
-def asset(name):
-    path = ROOT / ("e5-" + Path(name).name)
-    if not path.exists() or sha256(path.read_bytes()).hexdigest() != FILES[name]:
-        with urllib.request.urlopen(f"https://huggingface.co/{REPOSITORY}/resolve/{REV}/{name}", timeout=45) as response:
-            raw = response.read()
-        if sha256(raw).hexdigest() != FILES[name]:
+def asset(name, repository=REPOSITORY, revision=REV, files=FILES, prefix="e5-"):
+    path = ROOT / (prefix + Path(name).name)
+    if not path.exists() or file_digest(path) != files[name]:
+        url = f"https://huggingface.co/{repository}/resolve/{revision}/{name}"
+        partial = path.with_suffix(".part")
+        with urllib.request.urlopen(url, timeout=45) as response, partial.open("wb") as file:
+            shutil.copyfileobj(response, file, 1 << 20)
+        if file_digest(partial) != files[name]:
+            partial.unlink()
             raise ValueError("Model digest mismatch")
-        path.write_bytes(raw)
+        partial.replace(path)
     return str(path)
 
 
+def file_digest(path):
+    with Path(path).open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
 def key(title):
-    return sha256((REV + title).encode()).hexdigest()
+    return sha256((REV + "fp32" + title).encode()).hexdigest()
 
 
 def load(path):
@@ -61,12 +72,11 @@ def encode(articles, cache_name="vectors.npz"):
         tokenizer.no_padding()
         options = ort.SessionOptions()
         options.intra_op_num_threads = 1
-        model = ort.InferenceSession(asset("onnx/model_quantized.onnx"),
+        model = ort.InferenceSession(asset("onnx/model.onnx"),
                                      sess_options=options, providers=["CPUExecutionProvider"])
 
         def vector(name):
-            # The quantized model scales its values to the range of the whole batch, so other
-            # titles in a batch would change the result. Encode one title at a time.
+            # Padding in a batch would change the last digits, so encode one title at a time.
             if time.monotonic() - start > MAX_SECONDS:
                 return None
             ids = np.array([tokenizer.encode("query: " + keys[name]).ids], dtype=np.int64)

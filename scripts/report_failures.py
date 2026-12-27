@@ -16,7 +16,7 @@ def reports(document: dict) -> list[tuple[str, str]]:
     failing: dict[str, list[str]] = {}
     for item in document["sourceHealth"]:
         # A feed that works again must not reopen an issue the owner has closed.
-        if not item["ok"] and item.get("recentFailures", 0) >= REPORT_FAILURES:
+        if not item["ok"] and not item.get("quiet") and item.get("recentFailures", 0) >= REPORT_FAILURES:
             failing.setdefault(hosts[item["id"]], []).append(
                 f"{item['id']} {item['recentFailures']}/{len(item['recentChecks'])}회")
     return [(f"[RSS] {host} 반복 수집 실패",

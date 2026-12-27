@@ -11,6 +11,7 @@ import socket
 import subprocess
 from urllib.parse import urlsplit
 
+from build_site import is_trial
 from classification import reclassify, sections_of
 from stories import assign_stories
 from quality_gate import inspect, describe
@@ -37,7 +38,8 @@ def probe(url):
 
 def main():
     data = json.loads(Path(".local/articles.json").read_bytes())
-    articles, sources = data["articles"], data["sources"]
+    # The same rows as the published build. Word rarity and the reranker cache depend on them.
+    articles, sources = [a for a in data["articles"] if not is_trial(a)], data["sources"]
     reclassify(articles, sources)
     baseline = [dict(a) for a in articles]
     assign_stories(baseline, sources, semantic=False)
@@ -58,7 +60,7 @@ def main():
     for source in sources:
         sid = source["id"]
         rows = outlets[sid]
-        checks = health.get(sid, {}).get("recentChecks", "")
+        checks = health.get(sid, {}).get("recentChecks", "").replace("-", "")
         success = f"{checks.count('1') / len(checks):.0%}" if checks else "-"
         freq = sum(datetime.fromisoformat(a["publishedAt"]) >= since for a in rows)
         dup = sum("story" in a or len(a["sourceIds"]) > 1 for a in rows)

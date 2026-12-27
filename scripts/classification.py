@@ -23,8 +23,7 @@ MAX_TOPICS = 3
 # prices, trading, listings and shareholders are 주식, the business of banks, brokers and insurers is 금융,
 # and what any company does (deals, plants, results, organisation) is 기업·산업.
 _BROKER = re.compile(r"(?<![가-힣A-Za-z])(?!유가|토큰|전자|상품|외화|파생결합|수익|채무|해외|국내|외국)[가-힣A-Za-z&]+증권(?!가|사|주|신고서|거래|시장)|금융증권대상")
-_FINANCIAL = re.compile(r"은행|증권|카드(?!뉴스)|생명(?!과학|공학)|화재|손보|금융(?:지주|그룹)|(?:신한|하나|우리|KB|NH농협|BNK|JB|iM)금융|캐피탈|신협|새마을금고|보험")
-_CORPORATE = re.compile(r"지분.{0,20}(?:취득|인수)|인수합병|M&A|경영권|수주|공장|신사업|조직 ?개편|각자 ?대표|대표이사|법정관리|회생|시설 ?투자|합작|영업익|영업이익|순이익", re.I)
+_CORPORATE = re.compile(r"지분.{0,20}(?:취득|인수)|인수합병|M&A|경영권|수주|공장|신사업|조직 ?개편|임원.{0,8}(?:선임|승진|영입)|각자 ?대표|대표이사|법정관리|회생|시설 ?투자|합작|영업익|영업이익|순이익", re.I)
 _PRIVATE_FUND = re.compile(r"(?:성장|정책|모태|벤처|혁신|육성|RE100|상생|동반|협력|사모|블라인드)\S* ?펀드|[조억]원? ?(?:규모 ?)?\S* ?펀드|펀드 ?(?:조성|결성|출자|가동|운용사)")
 _PUBLIC_BODY = re.compile(r"^\W*(?:[가-힣]{2,6}(?:시|도|군|구|부|청|처)|한은|금융위|금감원|공정위),")
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
@@ -97,8 +96,6 @@ def classify(sources, title, categories="", summary=""):
             if section == "economy" and name == "기업·산업":
                 if _PUBLIC_BODY.search(title):
                     return ["정책"]
-                if _FINANCIAL.search(title):
-                    return ["금융", name]
             return [name]
     # A generic RSS category must not override a specific headline.
     matches = detect(section, title)

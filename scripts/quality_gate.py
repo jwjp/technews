@@ -83,7 +83,7 @@ def inspect(data, articles, stories, previous, samples=()):
     result["duplicate"] = repeats / max(1, len(stories))
     result["sources"] = {}
     for s in data.get("sourceHealth", []):
-        checks = s.get("recentChecks", "")
+        checks = s.get("recentChecks", "").replace("-", "")
         if len(checks) >= 5:
             result["sources"][s["id"]] = checks.count("1") / len(checks)
     if repeats:

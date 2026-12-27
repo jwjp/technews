@@ -16,11 +16,24 @@ MARKET = re.compile("코스피|코스닥|환율|나스닥|증시|시황")
 WINDOW_HOURS = 72
 NEIGHBOURS = 20
 # A pair needs this probability to propose a join. All pairs of the joined group are then checked.
-JOIN = 0.85
+JOIN = 0.8
 AVERAGE = 0.75
 FLOOR = 0.15
+# The first stage sees the titles separately. It is cheap enough for every candidate.
 FEATURES = ("adjusted", "cosine", "containment", "words", "numbers", "other_numbers", "gap", "same_source", "conflict")
+# The second stage judges what the first one did not rule out, with a model that reads both titles together.
+DETAILS = ("margin", "shared_rarity", "editorial", "other_amounts", "outlook", "market", "session", "reranker")
+SECOND_LOOK = 0.1
 _WORD = re.compile(r"[가-힣]{2,}|[a-z][a-z0-9.\-]+")
+# Amounts with their unit, so that 5,300선 and 5,400선 differ but 3곳 and 5% do not.
+_AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(%|억|만명|만원|만|명|원|선|가구|개국|개|대|일|달러|배|곳|층|호|년|월|분기|단계|위|회|건|종|차)")
+# Columns, serials, interviews and explainers return to a subject without reporting an event.
+_EDITORIAL = re.compile(
+    r"\[[^\]]*(?:칼럼|사설|기고|인터뷰|기획|분석|심층|르포|전망|리포트|다시|기자|데스크|[①-⑨]|스페셜|리뷰|해설|Q&A|줌인|이슈|포커스|"
+    r"돋보기|톡톡|人|시선|시론|논단|\d+[^\]]*[회편부])[^\]]*\]|[①-⑨]|\?\s*$|이유는|배경은|왜\s|어떻게|비결|속내|관전 ?포인트|총정리|"
+    r"살펴보니|따져보니|뜯어보니", re.I)
+_OUTLOOK = re.compile(r"전망|내다|예상|예측|관측|오를 것|내릴 것|뛴다|강세 계속|가능성")
+_MARKET_REPORT = re.compile("코스피|코스닥|환율|나스닥|증시|시황|비트코인|다우")
 _BRACKETS = re.compile(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】")
 
 
@@ -32,6 +45,16 @@ def sketch(content):
     hashes = {hashlib.blake2s(text[i:i+12].encode(), digest_size=6).hexdigest()
               for i in range(len(text)-11)}
     return sorted(hashes)[:24]
+
+
+def session(title, hour):
+    """Part of the Korean trading day a market report is about: 0 before, 1 during, 2 after."""
+    if re.search("마감|거래 마쳐|종가", title):
+        return 2
+    if re.search("장중|장 ?초반|개장|출발|오전시황|오후시황|선 돌파|사이드카", title):
+        return 1
+    clock = (hour + 9) % 24
+    return 0 if clock < 9 else 1 if clock < 15.5 else 2
 
 
 class Archive:
@@ -54,7 +77,18 @@ class Archive:
         self.mass = [sum(self.idf[w] for w in sorted(group)) for group in self.tokens]
         self.size = [math.sqrt(sum(self.idf[w] ** 2 for w in sorted(group))) for group in self.tokens]
         self.vectors = np.stack([vec[i] for i in range(len(rows))])
+        self.amounts = []
+        for t in text:
+            found = defaultdict(set)
+            for value, unit in _AMOUNT.findall(t):
+                found[unit].add(value)
+            self.amounts.append(found)
+        self.editorial = [bool(_EDITORIAL.search(row["title"])) for row in rows]
+        self.outlook = [bool(_OUTLOOK.search(row["title"])) for row in rows]
+        self.market = [bool(_MARKET_REPORT.search(row["title"])) for row in rows]
+        self.session = [session(row["title"], hour) for row, hour in zip(rows, times)]
         self.crowd = np.empty(len(rows))
+        self.nearby = np.zeros(len(rows))
         self.near = {}
         for start in range(0, len(rows), 512):
             block = self.vectors[start:start+512] @ self.vectors.T
@@ -67,7 +101,11 @@ class Archive:
             for offset, scores in enumerate(block):
                 scores[start + offset] = -1
                 best = np.argsort(-scores, kind="stable")[:NEIGHBOURS]
-                self.near[start + offset] = [int(j) for j in best if scores[j] > 0]
+                best = [int(j) for j in best if scores[j] > 0]
+                self.near[start + offset] = best
+                # How close the other reports of these days are, without the closest one.
+                if len(best) > 1:
+                    self.nearby[start + offset] = scores[best[1:9]].mean()
 
     def features(self, i, j):
         shared = sorted(self.tokens[i] & self.tokens[j])
@@ -89,6 +127,19 @@ class Archive:
                 float(bool(set(left["sourceIds"]) & set(right["sourceIds"]))),
                 float(conflicts(left["title"], right["title"])))
 
+    def details(self, i, j):
+        """Second-stage features except the reranker score."""
+        rarity = sorted((self.idf[w] for w in self.tokens[i] & self.tokens[j]), reverse=True)
+        a, b = self.amounts[i], self.amounts[j]
+        both = self.market[i] and self.market[j]
+        return (float(self.vectors[i] @ self.vectors[j]) - (self.nearby[i] + self.nearby[j]) / 2,
+                rarity[2] if len(rarity) > 2 else 0.0,
+                float(self.editorial[i] + self.editorial[j]),
+                float(sum(not a[unit] & b[unit] for unit in a.keys() & b.keys())),
+                float(self.outlook[i] != self.outlook[j]),
+                float(both),
+                float(both and self.session[i] != self.session[j]))
+
 
 def probabilities(model, table):
     """Evaluate the boosted trees of scripts/train_pairs.py without its training library."""
@@ -106,6 +157,19 @@ def probabilities(model, table):
     return 1 / (1 + np.exp(-total))
 
 
+def load_scores():
+    """Reranker scores of scripts/rerank.py, or none."""
+    try:
+        if __package__:
+            from .rerank import load
+        else:
+            from rerank import load
+        return load()
+    except Exception as exc:
+        print("::warning::No reranker scores:", type(exc).__name__)
+        return {}
+
+
 def evidence_pairs(rows, times):
     """Pairs whose feeds carried the same phrases, with the number of phrases."""
     marks = [set(row.get("contentSketch") or sketch(row.get("summary", ""))) for row in rows]
@@ -119,17 +183,42 @@ def evidence_pairs(rows, times):
     return found
 
 
-def score_pairs(rows, vec, times):
-    """Return {(newer, older): (probability, same text)} for every candidate."""
+def pair_key(a, b):
+    return tuple(sorted((a["title"], b["title"])))
+
+
+def first_stage(rows, vec, times, shared=()):
+    """Return the archive, the candidates, their features and first probabilities."""
+    archive = Archive(rows, times, vec)
+    pairs = sorted({(max(i, j), min(i, j)) for i, near in archive.near.items() for j in near} | set(shared))
+    table = [archive.features(i, j) for i, j in pairs]
+    return archive, pairs, table, probabilities(json.loads(MODEL.read_bytes())["first"], table)
+
+
+def score_pairs(rows, vec, times, scores=None):
+    """Return {(newer, older): (probability, same text)} for every candidate.
+
+    `scores` maps pair_key to the reranker score. When some are missing the first stage decides alone.
+    """
     shared = {pair: n for pair, n in evidence_pairs(rows, times).items() if n >= 6}
     if len(rows) < 2 or len(vec) < len(rows):
         # Without vectors only copied text is convincing.
         words = [tokens(row["title"]) for row in rows]
         return None, {(i, j): (1.0, True) for i, j in shared
                       if len(words[i] & words[j]) > .14 * len(words[i] | words[j])}
-    archive = Archive(rows, times, vec)
-    pairs = sorted({(max(i, j), min(i, j)) for i, near in archive.near.items() for j in near} | shared.keys())
-    values = probabilities(json.loads(MODEL.read_bytes()), [archive.features(i, j) for i, j in pairs])
+    archive, pairs, table, values = first_stage(rows, vec, times, shared)
+    if scores is None:
+        scores = load_scores()
+    unsure = [n for n, p in enumerate(values) if p >= SECOND_LOOK]
+    found = [scores.get(pair_key(rows[pairs[n][0]], rows[pairs[n][1]])) for n in unsure]
+    if unsure and None not in found:
+        second = probabilities(json.loads(MODEL.read_bytes())["second"], [
+            (*table[n], *archive.details(*pairs[n]), score) for n, score in zip(unsure, found)])
+        for n, p in zip(unsure, second):
+            values[n] = p
+    elif unsure:
+        # A partial set would group the same titles differently from one run to the next.
+        print(f"::warning::Using the first stage alone: {found.count(None)} of {len(unsure)} pairs have no reranker score")
     return archive, {pair: (float(p), pair in shared and p >= .3) for pair, p in zip(pairs, values)}
 
 
@@ -137,7 +226,7 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
     """Join groups along the most probable pairs. Rows must be in a fixed order."""
     controls = {s["id"] for s in sources if s.get("type") not in ("economy", "news")}
     titles = [row["title"] for row in rows]
-    model = json.loads(MODEL.read_bytes())
+    model = json.loads(MODEL.read_bytes())["first"]
     archive, scored = score_pairs(rows, vec, times)
     known = {pair: p for pair, (p, _) in scored.items()}
 
@@ -155,7 +244,8 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
                 return "conflict"
             if not comparable(titles[u], titles[v]):
                 return "series"
-            if set(rows[u]["sourceIds"]) & set(rows[v]["sourceIds"]) & controls:
+            # One blog rarely reports an event twice, but it may post a translation of its own article.
+            if set(rows[u]["sourceIds"]) & set(rows[v]["sourceIds"]) & controls and known.get((u, v), 0) < JOIN:
                 return "same blog"
             if MARKET.search(titles[u]) and MARKET.search(titles[v]) and abs(times[u] - times[v]) > 3:
                 return "market session"

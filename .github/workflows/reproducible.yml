@@ -1,0 +1,89 @@
+name: Same groups on every computer
+on:
+  pull_request:
+    paths:
+      - scripts/embed.py
+      - scripts/rerank.py
+      - scripts/pair_model.py
+      - scripts/pair-model.json
+      - scripts/fingerprint.py
+      - .github/actions/event-vectors/**
+      - .github/workflows/reproducible.yml
+  schedule:
+    - cron: "40 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: reproducible-${{ github.ref }}
+jobs:
+  articles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/checkpoint.py load
+      # Every job must read the same collection, and the branch may move in between.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: articles
+          path: .local/articles.json
+          include-hidden-files: true
+          retention-days: 7
+
+  groups:
+    needs: articles
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux-fresh, os: ubuntu-latest}
+          - {name: windows-fresh, os: windows-latest}
+          - {name: linux-cached, os: ubuntu-latest, cached: true}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+      # The published build stops earlier and continues in its next run.
+      EVENT_SECONDS: "1500"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: articles
+          path: .local
+      - if: matrix.cached
+        uses: ./.github/actions/event-vectors
+      - if: "!matrix.cached"
+        run: >-
+          python -m pip install -q --only-binary=:all: numpy==2.5.5 onnxruntime==1.32.0 tokenizers==0.22.2
+      - run: python scripts/embed.py
+      - run: python scripts/rerank.py
+      - run: python scripts/fingerprint.py write ${{ matrix.name }}.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: groups-${{ matrix.name }}
+          path: ${{ matrix.name }}.json
+          retention-days: 30
+
+  compare:
+    needs: groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: groups-*
+          merge-multiple: true
+          path: results
+      - run: python3 scripts/fingerprint.py compare results/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

@@ -54,8 +54,17 @@ RECENT_CHECKS = 24
 REPORT_FAILURES = 8
 
 
+SITEMAP = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "n": "http://www.google.com/schemas/sitemap-news/0.9"}
+# Neither a success nor a failure: the publisher confirmed that there was nothing to collect.
+QUIET = "새 글 없음"
+
+
 class NotAFeed(ValueError):
     """The server answered with a web page instead of a feed."""
+
+
+class Quiet(Exception):
+    """The feed is empty because the section published nothing in the feed's period."""
 
 
 class PlainText(HTMLParser):
@@ -185,6 +194,45 @@ def fetch_xml(url: str, quick: bool = False) -> ET.Element:
             if last:
                 raise
             time.sleep(1)
+
+
+def listed_entries(source: dict, now: datetime | None = None) -> list[dict]:
+    """Check an empty feed against the publisher's own section page and news sitemap.
+
+    Some feeds only carry the last few hours, so they are empty at night. The section page says
+    which articles belong to the section and the sitemap gives their titles and dates. Return the
+    articles the feed should have had, or raise Quiet when there were none.
+    """
+    rule = source["emptyCheck"]
+    now = now or datetime.now(timezone.utc)
+    page = download(rule["page"], False).decode("utf-8", "replace")
+    listed = dict.fromkeys(re.findall(rule["pattern"], page))
+    known = {}
+    for item in fetch_xml(rule["sitemap"]).findall("s:url", SITEMAP):
+        link = canonical_url(item.findtext("s:loc", "", SITEMAP))
+        published = parse_date(item.findtext("n:news/n:publication_date", "", SITEMAP), source.get("timezone", "UTC"))
+        title = clean_text(item.findtext("n:news/n:title", "", SITEMAP), 220)
+        if link and published and title:
+            known[link.rsplit("/", 1)[-1]] = (link, published, title)
+    # A redesigned page or an old sitemap proves nothing, so the feed still counts as failed.
+    if len(listed) < 5 or not known:
+        raise ValueError("section page or sitemap could not be read")
+    since = now - timedelta(hours=rule["hours"])
+
+    def moment(key: str) -> datetime:
+        return datetime.fromisoformat(known[key][1].replace("Z", "+00:00"))
+    if min(map(moment, known)) > since:
+        raise ValueError("sitemap does not cover the period of the feed")
+    recent = [known[key] for key in listed if key in known and moment(key) >= since]
+    if not recent:
+        raise Quiet
+    return [article_entry(source, title, link, published) for link, published, title in recent]
+
+
+def article_entry(source: dict, title: str, link: str, published: str) -> dict:
+    return {"id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:20], "title": title, "url": link, "summary": "",
+            "publishedAt": published, "sourceIds": [source["id"]], "topics": list(article_topics(title, source)),
+            "categories": ""}
 
 
 def entries_from(root: ET.Element, source: dict) -> list[dict]:
@@ -364,10 +412,15 @@ def read_feed(source: dict, quick: bool = False) -> tuple[list[dict], str]:
     try:
         root = fetch_xml(source["url"], quick)
         entries = entries_from(root, source)
+        if source.get("emptyCheck") and root.find("channel/title") is not None and not root.findall(".//item"):
+            entries = listed_entries(source)
+            print(f"::warning::{source['id']}: the feed was empty, {len(entries)} articles came from the section page")
         if not entries:
             print(f"{source.get('id')}: no usable entries in <{root.tag[:80]}> "
                   f"with {len(root.findall('.//item'))} items", file=sys.stderr)
         return entries, "" if entries else "유효한 글 없음"
+    except Quiet:
+        return [], QUIET
     except urllib.error.HTTPError as exc:
         return [], f"HTTP {exc.code}"
     except NotAFeed:
@@ -416,9 +469,15 @@ def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
             "consecutiveFailures": streak.get("consecutiveFailures", 0) + 1}
 
 
+def quiet_health(sid: str, previous: dict, now: str) -> dict:
+    """Nothing was collected, so the last success stays where it was."""
+    return {"id": sid, "ok": False, "quiet": True, "count": 0, "error": QUIET, "checkedAt": now,
+            "lastSuccessAt": previous.get("lastSuccessAt")}
+
+
 def track_recent(item: dict, previous: dict) -> dict:
-    """Record the latest results, oldest first: 1 for success and 0 for failure."""
-    recent = (previous.get("recentChecks", "") + ("1" if item["ok"] else "0"))[-RECENT_CHECKS:]
+    """Record the latest results, oldest first: 1 for success, 0 for failure and - for a confirmed empty feed."""
+    recent = (previous.get("recentChecks", "") + ("1" if item["ok"] else "-" if item.get("quiet") else "0"))[-RECENT_CHECKS:]
     return {**item, "recentChecks": recent, "recentFailures": recent.count("0")}
 
 
@@ -443,9 +502,16 @@ def main() -> int:
     previous_health = {item["id"]: item for item in old_doc.get("sourceHealth", [])}
     wanted = sources
     if args.retry_failed:
-        wanted = [source for source in sources if previous_health.get(source["id"], {}).get("ok") is False]
+        wanted = [source for source in sources if previous_health.get(source["id"], {}).get("ok") is False
+                  and not previous_health[source["id"]].get("quiet")]
     for source, (entries, error) in zip(wanted, read_feeds(wanted)):
         sid = source["id"]
+        if error == QUIET:
+            track = recovered if args.retry_failed else track_recent
+            previous = previous_health.get(sid, {})
+            health.append(track(quiet_health(sid, previous, checked_at), previous))
+            print(f"{sid}: nothing new, confirmed on the section page")
+            continue
         if error and args.retry_failed:
             # The first attempt already counted this failure.
             print(f"{sid}: still failing, {error}", file=sys.stderr)
@@ -468,12 +534,12 @@ def main() -> int:
                             previous_health.get(sid, {})))
         print(f"{sid}: {len(entries)} entries")
     if args.retry_failed:
-        if not incoming:
+        if not health:
             print("Nothing recovered, articles unchanged")
             return 0
         fixed = {item["id"]: item for item in health}
         health = [fixed.get(item["id"], item) for item in old_doc["sourceHealth"]]
-    if not incoming or (args.require_all and failures):
+    if (not incoming and not args.retry_failed) or (args.require_all and failures):
         return 1
     carry_identity(incoming, old_doc.get("articles", []))
     refreshed_ids = {article["id"] for article in incoming}
@@ -509,7 +575,8 @@ def main() -> int:
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved {len(merged)} articles ({sum(not item['ok'] for item in health)} failed feeds)")
+    print(f"Saved {len(merged)} articles ({sum(not item['ok'] and not item.get('quiet') for item in health)} failed feeds, "
+          f"{sum(bool(item.get('quiet')) for item in health)} without new articles)")
     return 0
 
 

@@ -307,7 +307,13 @@
     "topics": [
       "주식"
     ],
-    "timezone": "Asia/Seoul"
+    "timezone": "Asia/Seoul",
+    "emptyCheck": {
+      "hours": 6,
+      "page": "https://www.etoday.co.kr/market",
+      "pattern": "/news/view/(\\d+)\\?trc=main_list",
+      "sitemap": "https://www.etoday.co.kr/rss/news_sitemap"
+    }
   },
   {
     "id": "etoday-realestate",
@@ -318,7 +324,13 @@
     "topics": [
       "부동산"
     ],
-    "timezone": "Asia/Seoul"
+    "timezone": "Asia/Seoul",
+    "emptyCheck": {
+      "hours": 6,
+      "page": "https://www.etoday.co.kr/real-estate",
+      "pattern": "/news/view/(\\d+)\\?trc=main_list",
+      "sitemap": "https://www.etoday.co.kr/rss/news_sitemap"
+    }
   },
   {
     "id": "etoday-economy",
@@ -329,7 +341,13 @@
     "topics": [
       "경제"
     ],
-    "timezone": "Asia/Seoul"
+    "timezone": "Asia/Seoul",
+    "emptyCheck": {
+      "hours": 6,
+      "page": "https://www.etoday.co.kr/economy",
+      "pattern": "/news/view/(\\d+)\\?trc=main_list",
+      "sitemap": "https://www.etoday.co.kr/rss/news_sitemap"
+    }
   },
   {
     "id": "fnnews-stock",
