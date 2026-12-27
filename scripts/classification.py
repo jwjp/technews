@@ -19,6 +19,14 @@ _COMPANY_TAG = re.compile(r"^\[[^\]]*(?:클라우드|오픈소스컨설팅)[^\]]
 _WEAK = {section: {name: re.compile(pattern, re.I) for name, pattern in cues.items()}
          for section, cues in _RULES["weak"].items()}
 MAX_TOPICS = 3
+# Economy news. The subject decides the topic, not the kind of company that appears in it:
+# prices, trading, listings and shareholders are 주식, the business of banks, brokers and insurers is 금융,
+# and what any company does (deals, plants, results, organisation) is 기업·산업.
+_BROKER = re.compile(r"(?<![가-힣A-Za-z])(?!유가|토큰|전자|상품|외화|파생결합|수익|채무|해외|국내|외국)[가-힣A-Za-z&]+증권(?!가|사|주|신고서|거래|시장)|금융증권대상")
+_FINANCIAL = re.compile(r"은행|증권|카드(?!뉴스)|생명(?!과학|공학)|화재|손보|금융(?:지주|그룹)|(?:신한|하나|우리|KB|NH농협|BNK|JB|iM)금융|캐피탈|신협|새마을금고|보험")
+_CORPORATE = re.compile(r"지분.{0,20}(?:취득|인수)|인수합병|M&A|경영권|수주|공장|신사업|조직 ?개편|각자 ?대표|대표이사|법정관리|회생|시설 ?투자|합작|영업익|영업이익|순이익", re.I)
+_PRIVATE_FUND = re.compile(r"(?:성장|정책|모태|벤처|혁신|육성|RE100|상생|동반|협력|사모|블라인드)\S* ?펀드|[조억]원? ?(?:규모 ?)?\S* ?펀드|펀드 ?(?:조성|결성|출자|가동|운용사)")
+_PUBLIC_BODY = re.compile(r"^\W*(?:[가-힣]{2,6}(?:시|도|군|구|부|청|처)|한은|금융위|금감원|공정위),")
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
 
 
@@ -40,7 +48,17 @@ def detect(section, text):
         matches.remove("통신·플랫폼")
     if "보안" in matches and "도구·오픈소스" in matches and not re.search("오픈 ?소스|open source", text, re.I):
         matches.remove("도구·오픈소스")
-    if len(matches) > 1 and "기업·산업" in matches:
+    if section == "economy" and "주식" in matches:
+        # A broker's name or a policy fund says nothing about the stock market.
+        rest = _BROKER.sub(" ", text)
+        named = rest != text
+        if _PRIVATE_FUND.search(rest):
+            rest = rest.replace("펀드", " ")
+        if not _PATTERNS["주식"].search(rest):
+            matches.remove("주식")
+            if "금융" not in matches and (named or not matches):
+                matches.append("금융" if named or not _CORPORATE.search(text) else "기업·산업")
+    if len(matches) > 1 and "기업·산업" in matches and not (section == "economy" and _CORPORATE.search(text)):
         matches.remove("기업·산업")
     if "환율·채권" in matches and "거시경제" in matches and not re.search(
             r"금리|물가|한은|연준|성장률|GDP", text, re.I):
@@ -76,6 +94,11 @@ def classify(sources, title, categories="", summary=""):
                 if re.search("아파트|특별공급|특공|집값|주택", title):
                     additional.append("부동산")
                 return [name, *additional[:MAX_TOPICS - 1]]
+            if section == "economy" and name == "기업·산업":
+                if _PUBLIC_BODY.search(title):
+                    return ["정책"]
+                if _FINANCIAL.search(title):
+                    return ["금융", name]
             return [name]
     # A generic RSS category must not override a specific headline.
     matches = detect(section, title)
