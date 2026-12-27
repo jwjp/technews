@@ -15,7 +15,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -52,6 +52,11 @@ jobs:
             python scripts/replay_judge.py
           fi
           python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## 배포 전 고정 독립 표본"
+            echo "모델을 고정한 뒤 한 번 평가한 결과입니다. 이번 주에 새로 잰 값이 아닙니다."
+            python scripts/evaluate_sample.py reports/independent-release.csv
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
           python scripts/audit_current_topics.py >> "$GITHUB_STEP_SUMMARY"

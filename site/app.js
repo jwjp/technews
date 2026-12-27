@@ -704,7 +704,13 @@ async function init() {
     saveState();
     const status = $("#collection-status");
     status.replaceChildren();
-    for (const health of state.sourceHealth.filter((source) => !source.ok)) {
+    const failed = state.sourceHealth.filter((source) => !source.ok && !source.quiet);
+    const quiet = state.sourceHealth.filter((source) => source.quiet);
+    for (const health of quiet) {
+      const name = state.sources.find((source) => source.id === health.id)?.name || health.id;
+      status.append(make("p", "field-help", `${name}: 새 글 없음 · 피드가 비어 있어 언론사 목록에서 새 글이 없음을 확인했습니다 · 마지막 수집 ${health.lastSuccessAt ? formatDate(health.lastSuccessAt) : "기록 없음"}`));
+    }
+    for (const health of failed) {
       const name = state.sources.find((source) => source.id === health.id)?.name || health.id;
       status.append(make("p", "field-help", `${name}: ${health.error || "수집 실패"} · 연속 실패 ${health.consecutiveFailures || 1}회${health.recentChecks ? ` · 최근 ${health.recentChecks.length}회 중 ${health.recentFailures}회 실패` : ""} · 마지막 성공 ${health.lastSuccessAt ? formatDate(health.lastSuccessAt) : "기록 없음"}`));
     }
@@ -715,8 +721,8 @@ async function init() {
     }
     state.generatedAt = data.generatedAt;
     showArticleCount();
-    $("#health").classList.toggle("warning", state.sourceHealth.some(item => !item.ok));
-    $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상` : "수집 상태 확인 중"}${navigator.onLine === false ? " · 오프라인" : response.headers?.get("X-Moaread-Cache") ? " · 저장된 목록" : ""}`;
+    $("#health").classList.toggle("warning", failed.length > 0);
+    $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상${quiet.length ? ` · ${quiet.length}개 새 글 없음` : ""}` : "수집 상태 확인 중"}${navigator.onLine === false ? " · 오프라인" : response.headers?.get("X-Moaread-Cache") ? " · 저장된 목록" : ""}`;
     bindSync(state, validSavedArticle, saveState, render);
     startLiveWatch();
     followOtherTabs(() => { renderSources(); render(); });

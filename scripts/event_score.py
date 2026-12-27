@@ -25,14 +25,15 @@ def evaluate_pairs(rows, filename="event-pairs.csv", *, audit=False, baseline=Fa
 
 def report_pairs(rows):
     stats = evaluate_pairs(rows)
-    print("회귀 확인용, 일부는 모델 학습에도 사용")
+    print("## 회귀 확인 · 독립 성능 아님")
+    print("이미 판정해 학습과 개발에 쓴 쌍 중 아직 보관 중인 것입니다. 이전보다 나빠지지 않았는지만 봅니다.")
     print("사건 판정 표본", stats)
     print("추가 회귀 표본 · 보관 중", evaluate_pairs(rows, "semantic-holdout.csv"))
     panel = "precision-blind.csv"
     current = evaluate_pairs(rows, panel)
     previous = evaluate_pairs(rows, panel, baseline=True)
     linked = evaluate_pairs(rows, panel, audit=True)
-    print("미사용 조합 · 제목 유사도", current, "기준 재현율", previous["recall"])
+    print("이전 배포 모델과 비교 · 제목 유사도 표본", current, "이전 재현율", previous["recall"])
     print("중복 후보 · 정답/판정", linked["tp"], linked["tp"] + linked["fp"])
     if linked["tp"] + linked["fp"] >= 50 and linked["precision"] < .98:
         print("::warning::Retained duplicate sample precision below 98%")

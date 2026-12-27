@@ -1,10 +1,10 @@
-"""Fit the pair model on reviewed development pairs. Needs scikit-learn, which publishing does not.
+"""Fit both stages of the pair model on reviewed development pairs. Needs scikit-learn, which publishing does not.
 
   python scripts/train_pairs.py collect <articles.json> <labels.csv> [...]   add features of labeled pairs
   python scripts/train_pairs.py fit                                          cross-validate and write the model
 
 Features depend on the whole archive, so they are stored with the labels and training
-can be repeated after the articles have left it. Never collect the holdout.
+can be repeated after the articles have left it. Never collect reports/independent-release.csv.
 """
 import csv
 from datetime import datetime
@@ -13,13 +13,17 @@ from pathlib import Path
 import sys
 
 import embed
-from events import vectors
-from pair_model import FEATURES, MODEL, Archive, probabilities
+from pair_model import DETAILS, FEATURES, MODEL, Archive, pair_key, probabilities
+import rerank
 
 TABLE = Path("reports/pair-training.csv")
 # More evidence may never lower the probability, whatever the sample suggests.
-DIRECTIONS = dict(adjusted=1, cosine=1, containment=1, words=1, numbers=1, other_numbers=-1, gap=-1, conflict=-1)
+DIRECTIONS = dict(adjusted=1, cosine=1, containment=1, words=1, numbers=1, other_numbers=-1, gap=-1, conflict=-1,
+                  margin=1, shared_rarity=1, other_amounts=-1, session=-1, reranker=1)
 DEPTH = 3
+# Chosen on months that were left out of the training, before the independent sample was opened.
+STAGES = {"first": (FEATURES, dict(max_iter=80, min_samples_leaf=25)),
+          "second": (FEATURES + DETAILS, dict(max_iter=100, min_samples_leaf=15))}
 
 
 def read():
@@ -31,19 +35,27 @@ def collect(archive_name, names):
     rows = sorted(json.loads(Path(archive_name).read_bytes())["articles"], key=lambda a: (a["publishedAt"], a["id"]))
     place = {row["id"]: i for i, row in enumerate(rows)}
     times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp() / 3600 for a in rows]
-    archive = Archive(rows, times, vectors(rows))
+    embed.encode(rows, "training.npz")
+    lookup = embed.load(embed.ROOT / "training.npz")
+    archive = Archive(rows, times, {i: lookup[embed.key(row["title"])] for i, row in enumerate(rows)})
     table = {(r["left"], r["right"]): r for r in read()} if TABLE.exists() else {}
+    found = {}
     for name in names:
         with open(name, encoding="utf8", newline="") as file:
             for pair in csv.DictReader(file):
                 left, right = sorted((pair["left"], pair["right"]))
                 if pair["same"] not in {"0", "1"} or left not in place or right not in place:
                     continue
-                values = archive.features(place[left], place[right])
-                table[left, right] = dict(left=left, right=right, same=pair["same"], origin=Path(name).stem,
-                                          **{k: f"{v:.5f}" for k, v in zip(FEATURES, values)})
+                found[left, right] = pair["same"], pair.get("origin") or Path(name).stem
+    titles = {pair: pair_key(rows[place[pair[0]]], rows[place[pair[1]]]) for pair in found}
+    scores = rerank.score(sorted(set(titles.values())), seconds=3600)
+    for (left, right), (same, origin) in found.items():
+        i, j = sorted((place[left], place[right]), reverse=True)
+        values = (*archive.features(i, j), *archive.details(i, j), scores[rerank.digest(titles[left, right])])
+        table[left, right] = dict(left=left, right=right, same=same, origin=origin,
+                                  **{k: f"{v:.5f}" for k, v in zip(FEATURES + DETAILS, values)})
     with TABLE.open("w", encoding="utf8", newline="") as file:
-        writer = csv.DictWriter(file, ["left", "right", "same", "origin", *FEATURES], lineterminator="\n")
+        writer = csv.DictWriter(file, ["left", "right", "same", "origin", *FEATURES, *DETAILS], lineterminator="\n")
         writer.writeheader()
         writer.writerows(table[k] for k in sorted(table))
     print(len(table), "pairs")
@@ -67,15 +79,21 @@ def fit():
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.model_selection import GroupKFold
     rows = read()
-    table = np.array([[float(row[name]) for name in FEATURES] for row in rows])
     same = np.array([int(row["same"]) for row in rows])
+    model = dict(n=len(rows), embedding=embed.REV, reranker=rerank.REV)
+    for stage, (names, options) in STAGES.items():
+        print("##", stage)
+        table = np.array([[float(row[name]) for name in names] for row in rows])
+        model[stage] = fit_stage(np, table, same, events(rows), names, lambda: HistGradientBoostingClassifier(
+            max_depth=DEPTH, learning_rate=.07, early_stopping=False, random_state=0,
+            monotonic_cst=[DIRECTIONS.get(name, 0) for name in names], **options), GroupKFold)
+    MODEL.write_text(json.dumps(model, separators=(",", ":")) + "\n", encoding="utf8")
+    print(len(rows), "pairs")
 
-    def new():
-        return HistGradientBoostingClassifier(max_depth=DEPTH, max_iter=80, learning_rate=.07, min_samples_leaf=25,
-                                              early_stopping=False, random_state=0,
-                                              monotonic_cst=[DIRECTIONS.get(name, 0) for name in FEATURES])
-    held_out = np.zeros(len(rows))
-    for train, test in GroupKFold(8, shuffle=True, random_state=0).split(table, same, events(rows)):
+
+def fit_stage(np, table, same, groups, names, new, GroupKFold):
+    held_out = np.zeros(len(table))
+    for train, test in GroupKFold(8, shuffle=True, random_state=0).split(table, same, groups):
         held_out[test] = new().fit(table[train], same[train]).predict_proba(table[test])[:, 1]
     for limit in (.5, .7, .8, .85, .9, .95):
         chosen = held_out >= limit
@@ -90,13 +108,12 @@ def fit():
         trees.append([[-1, 0, 0, 0, round(float(n["value"]), 5)] if n["is_leaf"] else
                       [int(n["feature_idx"]), round(float(n["num_threshold"]), 6), int(n["left"]), int(n["right"]), 0]
                       for n in predictor.nodes])
-    model = dict(n=len(rows), features=FEATURES, embedding=embed.REV, depth=DEPTH,
-                 base=round(float(final._baseline_prediction.ravel()[0]), 6), trees=trees)
+    model = dict(features=names, depth=DEPTH, base=round(float(final._baseline_prediction.ravel()[0]), 6), trees=trees)
     difference = np.abs(probabilities(model, table) - final.predict_proba(table)[:, 1]).max()
     if difference > .001:
         raise SystemExit(f"Exported model differs by {difference}")
-    MODEL.write_text(json.dumps(model, separators=(",", ":")) + "\n", encoding="utf8")
-    print(len(rows), "pairs,", len(trees), "trees")
+    print(len(trees), "trees")
+    return model
 
 
 if __name__ == "__main__":

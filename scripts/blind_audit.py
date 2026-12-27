@@ -148,11 +148,16 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
                 a,b = p["ids"]
                 p["baseline"] = "A" if before[a] == before[b] else "B"
             batch["baseline"] = metrics([dict(p,prediction=p["baseline"]) for p in pairs])
-            print("동일 신규 표본 · 추가 모델 비활성", batch["baseline"])
         prior = prior + [batch]
-    print("### 독립 모델과의 일치도 · 사람 검증 전")
+    print("## 새 독립 표본 · 이번 주 기사")
+    print("학습, 기준값 선택, 이전 평가에 쓰지 않은 기사만 뽑았습니다. 정답은 판정 모델", MODEL + "이 정했고 사람이 확인하지 않았습니다.")
+    print()
     current = metrics(pairs)
-    print("신규", current)
+    print("| 묶기 방식 | 정밀도 | 재현율 | F1 | 맞게 묶음 | 잘못 묶음 | 놓침 | 판정 | 보류 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print(row("**배포 모델** (" + deployed() + ")", current))
+    if pairs and baseline is not None:
+        print(row("비교 기준: 모델을 끈 규칙 묶기 (`stories.py`, `events.py`)", batch["baseline"]))
+    print()
     print("95% 구간 · 정밀도", interval(current["tp"], current["tp"] + current["fp"]),
           "재현율", interval(current["tp"], current["tp"] + current["fn"]),
           "· 보류", f"{current['deferred']}/{len(pairs)}", "· 평가 자료와 겹친 기사",
@@ -168,6 +173,22 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None):
     if len(pairs) < 24 or current["scored"] < len(pairs)/2:
         print("::warning::Insufficient independent event labels")
     return prior
+
+
+def deployed():
+    """Name what decided the groups, because the build may have fallen back."""
+    if os.getenv("EVENT_VECTORS") != "1":
+        return "벡터 없음, 규칙으로 대체됨"
+    model = json.loads(Path("scripts/pair-model.json").read_bytes())
+    return f"`pair-model.json`, 학습 {model['n']}쌍, " + (
+        "2단계" if os.getenv("EVENT_SCORES") == "1" else "2단계 점수가 모자라 1단계만 사용")
+
+
+def row(name, m):
+    def percent(value):
+        return "-" if value is None else f"{value:.1%}"
+    return (f"| {name} | {percent(m['precision'])} | {percent(m['recall'])} | {percent(m['f1'])} | {m['tp']} | {m['fp']} | "
+            f"{m['fn']} | {m['scored']} | {m['deferred']} |")
 
 
 def interval(hits, n):

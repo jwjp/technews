@@ -90,10 +90,77 @@ class ReproducibleTests(unittest.TestCase):
 
     def test_model_matches_features(self):
         model = json.loads(pair_model.MODEL.read_bytes())
-        self.assertEqual(tuple(model["features"]), pair_model.FEATURES)
-        weak, strong = pair_model.probabilities(model, [[0, 0, 0, 0, 0, 1, 4, 1, 1], [.2, .9, .9, 1, 2, 0, 0, 0, 0]])
-        self.assertLess(weak, .05)
-        self.assertGreater(strong, .95)
+        self.assertEqual(tuple(model["first"]["features"]), pair_model.FEATURES)
+        self.assertEqual(tuple(model["second"]["features"]), pair_model.FEATURES + pair_model.DETAILS)
+        weak, strong = [0, 0, 0, 0, 0, 1, 4, 1, 1], [.2, .9, .9, 1, 2, 0, 0, 0, 0]
+        low, high = pair_model.probabilities(model["first"], [weak, strong])
+        self.assertLess(low, .05)
+        self.assertGreater(high, .95)
+        low, high = pair_model.probabilities(model["second"], [weak + [0, 0, 0, 1, 1, 1, 1, .01],
+                                                               strong + [.1, 5, 0, 0, 0, 0, 0, .99]])
+        self.assertLess(low, .05)
+        self.assertGreater(high, .9)
+
+    def test_second_look_needs_every_score(self):
+        rows = articles()
+        rows.sort(key=lambda a: (a["publishedAt"], a["id"]))
+        times = [i / 10 for i in range(len(rows))]
+        vec = fake_vectors(rows)
+
+        class Same(dict):
+            def get(self, key, default=None):
+                return .9
+        asked = []
+
+        class Partial(dict):
+            def get(self, key, default=None):
+                asked.append(key)
+                return None if len(asked) == 1 else .9
+        with patch("builtins.print") as shown:
+            _, first = pair_model.score_pairs(rows, vec, times, {})
+            _, partial = pair_model.score_pairs(rows, vec, times, Partial())
+            _, both = pair_model.score_pairs(rows, vec, times, Same())
+        self.assertGreater(len(asked), 1)
+        self.assertEqual(first, partial)
+        self.assertNotEqual(first, both)
+        self.assertTrue(any("first stage alone" in str(call) for call in shown.call_args_list))
+        # What the first stage rules out stays ruled out.
+        self.assertTrue(all(both[k] == v for k, v in first.items() if v[0] < pair_model.SECOND_LOOK))
+
+    def test_damaged_reranker_cache(self):
+        from tempfile import TemporaryDirectory
+        try:
+            from scripts import rerank
+        except ImportError:
+            self.skipTest("Needs the encoder packages")
+        with TemporaryDirectory() as folder, patch("builtins.print"):
+            path = Path(folder, "rerank.npz")
+            self.assertEqual(len(rerank.load(path)), 0)
+            path.write_bytes(b"damaged")
+            self.assertEqual(len(rerank.load(path)), 0)
+            np.savez(path, keys=np.array([rerank.digest(("a", "b")), "x"]), scores=np.array([.5, np.nan]))
+            self.assertEqual(rerank.load(path).get(("a", "b")), .5)
+            self.assertEqual(len(rerank.load(path)), 1)
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_release_sample_stays_out_of_training(self):
+        import csv
+
+        def pairs(name):
+            with Path("reports", name + ".csv").open(encoding="utf8", newline="") as file:
+                return {tuple(sorted((r["left"], r["right"]))) for r in csv.DictReader(file)}
+        release = pairs("independent-release")
+        seen = {article for name in ("pair-training", "independent-2026-12", "independent-2026-12b",
+                                     "independent-2026-12c", "joint-boundary") for pair in pairs(name) for article in pair}
+        self.assertFalse({article for pair in release for article in pair} & seen)
+
+    def test_scores_are_repeatable(self):
+        from scripts.evaluate_sample import evaluate
+        first, again = (evaluate("reports/independent-release.csv", 50) for _ in range(2))
+        self.assertEqual(json.dumps(first), json.dumps(again))
+        self.assertGreaterEqual(first["detectors"]["after"]["precision"], .98)
+        self.assertGreater(first["detectors"]["after"]["recall"], first["detectors"]["before"]["recall"])
 
 
 class RuleTests(unittest.TestCase):

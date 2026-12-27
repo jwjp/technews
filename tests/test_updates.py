@@ -1,7 +1,7 @@
 import contextlib
 import io
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import shutil
 import subprocess
 import sys
@@ -90,6 +90,48 @@ class UpdateTests(unittest.TestCase):
         with patch.object(feed, "fetch_xml", side_effect=lambda url, quick: ET.fromstring(url)):
             self.assertIn("XML", feed.read_feed({"url": "<rss>"})[1])
             self.assertIn("유효", feed.read_feed({"url": "<rss/>"})[1])
+
+    def test_empty_feed_is_checked_with_the_publisher(self):
+        now = datetime.now(timezone.utc)
+        source = {"id": "a", "url": "feed", "type": "economy", "emptyCheck": {
+            "hours": 6, "page": "page", "sitemap": "map", "pattern": r"/view/(\d+)\?trc=main"}}
+        empty = "<rss><channel><title>t</title></channel></rss>"
+
+        def sitemap(*ages):
+            return ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                    'xmlns:n="http://www.google.com/schemas/sitemap-news/0.9">' + "".join(
+                        f"<url><loc>https://example.org/view/{i}</loc><n:news><n:publication_date>"
+                        f"{(now - timedelta(hours=age)).isoformat()}</n:publication_date><n:title>Title {i}</n:title>"
+                        "</n:news></url>" for i, age in enumerate(ages)) + "</urlset>")
+
+        def read(feed_xml, ages, listed=range(6)):
+            answers = {"feed": feed_xml, "map": sitemap(*ages),
+                       "page": "".join(f'<a href="/view/{i}?trc=main">' for i in listed) + '<a href="/view/9?trc=hot">'}
+            with patch.object(feed, "download", side_effect=lambda url, quick: answers[url].encode()), \
+                    patch.object(feed.time, "sleep"), contextlib.redirect_stderr(io.StringIO()), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                return feed.read_feed(source)
+        old = [8, 9, 10, 11, 12, 13, 14, 15, 16]
+        self.assertEqual(read(empty, old), ([], feed.QUIET))
+        # An article from a side column does not belong to the section.
+        self.assertEqual(read(empty, old + [1]), ([], feed.QUIET))
+        entries, error = read(empty, [1] + old)
+        self.assertEqual(([e["title"] for e in entries], error), (["Title 0"], ""))
+        self.assertEqual(entries[0]["id"], feed.hashlib.sha256(b"https://example.org/view/0").hexdigest()[:20])
+        # Anything that cannot be confirmed stays a failure.
+        for broken in (read(empty, old, listed=[]), read(empty, []), read(empty, [1, 2, 3, 4, 5]),
+                       read("<rss/>", old), read(empty.replace("</channel>", "<item/></channel>"), old)):
+            self.assertEqual(broken[0], [])
+            self.assertTrue(broken[1] and broken[1] != feed.QUIET, broken)
+
+    def test_quiet_is_neither_success_nor_failure(self):
+        before = {"id": "a", "ok": True, "lastSuccessAt": "before", "recentChecks": "10"}
+        item = feed.track_recent(feed.quiet_health("a", before, "now"), before)
+        self.assertEqual((item["ok"], item["lastSuccessAt"], item["recentChecks"], item["recentFailures"]),
+                         (False, "before", "10-", 1))
+        self.assertEqual(feed.failed_health("a", item, "later", "error")["consecutiveFailures"], 1)
+        self.assertEqual(reports({"sources": [{"id": "a", "url": "https://a.example/"}],
+                                  "sourceHealth": [{**item, "recentFailures": 20}]}), [])
 
     def test_streak_reset(self):
         previous = {"ok": True, "lastSuccessAt": "before"}
