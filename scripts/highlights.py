@@ -29,6 +29,8 @@ FOLLOW_UP_HOURS = 72
 ISSUE_OUTLETS = 3
 # They share fewer words, so the headlines themselves must say that something is at stake.
 ISSUE_IMPORTANCE = 0.7
+# One shared word such as 디스플레이 is not an issue. The headlines must also be about the same thing.
+ISSUE_CLOSENESS = 0.88
 MIN_SCORE = 1.0
 # From here on a story is an announcement or a daily market report, not news.
 ROUTINE = 0.5
@@ -205,7 +207,8 @@ def rank(articles, sources):
     for position, item in enumerate(news):
         if position in grouped or len(words[position]) < 4 or alone[position]:
             continue
-        related = follow_ups([position])
+        related = [other for other in follow_ups([position])
+                   if values is None or values.closeness([position], [other]) >= ISSUE_CLOSENESS]
         voices = outlets[position].union(*(outlets[other] for other in related))
         if len(voices) >= ISSUE_OUTLETS:
             issues.append((len(voices), len(related), position, related))

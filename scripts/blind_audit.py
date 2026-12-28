@@ -10,6 +10,7 @@ from pathlib import Path
 import random
 import re
 import urllib.request
+from urllib.parse import urlsplit
 
 # One rule for every pair: only two reports of one event count as the same story. A roundup that mentions
 # the event among others is a digest, and a further part, day, person or step is related. Neither is the same.
@@ -71,18 +72,29 @@ def verdict(items, classify=judge):
     return votes, "A" if votes[0] == "S" else "B", RELATIONS[votes[0]]
 
 
-def sample(rows, since, excluded, seed, per_band=16):
+# How many pairs a round takes from each way to find candidates. The first three compare titles. The other two
+# find reports of one event under unlike titles, which a comparison of titles alone can never show as missed.
+BANDS = {"high": 24, "mid": 24, "low": 12, "body": 12, "words": 12}
+BAND_NAMES = {"high": "제목이 비슷함", "mid": "제목이 조금 비슷함", "low": "제목이 덜 비슷함",
+              "body": "제목은 다르고 소개 문장이 겹침", "words": "제목은 다르고 드문 단어를 공유"}
+HOURS = 72
+# With fewer events than this a score says nothing about the model, and below the second it is only a hint.
+FEW, ENOUGH = 30, 100
+
+
+def sample(rows, since, excluded, seed, bands=BANDS):
+    """Draw pairs without any knowledge of the detector: no vectors, no probabilities, no groups."""
     # Character bigrams, independent of the production tokenizer, vectors and clusters.
     index = defaultdict(list)
-    bands = defaultdict(list)
+    found = defaultdict(list)
     items = sorted((x for x in rows if x["id"] not in excluded and
                     datetime.fromisoformat(x["publishedAt"]) >= since),
                    key=lambda x: (x["publishedAt"], x["id"]))
-    sizes = {}
+    sizes, letters = {}, {}
     for x in items:
         title = re.sub(r"\W", "", x["title"].lower())
         grams = set(zip(title, title[1:]))
-        sizes[x["id"]] = len(grams)
+        sizes[x["id"]], letters[x["id"]] = len(grams), grams
         hits = Counter()
         for gram in sorted(grams):
             hits.update(index[gram][-100:])
@@ -90,23 +102,41 @@ def sample(rows, since, excluded, seed, per_band=16):
         for key, n in hits.most_common(8):
             similarity = 2*n/(len(grams) + sizes[key])
             if similarity >= .20:
-                bands["high" if similarity >= .60 else "mid" if similarity >= .38 else "low"].append((key, x["id"]))
+                found["high" if similarity >= .60 else "mid" if similarity >= .38 else "low"].append((key, x["id"]))
+
+    def alike(a, b):
+        return 2 * len(letters[a] & letters[b]) / max(1, sizes[a] + sizes[b])
+
+    def sharing(marks, common, least, limit):
+        """Pairs within HOURS that share at least `least` marks, none of them in more than `common` articles."""
+        holders = defaultdict(list)
+        for x in items:
+            for mark in marks(x):
+                holders[mark].append(x)
+        shared = Counter()
+        for group in holders.values():
+            if 1 < len(group) <= common:
+                shared.update((a["id"], b["id"]) for n, b in enumerate(group) for a in group[:n]
+                              if (datetime.fromisoformat(b["publishedAt"]) - datetime.fromisoformat(a["publishedAt"])).total_seconds() <= HOURS * 3600)
+        return sorted(pair for pair, n in shared.items() if n >= least and alike(*pair) < limit)
+    found["body"] = sharing(lambda x: set(x.get("contentSketch") or ()), 4, 2, .38)
+    found["words"] = sharing(lambda x: set(re.findall(r"[가-힣]{2,}|[a-z][a-z0-9.-]{2,}|\d[\d.,]*\d", x["title"].lower())), 5, 2, .20)
     rng = random.Random(seed)
     used = set()
-    for band in ("high", "mid", "low"):
-        rng.shuffle(bands[band])
+    for band, wanted in bands.items():
+        rng.shuffle(found[band])
         count = 0
-        for left, right in bands[band]:
+        for left, right in found[band]:
+            if count == wanted:
+                break
             if left in used or right in used:
                 continue
             yield band, left, right
             used.update((left, right))
             count += 1
-            if count == per_band:
-                break
 
 
-def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None):
+def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None, kinds=None):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
     excluded.update(Path("reports/calibration-ids.txt").read_text().splitlines())
     excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
@@ -122,7 +152,9 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
     start = datetime.fromisoformat(generated) - timedelta(days=7)
     # Nothing from the detector is copied here: no story, no topic, no score.
     known = {x["id"]: {k: x[k] for k in ("id", "title", "publishedAt", "url", "summary", "aliases") if k in x} for x in rows}
-    drawn = list(sample(known.values(), start, excluded, generated))
+    # The fingerprints of the descriptions help to find pairs. The judge does not see them.
+    marks = {x["id"]: x["contentSketch"] for x in rows if x.get("contentSketch")}
+    drawn = list(sample([dict(x, contentSketch=marks.get(i)) for i, x in known.items()], start, excluded, generated))
     found = look_up([known[i] for _, *ids in drawn for i in ids]) if look_up else {}
     pairs = []
     for band, a, b in drawn:
@@ -135,11 +167,17 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
                           votes=votes, label=label, reason=reason))
     # Freeze both judgments before looking up either event ID.
     groups = {r["id"]: r.get("story", r["id"]) for r in rows}
+    origin = {r["id"]: r.get("sourceIds", []) for r in rows}
     for p in pairs:
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
+        # For the balance of the sample: which events, lists and sources it consists of.
+        p["events"] = [groups[a], groups[b]]
+        p["sources"] = [origin[a], origin[b]]
+        p["sections"] = [sorted({(kinds or {}).get(s) or "reading" for s in origin[i]}) for i in (a, b)]
     if pairs:
         batch = dict(date=generated, model=MODEL, protocol=PROTOCOL, prompt=fingerprint(), revision=os.getenv("GITHUB_SHA"),
+                     detector=deployed(), bands=BANDS,
                      pairs=pairs, metrics=metrics(pairs))
         if baseline is not None:
             before = {r["id"]: r.get("story",r["id"]) for r in baseline}
@@ -151,7 +189,8 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
     current = metrics(pairs)
     print("## 이번 주 표본 · 한 회차")
     print("학습, 기준값 선택, 이전 평가에 쓰지 않은 기사만 뽑았습니다. 정답은 판정 모델", MODEL + "이 정했고 사람이 확인하지 않았습니다.",
-          f"한 회차는 최대 48쌍이라 오류 한두 건에 정밀도가 크게 바뀝니다. 성능은 아래 누적과 판정 모델의 오류율을 함께 보세요.")
+          f"한 회차는 최대 {sum(BANDS.values())}쌍이라 오류 한두 건에 정밀도가 크게 바뀝니다. 성능은 아래 누적과 판정 모델의 오류율을 함께 보세요.")
+    print(reading(current))
     print()
     print("| 묶기 방식 | 정밀도 | 재현율 | F1 | 맞게 묶음 | 잘못 묶음 | 놓침 | 판정 | 보류 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     print(row("**배포 모델** (" + deployed() + ")", current))
@@ -163,8 +202,8 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
           "· 보류", f"{current['deferred']}/{len(pairs)}", "· 평가 자료와 겹친 기사",
           len(excluded & {i for p in pairs for i in p["ids"]}))
     print()
-    for band in ("high", "mid", "low"):
-        print("- 제목 유사도", band, metrics([p for p in pairs if p["band"] == band]))
+    for band, name in BAND_NAMES.items():
+        print("-", name, f"(`{band}`)", metrics([p for p in pairs if p["band"] == band]))
     print("- 판정 근거", dict(Counter(p["reason"] for p in pairs)))
     print("- 본문 소개를 읽은 기사", sum("page description" in kinds or "feed summary" in kinds for p in pairs for kinds in p["evidence"]), "/", 2 * len(pairs))
     disputed = [p for p in pairs if p["label"] != "C" and p["label"] != p["prediction"]]
@@ -211,7 +250,39 @@ def summary(batches):
     print(row(f"확인 뒤 (확인한 {sum((b['date'], *p['ids']) in reviewed for b, p in pairs)}쌍은 고친 판정, 나머지는 첫 판정)", fixed))
     print("\n95% 구간 (확인 뒤) · 정밀도", interval(fixed["tp"], fixed["tp"] + fixed["fp"]),
           "재현율", interval(fixed["tp"], fixed["tp"] + fixed["fn"]))
-    print("제목 유사도별로 같은 수를 뽑은 표본이라 전체 기사에서의 재현율은 아닙니다. 회차마다 배포 모델이 다를 수 있습니다.")
+    print(reading(fixed))
+    print("찾은 방법별로 같은 수를 뽑은 표본이라 전체 기사에서의 재현율은 아닙니다. 회차마다 배포 모델이 다를 수 있습니다.")
+    balance(checked)
+
+
+def reading(m):
+    """What the size of a sample allows to say. A perfect score of a few events is no performance."""
+    n = m["tp"] + m["fn"]
+    if n < FEW:
+        return (f"**같은 사건 {n}쌍: 성능을 말하기에 모자랍니다.** {FEW}쌍이 안 되면 100%가 나와도 갑자기 나빠졌는지 보는 경보로만 씁니다.")
+    if n < ENOUGH:
+        return f"같은 사건 {n}쌍: 참고용입니다. 숫자 하나가 아니라 95% 구간으로 읽고, {ENOUGH}쌍이 모일 때까지 모델 비교에 쓰지 않습니다."
+    return f"같은 사건 {n}쌍: 95% 구간과 함께 읽을 수 있습니다. 구간이 98%에 걸치면 98%를 넘는다고 말할 수 없습니다."
+
+
+def balance(pairs):
+    """Where the cumulative sample comes from, because one day, outlet or event can decide a small one."""
+    same = [p for p in pairs if p["label"] == "A"]
+
+    def share(name, marks):
+        count = Counter(mark for p in same for mark in marks(p))
+        if count:
+            total = sum(count.values())
+            print(f"| {name} | {len(count)} | " + ", ".join(f"{str(k).replace('|', '·')} {v / total:.0%}" for k, v in count.most_common(4)) + " |")
+    print(f"\n### 표본의 치우침 · 같은 사건으로 판정한 {len(same)}쌍\n")
+    print("| 기준 | 종류 | 가장 많은 것 |\n|---|---:|---|")
+    share("발행일(한국)", lambda p: {korea(t)[:10] for t, _ in p.get("inputs", ())})
+    share("요일", lambda p: {"월화수목금토일"[datetime.fromisoformat(korea(t)).weekday()] for t, _ in p.get("inputs", ())})
+    share("찾은 방법", lambda p: [p["band"]])
+    share("목록", lambda p: {k for side in p.get("sections", [["기록 없음"]]) for k in side})
+    share("사이트", lambda p: {urlsplit(u).hostname for u in p.get("urls") or () if u} or {"기록 없음"})
+    events = Counter(p["events"][0] for p in same if "events" in p)
+    print(f"\n사건: 기록이 있는 {sum(events.values())}쌍이 {len(events)}개 사건에서 나왔고, 한 사건의 최대는 {max(events.values(), default=0)}쌍입니다.")
 
 
 def judge_error():
