@@ -165,6 +165,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(by_event(rows, {"s": 5}, "new"), dict(
             events=2, recall=.75, whole=1, missed=0, articles=5, found=4, linked=5, wrong=2))
 
+    @unittest.skipIf(np is None, "Needs numpy")
     def test_scores_are_repeatable(self):
         from scripts.evaluate_sample import evaluate
         first, again = (evaluate("reports/independent-release.csv", 50) for _ in range(2))
@@ -180,6 +181,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertGreaterEqual(first["detectors"]["after"]["precision"], .98)
         self.assertGreater(first["detectors"]["after"]["recall"], first["detectors"]["before"]["recall"])
 
+    @unittest.skipIf(np is None, "Needs numpy")
     def test_reports_show_what_the_files_give(self):
         from scripts import evaluate_sample
         found = 0
