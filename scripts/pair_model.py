@@ -16,14 +16,19 @@ MARKET = re.compile("코스피|코스닥|환율|나스닥|증시|시황")
 WINDOW_HOURS = 72
 NEIGHBOURS = 20
 # A pair needs this probability to propose a join. All pairs of the joined group are then checked.
-JOIN = 0.8
-AVERAGE = 0.75
+JOIN = 0.75
+AVERAGE = 0.7
 FLOOR = 0.15
 # The first stage sees the titles separately. It is cheap enough for every candidate.
 FEATURES = ("adjusted", "cosine", "containment", "words", "numbers", "other_numbers", "gap", "same_source", "conflict")
 # The second stage judges what the first one did not rule out, with a model that reads both titles together.
-DETAILS = ("margin", "shared_rarity", "editorial", "other_amounts", "outlook", "market", "session", "reranker")
+DETAILS = ("margin", "shared_rarity", "editorial", "other_amounts", "outlook", "market", "session", "money", "money_diff",
+           "dice", "quoted", "percent", "percent_diff", "support", "common", "reranker")
 SECOND_LOOK = 0.1
+# A third report that resembles both titles at least this much supports the pair.
+SUPPORT = 0.2
+# Market reports from different hours and photo captions often look alike, so they need more evidence.
+STRONG = 0.9
 _WORD = re.compile(r"[가-힣]{2,}|[a-z][a-z0-9.\-]+")
 # Amounts with their unit, so that 5,300선 and 5,400선 differ but 3곳 and 5% do not.
 _AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(%|억|만명|만원|만|명|원|선|가구|개국|개|대|일|달러|배|곳|층|호|년|월|분기|단계|위|회|건|종|차)")
@@ -34,6 +39,17 @@ _EDITORIAL = re.compile(
     r"살펴보니|따져보니|뜯어보니", re.I)
 _OUTLOOK = re.compile(r"전망|내다|예상|예측|관측|오를 것|내릴 것|뛴다|강세 계속|가능성")
 _MARKET_REPORT = re.compile("코스피|코스닥|환율|나스닥|증시|시황|비트코인|다우")
+# One spelling per organisation. Only the comparison of letters uses it, so a wrong pair cannot join by name alone.
+_NAMES = [("한국투자증권", "한투"), ("한투증권", "한투"), ("NH투자증권", "NH투자"), ("삼성전자", "삼전"), ("SK하이닉스", "하닉"),
+          ("SK하닉", "하닉"), ("하이닉스", "하닉"), ("현대자동차", "현대차"), ("미국", "美"), ("한국", "韓"), ("중국", "中"), ("일본", "日"),
+          ("국토교통부", "국토부"), ("중소벤처기업부", "중기부"), ("한국은행", "한은"), ("금융위원회", "금융위"),
+          ("금융감독원", "금감원"), ("공정거래위원회", "공정위"), ("한국토지주택공사", "LH"), ("마이크로소프트", "MS"),
+          ("오픈AI", "OpenAI"), ("엔비디아", "NVIDIA"), ("앤스로픽", "앤트로픽"), ("Anthropic", "앤트로픽"),
+          ("영업이익", "영업익"), ("이재명 대통령", "李대통령")]
+_NUMBER = r"(\d+(?:\.\d+)?)"
+_MONEY = re.compile(_NUMBER + r"조\s*(?:" + _NUMBER + r"\s*억)?|" + _NUMBER + "억")
+_PERCENT = re.compile(_NUMBER + r"\s*%")
+_QUOTED = re.compile("[‘'“\"]([^’'”\"]{2,20})[’'”\"]")
 _BRACKETS = re.compile(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】")
 
 
@@ -55,6 +71,39 @@ def session(title, hour):
         return 1
     clock = (hour + 9) % 24
     return 0 if clock < 9 else 1 if clock < 15.5 else 2
+
+
+def spell(title):
+    """The title with one form for each organisation and no digit grouping."""
+    for long, short in _NAMES:
+        title = title.replace(long, short)
+    return re.sub(r"(?<=\d),(?=\d{3})", "", title)
+
+
+def money(title):
+    """Amounts in units of 억, so that 6.4조 and 6조4000억 agree."""
+    title = re.sub(r"(\d)천(?=[억만])", r"\g<1>000", spell(title))
+    title = re.sub(r"(\d)백(?=[억만])", r"\g<1>00", title)
+    return [float(m[1]) * 10000 + float(m[2] or 0) if m[1] else float(m[3]) for m in _MONEY.finditer(title)]
+
+
+def letters(text):
+    return re.sub(r"\W", "", spell(text).lower())
+
+
+def wording(a, b):
+    """What two titles say in the same words, whatever the spelling of names and amounts."""
+    x, y = money(a), money(b)
+    gap = min((abs(p - q) / max(p, q, 1e-9) for p in x for q in y), default=None)
+    grams = []
+    for title in (a, b):
+        text = letters(re.sub(r"\[[^\]]*\]", "", title))
+        grams.append(set(zip(text, text[1:])))
+    quoted = any(letters(name) in letters(other) for title, other in ((a, b), (b, a)) for name in _QUOTED.findall(title))
+    p, q = (set(_PERCENT.findall(title)) for title in (a, b))
+    return (float(gap is not None and gap <= .03), float(gap is not None and gap > .15),
+            2 * len(grams[0] & grams[1]) / max(1, len(grams[0]) + len(grams[1])), float(quoted),
+            float(len(p & q)), float(bool(p and q and not p & q)))
 
 
 class Archive:
@@ -128,7 +177,7 @@ class Archive:
                 float(conflicts(left["title"], right["title"])))
 
     def details(self, i, j):
-        """Second-stage features except the reranker score."""
+        """Second-stage features except the support of other reports and the reranker score."""
         rarity = sorted((self.idf[w] for w in self.tokens[i] & self.tokens[j]), reverse=True)
         a, b = self.amounts[i], self.amounts[j]
         both = self.market[i] and self.market[j]
@@ -138,7 +187,24 @@ class Archive:
                 float(sum(not a[unit] & b[unit] for unit in a.keys() & b.keys())),
                 float(self.outlook[i] != self.outlook[j]),
                 float(both),
-                float(both and self.session[i] != self.session[j]))
+                float(both and self.session[i] != self.session[j]),
+                *wording(self.rows[i]["title"], self.rows[j]["title"]))
+
+
+def supporters(pairs, values):
+    """Return a function that says how well third reports connect two articles.
+
+    Publishers word one event differently, but a third headline often resembles both.
+    """
+    near = defaultdict(dict)
+    for (i, j), p in zip(pairs, values):
+        if p >= SUPPORT:
+            near[i][j] = near[j][i] = float(p)
+
+    def support(i, j):
+        shared = [min(near[i][k], near[j][k]) for k in near[i].keys() & near[j].keys()] if i in near and j in near else []
+        return max(shared, default=0.0), float(len(shared))
+    return support
 
 
 def probabilities(model, table):
@@ -212,8 +278,9 @@ def score_pairs(rows, vec, times, scores=None):
     unsure = [n for n, p in enumerate(values) if p >= SECOND_LOOK]
     found = [scores.get(pair_key(rows[pairs[n][0]], rows[pairs[n][1]])) for n in unsure]
     if unsure and None not in found:
+        support = supporters(pairs, values)
         second = probabilities(json.loads(MODEL.read_bytes())["second"], [
-            (*table[n], *archive.details(*pairs[n]), score) for n, score in zip(unsure, found)])
+            (*table[n], *archive.details(*pairs[n]), *support(*pairs[n]), score) for n, score in zip(unsure, found)])
         for n, p in zip(unsure, second):
             values[n] = p
     elif unsure:
@@ -235,19 +302,21 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
         merged = left + right
         if max(times[k] for k in merged) - min(times[k] for k in merged) > WINDOW_HOURS:
             return "window"
-        if len({signatures[k] for k in merged if signatures[k]}) > 1:
+        # The named events of events.py only decide without this model, which knows them better.
+        if archive is None and len({signatures[k] for k in merged if signatures[k]}) > 1:
             return "signature"
         cross = [(max(u, v), min(u, v)) for u in left for v in right]
         for u, v in cross:
             # Different openings only lower the probability. 오픈AI and OpenAI are one company.
             if conflicts(titles[u], titles[v], subject=False):
                 return "conflict"
-            if not comparable(titles[u], titles[v]):
+            if not comparable(titles[u], titles[v], photos=known.get((u, v), 0) >= STRONG):
                 return "series"
             # One blog rarely reports an event twice, but it may post a translation of its own article.
             if set(rows[u]["sourceIds"]) & set(rows[v]["sourceIds"]) & controls and known.get((u, v), 0) < JOIN:
                 return "same blog"
-            if MARKET.search(titles[u]) and MARKET.search(titles[v]) and abs(times[u] - times[v]) > 3:
+            if (MARKET.search(titles[u]) and MARKET.search(titles[v]) and abs(times[u] - times[v]) > 3
+                    and known.get((u, v), 0) < STRONG):
                 return "market session"
         if copied or archive is None:
             return ""

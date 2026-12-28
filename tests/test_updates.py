@@ -104,17 +104,26 @@ class UpdateTests(unittest.TestCase):
                         f"{(now - timedelta(hours=age)).isoformat()}</n:publication_date><n:title>Title {i}</n:title>"
                         "</n:news></url>" for i, age in enumerate(ages)) + "</urlset>")
 
-        def read(feed_xml, ages, listed=range(6)):
+        def read(feed_xml, ages, listed=range(6), links=()):
             answers = {"feed": feed_xml, "map": sitemap(*ages),
-                       "page": "".join(f'<a href="/view/{i}?trc=main">' for i in listed) + '<a href="/view/9?trc=hot">'}
+                       "page": "".join(f'<a href="/view/{i}?trc=main">' for i in (*listed, *links)) + '<a href="/view/9?trc=hot">'}
             with patch.object(feed, "download", side_effect=lambda url, quick: answers[url].encode()), \
                     patch.object(feed.time, "sleep"), contextlib.redirect_stderr(io.StringIO()), \
                     contextlib.redirect_stdout(io.StringIO()):
                 return feed.read_feed(source)
-        old = [8, 9, 10, 11, 12, 13, 14, 15, 16]
+        # The last article is recent but belongs to another section. It shows that the sitemap is up to date.
+        old = [8, 9, 10, 11, 12, 13, 14, 15, 16, 1]
         self.assertEqual(read(empty, old), ([], feed.QUIET))
         # An article from a side column does not belong to the section.
-        self.assertEqual(read(empty, old + [1]), ([], feed.QUIET))
+        self.assertEqual(read(empty, old[:-1] + [2, 1]), ([], feed.QUIET))
+        # A page article without a date is harmless while it is older than the period, but not when it is newer.
+        self.assertEqual(read(empty, old, listed=range(1, 6), links=[0]), ([], feed.QUIET))
+        self.assertNotEqual(read(empty, old, links=[50])[1], feed.QUIET)
+        # A sitemap that stopped says nothing about the last hours.
+        for stopped in ([8.5, 9, 10, 11, 12, 13], [30, 31, 32, 33, 34, 35]):
+            entries, error = read(empty, stopped)
+            self.assertEqual(entries, [])
+            self.assertTrue(error and error != feed.QUIET)
         entries, error = read(empty, [1] + old)
         self.assertEqual(([e["title"] for e in entries], error), (["Title 0"], ""))
         self.assertEqual(entries[0]["id"], feed.hashlib.sha256(b"https://example.org/view/0").hexdigest()[:20])
@@ -126,12 +135,25 @@ class UpdateTests(unittest.TestCase):
 
     def test_quiet_is_neither_success_nor_failure(self):
         before = {"id": "a", "ok": True, "lastSuccessAt": "before", "recentChecks": "10"}
-        item = feed.track_recent(feed.quiet_health("a", before, "now"), before)
+        item = feed.track_recent(feed.quiet_health("a", before, "2026-12-28T00:00:00Z"), before)
         self.assertEqual((item["ok"], item["lastSuccessAt"], item["recentChecks"], item["recentFailures"]),
                          (False, "before", "10-", 1))
         self.assertEqual(feed.failed_health("a", item, "later", "error")["consecutiveFailures"], 1)
         self.assertEqual(reports({"sources": [{"id": "a", "url": "https://a.example/"}],
                                   "sourceHealth": [{**item, "recentFailures": 20}]}), [])
+
+    def test_endless_silence_becomes_a_failure(self):
+        health = {"id": "a", "ok": True, "lastSuccessAt": "2026-12-01T00:00:00Z", "recentChecks": "1"}
+        for hour in range(0, 63, 3):
+            now = f"2026-12-{1 + hour // 24:02}T{hour % 24:02}:00:00Z"
+            health = feed.track_recent(feed.quiet_health("a", health, now), health)
+            self.assertEqual(bool(health.get("quiet")), hour <= feed.QUIET_LIMIT_HOURS, hour)
+            if hour == 12:
+                # A failure in between does not start the count again.
+                health = feed.track_recent(feed.failed_health("a", health, now, "HTTP 500"), health)
+        self.assertEqual(health["quietSince"], "2026-12-01T00:00:00Z")
+        self.assertGreaterEqual(health["recentFailures"], 8)
+        self.assertEqual(health["recentChecks"][-3:], "000")
 
     def test_streak_reset(self):
         previous = {"ok": True, "lastSuccessAt": "before"}

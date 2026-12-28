@@ -1,14 +1,17 @@
 """Rank the news of the last week by how widely and how seriously it was covered."""
 from collections import Counter, defaultdict
 from datetime import datetime
+from difflib import SequenceMatcher
 import math
 import re
 
 if __package__:
     from .classification import SECTIONS, detect
+    from .news_value import reader
     from .stories import conflicts, tokens, incompatible
 else:
     from classification import SECTIONS, detect
+    from news_value import reader
     from stories import conflicts, tokens, incompatible
 
 DAYS = 7
@@ -26,12 +29,29 @@ FOLLOW_UP_HOURS = 72
 ISSUE_OUTLETS = 3
 # They share fewer words, so the headlines themselves must say that something is at stake.
 ISSUE_IMPORTANCE = 0.7
-MIN_SCORE = 2.4
+MIN_SCORE = 1.0
+# From here on a story is an announcement or a daily market report, not news.
+ROUTINE = 0.5
+# Where the words say so as well, less is enough.
+ROUTINE_WITH_WORDS = 0.3
+ROUTINE_COST = 1.5
+# Headlines this alike were copied from one press release and count as one report.
+COPIED = 0.7
+REPORT_VALUE = 0.7
+OUTLET_VALUE = 0.3
+FOLLOW_UP_VALUE = 0.4
+# An older story loses this much a day.
+DAILY_COST = 0.2
 # A topic that fills the list pushes everything else out.
 SAME_TOPIC_COST = 0.75
 # Two sides of one matter should not follow each other.
 RELATED = 0.2
 RELATED_COST = 1.0
+# Stories whose headlines mean nearly the same are parts of one event that were not joined.
+SAME_MATTER = 0.925
+# With shared words too, a slightly lower closeness is enough.
+SAME_WORDS_MATTER = 0.9
+SAME_MATTER_COST = 2.0
 
 # Several publishers printing one announcement does not make it news.
 _ANNOUNCEMENT = re.compile(
@@ -79,6 +99,15 @@ def routine(titles):
     return marked * 2 >= len(titles)
 
 
+def wordings(titles):
+    """How many reports were written on their own rather than copied from one release."""
+    kept = []
+    for title in sorted(re.sub(r"\W", "", title.casefold()) for title in titles):
+        if all(SequenceMatcher(None, title, other, autojunk=False).ratio() < COPIED for other in kept):
+            kept.append(title)
+    return len(kept)
+
+
 def publisher(source):
     return (source.get("name") or source["id"]).split(" · ")[0]
 
@@ -98,6 +127,19 @@ def rank(articles, sources):
     figures = [set(re.findall(r"\d+", item["title"])) for item in news]
     hours = [moment(item["publishedAt"]) for item in news]
     outlets = [{publisher(by_id[sid]) for sid in item["sourceIds"]} for item in news]
+    values = reader([item["title"] for item in news])
+
+    def chance(group):
+        """The probability that a group is routine. Prices are plain from the words alone."""
+        titles = [news[member]["title"] for member in group]
+        if values is None:
+            return float(routine(titles))
+        if sum(bool(_DAILY.search(title)) for title in titles) * 2 >= len(titles):
+            return 1.0
+        found = values.routine(group)
+        return max(found, ROUTINE) if found >= ROUTINE_WITH_WORDS and routine(titles) else found
+
+    alone = [chance([position]) >= ROUTINE for position in range(len(news))]
     counts = Counter(word for group in words for word in group)
     weight = {word: math.log(len(news) / count) ** 2 for word, count in counts.items()}
 
@@ -114,7 +156,7 @@ def rank(articles, sources):
     for position, item in enumerate(news):
         if "story" in item:
             groups[item["story"]].append(position)
-    groups = [group for group in groups.values() if not routine([news[member]["title"] for member in group])]
+    groups = [group for group in groups.values() if chance(group) < ROUTINE]
     # Stories are cut after 48 hours. Join the parts that still describe one event.
     joined = []
 
@@ -149,7 +191,7 @@ def rank(articles, sources):
         nearby = set().union(*(index[word] for word in keys)) - set(group)
         return [other for other in sorted(nearby)
                 if min(abs(hours[other] - hours[member]) for member in group) <= FOLLOW_UP_HOURS
-                and not routine([news[other]["title"]])
+                and not alone[other]
                 and not any(conflicts(news[other]["title"], news[i]["title"]) for i in group)
                 and similarity(profile, vector([other])) >= FOLLOW_UP]
 
@@ -161,9 +203,9 @@ def rank(articles, sources):
     # Publishers word a running issue differently. Its follow-ups show that it is one.
     issues = []
     for position, item in enumerate(news):
-        if position in grouped or len(words[position]) < 4 or routine([item["title"]]):
+        if position in grouped or len(words[position]) < 4 or alone[position]:
             continue
-        related = [other for other in follow_ups([position]) if not routine([news[other]["title"]])]
+        related = follow_ups([position])
         voices = outlets[position].union(*(outlets[other] for other in related))
         if len(voices) >= ISSUE_OUTLETS:
             issues.append((len(voices), len(related), position, related))
@@ -177,15 +219,23 @@ def rank(articles, sources):
             found.append((group, follow_ups(group), covered))
             taken.update(group)
 
+    # A paper that prints nearly everything says less about a story than one that rarely joins in.
+    presence = Counter(outlet for _, _, covered in found for outlet in covered)
+
+    def weight_of(voices):
+        return sum(1 - presence[outlet] / (len(found) + 1) for outlet in sorted(voices))
+
     ranked = []
     for group, related, covered in found:
         voices = covered.union(*(outlets[other] for other in related))
         titles = [news[member]["title"] for member in group]
-        score = len(covered) + 0.5 * len(voices - covered) + math.log2(1 + len(related)) * 0.8 + importance(titles)
+        likely = chance(group)
+        score = (importance(titles) + REPORT_VALUE * math.log2(1 + wordings(titles)) + FOLLOW_UP_VALUE * math.log2(1 + len(related))
+                 + OUTLET_VALUE * (weight_of(covered) + 0.5 * weight_of(voices - covered)) - ROUTINE_COST * likely)
         if any(by_id[sid].get("group") == "정책·지표 원문" for i in group for sid in news[i]["sourceIds"]):
             score += 0.5
         score -= sum(bool(re.search(r"충격|경악|알고 보니|대박|무슨 일|이럴 수가", t)) for t in titles) / len(titles)
-        if score < MIN_SCORE or routine(titles):
+        if score < MIN_SCORE or likely >= ROUTINE:
             continue
         economy = sum(any(kinds[sid] == "economy" for sid in news[member]["sourceIds"]) for member in group)
         section = "economy" if economy * 2 > len(group) and not technical(titles) else "news"
@@ -194,7 +244,7 @@ def rank(articles, sources):
         lead = max(group, key=lambda member: (not news[member]["title"].startswith("["), similarity(profile, vector([member])), hours[member], news[member]["id"]))
         rest = sorted((member for member in group if member != lead), key=lambda m: (-hours[m], news[m]["id"]))
         ranked.append({"section": section, "topic": story_topic([news[member] for member in group], section),
-                       "score": round(score, 2), "profile": profile, "coverage": len(group) + len(related),
+                       "score": round(score, 2), "profile": profile, "members": group, "coverage": len(group) + len(related),
                        "latestAt": max(news[member]["publishedAt"] for member in group),
                        "articles": [news[member] for member in (lead, *rest)]})
     # A policy announcement and reports about its exemptions share a single slot.
@@ -210,6 +260,7 @@ def rank(articles, sources):
             parent = decisions.get(key)
             if parent:
                 seen = {a["id"] for a in parent["articles"]}
+                parent["members"] = parent["members"] + story["members"]
                 parent["articles"].extend(a for a in story["articles"] if a["id"] not in seen)
                 parent["latestAt"] = max(parent["latestAt"], story["latestAt"])
                 parent["coverage"] = max(len(parent["articles"]), parent["coverage"], story["coverage"])
@@ -229,6 +280,7 @@ def rank(articles, sources):
             previous = rail.get(key)
             if previous and abs(moment(previous["latestAt"]) - moment(story["latestAt"])) <= FOLLOW_UP_HOURS:
                 previous["articles"].extend(story["articles"])
+                previous["members"] = previous["members"] + story["members"]
                 previous["latestAt"] = max(previous["latestAt"], story["latestAt"])
                 continue
             rail[key] = story
@@ -237,8 +289,8 @@ def rank(articles, sources):
     # A later decision should outrank an equally covered preview from last week.
     for story in ranked:
         age = max(0, end - moment(story["latestAt"]))
-        story["score"] *= 2 ** (-age / 144)
-    return spread(ranked, similarity)
+        story["score"] -= DAILY_COST * age / 24
+    return spread(ranked, similarity, values and values.closeness)
 
 
 def technical(titles):
@@ -265,19 +317,23 @@ def story_topic(articles, section):
     return max(names, key=lambda name: (name != SECTIONS[section][-1], votes[name] + 0.3 * (name == "보안")), default="")
 
 
-def spread(stories, similarity):
+def spread(stories, similarity, closeness=None):
     """Order by score, but let each further story on one topic or matter wait a little."""
     result, used, sections = [], Counter(), Counter()
     waiting = sorted(stories, key=lambda story: (-story["score"], story["articles"][0]["id"]))
     # Each story remembers its closest one among those already placed.
     related = {id(story): 0.0 for story in waiting}
+    repeated = Counter()
     while waiting:
         best = max(waiting, key=lambda story: story["score"] - SAME_TOPIC_COST * used[story["section"], story["topic"]]
                    - 0.45 * sections[story["section"]]
-                   - RELATED_COST * (related[id(story)] >= RELATED))
+                   - RELATED_COST * (related[id(story)] >= RELATED) - SAME_MATTER_COST * repeated[id(story)])
         waiting.remove(best)
-        profile = best.pop("profile")
+        profile, members = best.pop("profile"), best.pop("members", None)
         for story in waiting:
+            if closeness and closeness(members, story["members"]) >= (
+                    SAME_MATTER if similarity(profile, story["profile"]) < RELATED else SAME_WORDS_MATTER):
+                repeated[id(story)] = 1
             if story["section"] == best["section"]:
                 related[id(story)] = max(related[id(story)], similarity(profile, story["profile"]))
         used[best["section"], best["topic"]] += 1

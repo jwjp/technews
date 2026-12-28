@@ -96,8 +96,8 @@ class ReproducibleTests(unittest.TestCase):
         low, high = pair_model.probabilities(model["first"], [weak, strong])
         self.assertLess(low, .05)
         self.assertGreater(high, .95)
-        low, high = pair_model.probabilities(model["second"], [weak + [0, 0, 0, 1, 1, 1, 1, .01],
-                                                               strong + [.1, 5, 0, 0, 0, 0, 0, .99]])
+        low, high = pair_model.probabilities(model["second"], [weak + [0] * 15 + [.01],
+                                                               strong + [.1, 5] + [0] * 7 + [.9, .5, 0, 0, .9, 1, .99]])
         self.assertLess(low, .05)
         self.assertGreater(high, .9)
 
@@ -158,9 +158,34 @@ class EvaluationTests(unittest.TestCase):
     def test_scores_are_repeatable(self):
         from scripts.evaluate_sample import evaluate
         first, again = (evaluate("reports/independent-release.csv", 50) for _ in range(2))
+        # The order of the rows in the file must not matter either.
+        from tempfile import TemporaryDirectory
+        lines = Path("reports/independent-release.csv").read_text(encoding="utf8").splitlines()
+        with TemporaryDirectory() as folder:
+            other = Path(folder, "independent-release.csv")
+            other.write_text("\n".join([lines[0], *lines[:0:-1]]) + "\n", encoding="utf8")
+            turned = evaluate(other, 50)
+        self.assertEqual({**turned, "file": ""}, {**first, "file": ""})
         self.assertEqual(json.dumps(first), json.dumps(again))
         self.assertGreaterEqual(first["detectors"]["after"]["precision"], .98)
         self.assertGreater(first["detectors"]["after"]["recall"], first["detectors"]["before"]["recall"])
+
+
+    def test_reports_show_what_the_files_give(self):
+        from scripts import evaluate_sample
+        found = 0
+        for report in Path("reports").glob("*.md"):
+            text = report.read_text(encoding="utf8")
+            found += text.count("<!-- evaluate: ")
+            self.assertEqual(evaluate_sample.generated(text), text, f"Run evaluate_sample.py --write for {report}")
+        self.assertGreater(found, 0)
+
+    def test_every_sample_names_its_versions(self):
+        from scripts import evaluate_sample
+        known = json.loads(evaluate_sample.VERSIONS.read_text(encoding="utf8"))
+        for path in [*Path("reports").glob("independent-*.csv"), Path("reports/precision-blind.csv")]:
+            self.assertEqual(known[path.name]["sha256"], evaluate_sample.checksum(path), path)
+            self.assertTrue(known[path.name]["detectors"])
 
 
 class RuleTests(unittest.TestCase):

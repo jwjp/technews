@@ -98,9 +98,9 @@ def conflicts(a: str, b: str, *, subject: bool = True) -> bool:
     return a != b and re.sub(r"\d+", "", a) == re.sub(r"\d+", "", b)
 
 
-def comparable(a, b):
+def comparable(a, b, *, photos=False):
     """Digests and numbered series repeat a headline without repeating the event."""
-    if any(SERIES.search(t) or PHOTO.search(t) for t in (a, b)):
+    if any(SERIES.search(t) or not photos and PHOTO.search(t) for t in (a, b)):
         return False
     if any(bool(step.search(a)) != bool(step.search(b)) for step in STEPS):
         return False

@@ -1,5 +1,6 @@
 """Pair metrics on labeled articles still present in the rolling archive."""
 import csv
+import json
 from pathlib import Path
 
 
@@ -23,6 +24,12 @@ def evaluate_pairs(rows, filename="event-pairs.csv", *, audit=False, baseline=Fa
                 recall=tp / max(1, tp + fn), f1=2 * tp / max(1, 2 * tp + fp + fn))
 
 
+def origin(filename, column):
+    """Which version made the stored predictions. They are a fixed reference, not the last deployment."""
+    known = json.loads((Path(__file__).resolve().parents[1] / "reports/evaluations.json").read_text(encoding="utf8"))[filename]
+    return f"커밋 {known['detectors'][column]['commit']} ({known['detectors'][column]['model']}), 평가 자료 {known['articles']}"
+
+
 def report_pairs(rows):
     stats = evaluate_pairs(rows)
     print("## 회귀 확인 · 독립 성능 아님")
@@ -33,12 +40,13 @@ def report_pairs(rows):
     current = evaluate_pairs(rows, panel)
     previous = evaluate_pairs(rows, panel, baseline=True)
     linked = evaluate_pairs(rows, panel, audit=True)
-    print("이전 배포 모델과 비교 · 제목 유사도 표본", current, "이전 재현율", previous["recall"])
+    print("현재 모델 · 제목 유사도 표본", current)
+    print("비교 기준 · 같은 쌍의 저장된 판정", previous, "·", origin(panel, "before"))
     print("중복 후보 · 정답/판정", linked["tp"], linked["tp"] + linked["fp"])
     if linked["tp"] + linked["fp"] >= 50 and linked["precision"] < .98:
         print("::warning::Retained duplicate sample precision below 98%")
     if current["tp"] + current["fn"] >= 10 and current["recall"] < previous["recall"]:
-        print("::warning::Recall below baseline on retained pairs")
+        print("::warning::Recall below the stored rules of 1995c5a on retained pairs")
     if stats["n"] < 50:
         print("::warning::Refresh event labels, fewer than 50 retained pairs")
     elif stats["fp"] > 2 or stats["f1"] < .75:

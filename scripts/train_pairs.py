@@ -1,7 +1,9 @@
 """Fit both stages of the pair model on reviewed development pairs. Needs scikit-learn, which publishing does not.
 
   python scripts/train_pairs.py collect <articles.json> <labels.csv> [...]   add features of labeled pairs
-  python scripts/train_pairs.py fit                                          cross-validate and write the model
+  python scripts/train_pairs.py fit [second]                                 cross-validate and write the model
+
+`fit second` keeps the first stage, so the reranker scores and the support of other reports stay the same.
 
 Features depend on the whole archive, so they are stored with the labels and training
 can be repeated after the articles have left it. Never collect reports/independent-release.csv.
@@ -13,13 +15,14 @@ from pathlib import Path
 import sys
 
 import embed
-from pair_model import DETAILS, FEATURES, MODEL, Archive, pair_key, probabilities
+from pair_model import DETAILS, FEATURES, MODEL, evidence_pairs, first_stage, pair_key, probabilities, supporters
 import rerank
 
 TABLE = Path("reports/pair-training.csv")
 # More evidence may never lower the probability, whatever the sample suggests.
 DIRECTIONS = dict(adjusted=1, cosine=1, containment=1, words=1, numbers=1, other_numbers=-1, gap=-1, conflict=-1,
-                  margin=1, shared_rarity=1, other_amounts=-1, session=-1, reranker=1)
+                  margin=1, shared_rarity=1, other_amounts=-1, session=-1, money=1, money_diff=-1, dice=1, quoted=1,
+                  percent=1, percent_diff=-1, support=1, reranker=1)
 DEPTH = 3
 # Chosen on months that were left out of the training, before the independent sample was opened.
 STAGES = {"first": (FEATURES, dict(max_iter=80, min_samples_leaf=25)),
@@ -37,7 +40,10 @@ def collect(archive_name, names):
     times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp() / 3600 for a in rows]
     embed.encode(rows, "training.npz")
     lookup = embed.load(embed.ROOT / "training.npz")
-    archive = Archive(rows, times, {i: lookup[embed.key(row["title"])] for i, row in enumerate(rows)})
+    shared = {pair for pair, n in evidence_pairs(rows, times).items() if n >= 6}
+    archive, pairs, _, values = first_stage(
+        rows, {i: lookup[embed.key(row["title"])] for i, row in enumerate(rows)}, times, shared)
+    support = supporters(pairs, values)
     table = {(r["left"], r["right"]): r for r in read()} if TABLE.exists() else {}
     found = {}
     for name in names:
@@ -51,7 +57,7 @@ def collect(archive_name, names):
     scores = rerank.score(sorted(set(titles.values())), seconds=3600)
     for (left, right), (same, origin) in found.items():
         i, j = sorted((place[left], place[right]), reverse=True)
-        values = (*archive.features(i, j), *archive.details(i, j), scores[rerank.digest(titles[left, right])])
+        values = (*archive.features(i, j), *archive.details(i, j), *support(i, j), scores[rerank.digest(titles[left, right])])
         table[left, right] = dict(left=left, right=right, same=same, origin=origin,
                                   **{k: f"{v:.5f}" for k, v in zip(FEATURES + DETAILS, values)})
     with TABLE.open("w", encoding="utf8", newline="") as file:
@@ -74,14 +80,15 @@ def events(rows):
     return [find(row["left"]) for row in rows]
 
 
-def fit():
+def fit(stages=tuple(STAGES)):
     import numpy as np
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.model_selection import GroupKFold
     rows = read()
     same = np.array([int(row["same"]) for row in rows])
-    model = dict(n=len(rows), embedding=embed.REV, reranker=rerank.REV)
-    for stage, (names, options) in STAGES.items():
+    model = {**json.loads(MODEL.read_bytes()), "n": len(rows), "embedding": embed.REV, "reranker": rerank.REV}
+    for stage in stages:
+        names, options = STAGES[stage]
         print("##", stage)
         table = np.array([[float(row[name]) for name in names] for row in rows])
         model[stage] = fit_stage(np, table, same, events(rows), names, lambda: HistGradientBoostingClassifier(
@@ -117,8 +124,8 @@ def fit_stage(np, table, same, groups, names, new, GroupKFold):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["fit"]:
-        fit()
+    if sys.argv[1:] in (["fit"], ["fit", "second"]):
+        fit(sys.argv[2:] or tuple(STAGES))
     elif len(sys.argv) > 3 and sys.argv[1] == "collect":
         collect(sys.argv[2], sys.argv[3:])
     else:

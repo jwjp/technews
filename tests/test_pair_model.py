@@ -48,6 +48,6 @@ class PairModelTests(unittest.TestCase):
     def test_blind_paired_metrics(self, _):
         date = datetime.now(timezone.utc).isoformat()
         rows = [dict(id=str(i),story="hidden",title="테스트 기술 공개"+str(i),publishedAt=date) for i in range(2)]
-        batch = audit(rows,date,[],lambda *_:"A",baseline=[dict(id=str(i)) for i in range(2)])[0]
+        batch = audit(rows,date,[],lambda *_:"S",baseline=[dict(id=str(i)) for i in range(2)])[0]
         self.assertEqual(batch["baseline"]["fn"],1)
         self.assertEqual(batch["metrics"]["tp"],1)

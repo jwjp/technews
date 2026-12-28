@@ -1,8 +1,9 @@
 import csv
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from scripts.event_score import evaluate_pairs
+from scripts.event_score import evaluate_pairs, origin, report_pairs
 
 from scripts.precision import incompatible
 from scripts.stories import conflicts
@@ -62,3 +63,12 @@ class PrecisionTests(unittest.TestCase):
             ("새 공항 입찰 공고", "새 공항 입찰 개시"),
         ]:
             self.assertFalse(incompatible(lead, other))
+
+    def test_comparison_names_its_commit(self):
+        # The stored predictions are three versions old. The report once called them the last deployment.
+        self.assertIn("1995c5a", origin("precision-blind.csv", "before"))
+        with patch("builtins.print") as shown:
+            report_pairs([])
+        text = "\n".join(" ".join(map(str, call.args)) for call in shown.call_args_list)
+        self.assertIn("1995c5a", text)
+        self.assertNotIn("이전 배포", text)
