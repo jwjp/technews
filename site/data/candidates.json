@@ -1,7 +1,77 @@
 {
-  "generatedAt": "2026-12-20T23:36:12Z",
-  "week": "2026-W52",
+  "generatedAt": "2026-12-28T00:32:29Z",
+  "week": "2026-W53",
   "candidates": [
+    {
+      "id": "26437e73a72fcbd5",
+      "name": "076923",
+      "siteUrl": "https://076923.github.io/",
+      "feedUrl": "https://076923.github.io/feed.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-12-12T15:00:00Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
+      "recentCount": 10,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Recommender System Theory : 탐색과 활용(Exploration & Exploitation)",
+          "url": "https://076923.github.io/posts/RecSys-10",
+          "publishedAt": "2026-12-12T15:00:00Z"
+        },
+        {
+          "title": "Recommender System Theory : 대규모 언어 모델과 추천(LLM-based Recommendation)",
+          "url": "https://076923.github.io/posts/RecSys-11",
+          "publishedAt": "2026-12-12T15:00:00Z"
+        },
+        {
+          "title": "Recommender System Theory : 순차 추천(Sequential Recommendation)",
+          "url": "https://076923.github.io/posts/RecSys-9",
+          "publishedAt": "2026-12-12T15:00:00Z"
+        }
+      ],
+      "score": 39
+    },
+    {
+      "id": "9b3219ebd4e968fa",
+      "name": "Soomin Kim",
+      "siteUrl": "https://brunch.co.kr/@flatdesign",
+      "feedUrl": "https://brunch.co.kr/rss/@@PUo",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "과학·사회"
+      ],
+      "latestAt": "2026-12-26T01:35:17Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
+      "recentCount": 7,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "병원 GEO 대행사 추천 전, 26곳 비교(2026) - 병원 GEO 대행사가 맡는 일, 공개 요금, 최소 계약 기간",
+          "url": "https://brunch.co.kr/@@PUo/57",
+          "publishedAt": "2026-12-26T01:35:17Z"
+        },
+        {
+          "title": "병원 GEO 업체 추천 전에 볼 30곳 비교(2026) - 각 업체가 공식 사이트에 직접 밝힌 유형, 측정 AI, 요금만 옮겼습니다",
+          "url": "https://brunch.co.kr/@@PUo/56",
+          "publishedAt": "2026-12-20T11:36:28Z"
+        },
+        {
+          "title": "ChatGPT에 같은 질문을 열 번 물었습니다 - 분당 치아교정 치과 추천, 네 곳은 매번 나오고 한 자리는 바뀌었다",
+          "url": "https://brunch.co.kr/@@PUo/55",
+          "publishedAt": "2026-12-15T04:59:14Z"
+        }
+      ],
+      "score": 27
+    },
     {
       "id": "b57eeef6118e7d4c",
       "name": "루크와 알파의 AI카페 (Café Luα)",
@@ -108,107 +178,38 @@
       "score": 40
     },
     {
-      "id": "38a334f38ec5ffbf",
-      "name": "Dev Note",
-      "siteUrl": "https://devstarsj.github.io/",
-      "feedUrl": "https://devstarsj.github.io/feed.xml",
+      "id": "546c3c3ae0d2c8fb",
+      "name": "고지안",
+      "siteUrl": "https://jakpentest.tistory.com/",
+      "feedUrl": "https://jakpentest.tistory.com/rss",
       "section": "tech",
       "kind": "blog",
       "topics": [
         "AI",
-        "개발"
+        "기술"
       ],
-      "latestAt": "2026-12-16T00:30:00Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 8,
+      "latestAt": "2026-10-09T10:28:22Z",
+      "recentCount": 6,
       "overlapCount": 0,
       "foundVia": "Awesome Devblog",
       "samples": [
         {
-          "title": "Say What You Don't Know, Then Pick What You Like: Lessons on Working with AI from a Game-Making Stream",
-          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making-en",
-          "publishedAt": "2026-12-16T00:30:00Z"
+          "title": "Apache를 웹 서버로 쓰는 WSGI의 Python Sub Intepreter 이슈",
+          "url": "https://jakpentest.tistory.com/498",
+          "publishedAt": "2026-10-09T10:28:22Z"
         },
         {
-          "title": "모르면 모른다고 말하고, 보면서 고른다: 게임 만드는 영상에서 배운 AI에게 일 시키는 법",
-          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making",
-          "publishedAt": "2026-12-16T00:00:00Z"
+          "title": "한빛미디어 - 나는리뷰어다2026, AI 시대의 엔지니어링 전략",
+          "url": "https://jakpentest.tistory.com/496",
+          "publishedAt": "2026-08-27T13:37:06Z"
         },
         {
-          "title": "Claude Code: Keep Claude Models on Your Subscription, Route Everything Else to OpenRouter",
-          "url": "https://devstarsj.github.io/ai/2026/10/21/claude-code-subscription-payg-split-proxy-en",
-          "publishedAt": "2026-10-21T01:30:00Z"
+          "title": "3. AI 가지고 놀기 - PoorMan의 AI Remote Control",
+          "url": "https://jakpentest.tistory.com/494",
+          "publishedAt": "2026-08-12T05:50:48Z"
         }
       ],
-      "score": 29
-    },
-    {
-      "id": "e05e25037abe9909",
-      "name": "안경잡이개발자",
-      "siteUrl": "https://blog.naver.com/ndb796",
-      "feedUrl": "https://rss.blog.naver.com/ndb796.xml",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI"
-      ],
-      "latestAt": "2026-12-08T04:02:58Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 3,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "[동빈나] 평일 야간 AI 온라인 교육 과정 만들었습니다. (온라인 1기 모집 및 정원 15명 제한)",
-          "url": "https://blog.naver.com/ndb796/224508446431?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-08T04:02:58Z"
-        },
-        {
-          "title": "[로컬 저지] AI 활용 능력을 평가하고 공부하는 무료 온라인 저지를 만들었습니다.",
-          "url": "https://blog.naver.com/ndb796/224442012812?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-10-14T23:20:00Z"
-        },
-        {
-          "title": "[동빈나] 오프라인 AI 교육 과정 만들었습니다. (1기 모집 및 정원 20명 제한)",
-          "url": "https://blog.naver.com/ndb796/224428614186?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-10-01T11:07:25Z"
-        }
-      ],
-      "score": 21
-    },
-    {
-      "id": "f02c236736ff1d17",
-      "name": "Stories by Kim, min tae on Medium",
-      "siteUrl": "https://medium.com/@ibare",
-      "feedUrl": "https://medium.com/feed/@ibare",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI"
-      ],
-      "latestAt": "2026-11-23T11:04:32Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 4,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "AI Agents Do What Is Written Down",
-          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-ce3e1ec8f3f2",
-          "publishedAt": "2026-11-23T11:04:32Z"
-        },
-        {
-          "title": "AI 에이전트는 적힌 것을 지킨다",
-          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-05322c76c4b0",
-          "publishedAt": "2026-11-22T17:36:24Z"
-        },
-        {
-          "title": "관성 — AI와 일할 때 가장 자주 던지는 질문",
-          "url": "https://medium.com/@ibare/inertia-not-hallucination-working-with-ai-agents-247475c4986d",
-          "publishedAt": "2026-11-12T02:56:52Z"
-        }
-      ],
-      "score": 20
+      "score": 36
     },
     {
       "id": "a74dd0667343bdce",
@@ -218,31 +219,36 @@
       "section": "economy",
       "kind": "news",
       "topics": [
-        "금융"
+        "거시경제",
+        "금융",
+        "부동산",
+        "정책",
+        "주식",
+        "환율·채권"
       ],
-      "latestAt": "2026-12-20T03:43:03Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 47,
+      "latestAt": "2026-12-27T23:20:03Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
+      "recentCount": 51,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "이재명 대통령 \"한은 지방이전, 이제 와서 '나만 빼고'?\" 연일 압박",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/20/0001",
-          "publishedAt": "2026-12-20T03:43:03Z"
+          "title": "생산적 금융 333조 공급? 잔액 고작 100조 늘었다…'뻥튀기' 논란도",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/24/0008",
+          "publishedAt": "2026-12-27T23:20:03Z"
         },
         {
-          "title": "한은 내년 기준금리 가늠자 공개…'긴축'으로 시작할까?",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/18/0019",
-          "publishedAt": "2026-12-20T01:00:03Z"
+          "title": "[미리 보는 2027]원화 스테이블코인, 내년에도 '발행'은 없다",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/22/0026",
+          "publishedAt": "2026-12-27T23:00:02Z"
         },
         {
-          "title": "우리은행 내년 영업력 강화에 힘 실었다…순위 변동 오나",
-          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/19/0001",
-          "publishedAt": "2026-12-19T03:13:02Z"
+          "title": "2027년에도 긴축 무게…기준금리 얼마나 오를까",
+          "url": "https://news.bizwatch.co.kr/article/finance/2026/12/24/0027",
+          "publishedAt": "2026-12-27T03:00:02Z"
         }
       ],
-      "score": 56
+      "score": 60
     },
     {
       "id": "2fd206ab3e8ea9b0",
@@ -252,32 +258,34 @@
       "section": "economy",
       "kind": "news",
       "topics": [
+        "기업·산업",
         "부동산",
+        "생활경제",
         "정책"
       ],
-      "latestAt": "2026-12-20T21:36:03Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 54,
+      "latestAt": "2026-12-27T23:10:03Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
+      "recentCount": 45,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "[인사이드 스토리]SGC이앤씨, 형제 경영이 넘어야할 산",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/16/0031",
-          "publishedAt": "2026-12-20T21:36:03Z"
+          "title": "[2026 부동산 결산]②'닥공' 신뢰해요?",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/18/0027",
+          "publishedAt": "2026-12-27T23:10:03Z"
         },
         {
-          "title": "'획기적'이라던 공도복, 주택공급 돌파구 될까",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/18/0002",
-          "publishedAt": "2026-12-20T21:22:02Z"
+          "title": "너도나도 '역대급', 노후주택 일감 70조 휩쓴 건설사",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/24/0024",
+          "publishedAt": "2026-12-27T21:36:02Z"
         },
         {
-          "title": "20억 집, 10년 살고 팔면 뉴욕·도쿄에선 세금 얼마 낼까요?",
-          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/18/0039",
-          "publishedAt": "2026-12-20T08:00:03Z"
+          "title": "새해 첫 달 서울 집들이, 500가구도 안 되네",
+          "url": "https://news.bizwatch.co.kr/article/real_estate/2026/12/25/0001",
+          "publishedAt": "2026-12-27T08:00:02Z"
         }
       ],
-      "score": 52
+      "score": 56
     },
     {
       "id": "edb8cbee16ae8bd4",
@@ -287,33 +295,34 @@
       "section": "economy",
       "kind": "news",
       "topics": [
-        "부동산",
+        "금융",
+        "무역·통상",
         "정책",
         "주식"
       ],
-      "latestAt": "2026-12-19T23:00:03Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
-      "recentCount": 65,
+      "latestAt": "2026-12-27T01:10:02Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
+      "recentCount": 56,
       "overlapCount": 0,
       "foundVia": "비즈워치 RSS 안내",
       "samples": [
         {
-          "title": "[공모주달력]IPO 한파 속 연내 마지막 4곳 상장…청약은 '개점휴업'",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0009",
-          "publishedAt": "2026-12-19T23:00:03Z"
+          "title": "내년 더 번다는 삼성전자·SK하이닉스, 목표가는 왜 내렸나",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/23/0038",
+          "publishedAt": "2026-12-27T01:10:02Z"
         },
         {
-          "title": "[ETF워치]반도체 넘어 광통신·메모리까지...AI ETF가 휩쓴 한 주",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0023",
-          "publishedAt": "2026-12-18T23:00:03Z"
+          "title": "내년 코스피 7000?...\"연초 보릿고개 넘기면 기회\"",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/23/0028",
+          "publishedAt": "2026-12-26T00:00:02Z"
         },
         {
-          "title": "삼성증권은 왜 보수 높은 계열사 ETF를 샀을까",
-          "url": "https://news.bizwatch.co.kr/article/market/2026/12/18/0006",
-          "publishedAt": "2026-12-18T09:57:02Z"
+          "title": "[ETF워치]상장된 건 1200개, 거래는 50개 종목에 87% 집중",
+          "url": "https://news.bizwatch.co.kr/article/market/2026/12/24/0021",
+          "publishedAt": "2026-12-25T23:00:03Z"
         }
       ],
-      "score": 47
+      "score": 56
     },
     {
       "id": "f4e53755c27db3d7",
@@ -323,33 +332,36 @@
       "section": "economy",
       "kind": "blog",
       "topics": [
+        "글로벌·원자재",
         "금융",
-        "정책",
+        "기업·산업",
+        "부동산",
+        "세금·연금",
         "주식"
       ],
-      "latestAt": "2026-12-20T22:40:00Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
+      "latestAt": "2026-12-27T08:20:00Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
       "recentCount": 50,
       "overlapCount": 0,
       "foundVia": "경제 블로그 후보",
       "samples": [
         {
-          "title": "기초연금 \"1967~1972년생 정년이 다 달라요\" 정년연장 계산",
-          "url": "https://blog.naver.com/gjwlh/224524543408?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T22:40:00Z"
+          "title": "소득공제용연금저축 \"4일 남았는데 지금 넣어도 되나요?\"",
+          "url": "https://blog.naver.com/gjwlh/224532500860?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-27T08:20:00Z"
         },
         {
-          "title": "12월 3주차 \"우리도 좀 따라가자...\" 나스닥 3일 만에 7.7%",
-          "url": "https://blog.naver.com/gjwlh/224524533526?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T21:05:14Z"
+          "title": "미국증시 \"AI에 쓴 돈은 다 어디로 갔을까?\" 나스닥 괴리율 TOP10",
+          "url": "https://blog.naver.com/gjwlh/224532447702?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-27T05:30:00Z"
         },
         {
-          "title": "\"마이너스인데 세금을 내라고요?\" 해외주식 양도소득세, 30일 아침까지",
-          "url": "https://blog.naver.com/gjwlh/224524241058?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T12:26:46Z"
+          "title": "\"1969년생부터는 7,000만 원 덜 받는다.\" 국민연금 수령나이",
+          "url": "https://blog.naver.com/gjwlh/224532416289?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-27T03:51:54Z"
         }
       ],
-      "score": 44
+      "score": 48
     },
     {
       "id": "99a6f09bb9878069",
@@ -359,34 +371,35 @@
       "section": "economy",
       "kind": "blog",
       "topics": [
+        "거시경제",
         "금융",
-        "부동산",
-        "정책",
+        "기업·산업",
+        "세금·연금",
         "주식"
       ],
-      "latestAt": "2026-12-20T12:20:00Z",
-      "checkedAt": "2026-12-20T23:36:12Z",
+      "latestAt": "2026-12-25T11:20:00Z",
+      "checkedAt": "2026-12-28T00:32:29Z",
       "recentCount": 50,
       "overlapCount": 0,
       "foundVia": "경제 블로그 후보",
       "samples": [
         {
-          "title": "아이폰 화면 녹화 3초 뒤 시작, 소리 설정부터 저장까지",
-          "url": "https://blog.naver.com/ya_nt/224524126156?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T12:20:00Z"
+          "title": "ISA 계좌 한도 금액은 만기 자금을 옮기면 달라집니다",
+          "url": "https://blog.naver.com/ya_nt/224530147513?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-25T11:20:00Z"
         },
         {
-          "title": "“실비보험 가입 방법” 5단계? 보험료는 어디서 비교하나요",
-          "url": "https://blog.naver.com/ya_nt/224524126015?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T10:19:30Z"
+          "title": "세금 환급 수수료, 입금된 금액이 적어도 내야 하나요?",
+          "url": "https://blog.naver.com/ya_nt/224530147360?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-25T09:00:00Z"
         },
         {
-          "title": "마이크론 실적발표 매출 636억 달러, 전망을 얼마나 넘겼나요?",
-          "url": "https://blog.naver.com/ya_nt/224523582331?fromRss=true&trackingCode=rss",
-          "publishedAt": "2026-12-20T00:13:02Z"
+          "title": "“육아휴직 기간 퇴직금 계산” 1년? 쉰 기간도 포함되나요",
+          "url": "https://blog.naver.com/ya_nt/224530147133?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-25T01:40:00Z"
         }
       ],
-      "score": 40
+      "score": 39
     }
   ],
   "archive": [
@@ -456,40 +469,6 @@
         }
       ],
       "score": 69
-    },
-    {
-      "id": "546c3c3ae0d2c8fb",
-      "name": "고지안",
-      "siteUrl": "https://jakpentest.tistory.com/",
-      "feedUrl": "https://jakpentest.tistory.com/rss",
-      "section": "tech",
-      "kind": "blog",
-      "topics": [
-        "AI",
-        "기술"
-      ],
-      "latestAt": "2026-10-09T10:28:22Z",
-      "recentCount": 6,
-      "overlapCount": 0,
-      "foundVia": "Awesome Devblog",
-      "samples": [
-        {
-          "title": "Apache를 웹 서버로 쓰는 WSGI의 Python Sub Intepreter 이슈",
-          "url": "https://jakpentest.tistory.com/498",
-          "publishedAt": "2026-10-09T10:28:22Z"
-        },
-        {
-          "title": "한빛미디어 - 나는리뷰어다2026, AI 시대의 엔지니어링 전략",
-          "url": "https://jakpentest.tistory.com/496",
-          "publishedAt": "2026-08-27T13:37:06Z"
-        },
-        {
-          "title": "3. AI 가지고 놀기 - PoorMan의 AI Remote Control",
-          "url": "https://jakpentest.tistory.com/494",
-          "publishedAt": "2026-08-12T05:50:48Z"
-        }
-      ],
-      "score": 36
     },
     {
       "id": "fa3b20684a772fd4",
@@ -2260,6 +2239,109 @@
         }
       ],
       "score": 36
+    },
+    {
+      "id": "38a334f38ec5ffbf",
+      "name": "Dev Note",
+      "siteUrl": "https://devstarsj.github.io/",
+      "feedUrl": "https://devstarsj.github.io/feed.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI",
+        "개발"
+      ],
+      "latestAt": "2026-12-16T00:30:00Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 8,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "Say What You Don't Know, Then Pick What You Like: Lessons on Working with AI from a Game-Making Stream",
+          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making-en",
+          "publishedAt": "2026-12-16T00:30:00Z"
+        },
+        {
+          "title": "모르면 모른다고 말하고, 보면서 고른다: 게임 만드는 영상에서 배운 AI에게 일 시키는 법",
+          "url": "https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making",
+          "publishedAt": "2026-12-16T00:00:00Z"
+        },
+        {
+          "title": "Claude Code: Keep Claude Models on Your Subscription, Route Everything Else to OpenRouter",
+          "url": "https://devstarsj.github.io/ai/2026/10/21/claude-code-subscription-payg-split-proxy-en",
+          "publishedAt": "2026-10-21T01:30:00Z"
+        }
+      ],
+      "score": 29
+    },
+    {
+      "id": "e05e25037abe9909",
+      "name": "안경잡이개발자",
+      "siteUrl": "https://blog.naver.com/ndb796",
+      "feedUrl": "https://rss.blog.naver.com/ndb796.xml",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-12-08T04:02:58Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 3,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "[동빈나] 평일 야간 AI 온라인 교육 과정 만들었습니다. (온라인 1기 모집 및 정원 15명 제한)",
+          "url": "https://blog.naver.com/ndb796/224508446431?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-12-08T04:02:58Z"
+        },
+        {
+          "title": "[로컬 저지] AI 활용 능력을 평가하고 공부하는 무료 온라인 저지를 만들었습니다.",
+          "url": "https://blog.naver.com/ndb796/224442012812?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-10-14T23:20:00Z"
+        },
+        {
+          "title": "[동빈나] 오프라인 AI 교육 과정 만들었습니다. (1기 모집 및 정원 20명 제한)",
+          "url": "https://blog.naver.com/ndb796/224428614186?fromRss=true&trackingCode=rss",
+          "publishedAt": "2026-10-01T11:07:25Z"
+        }
+      ],
+      "score": 21
+    },
+    {
+      "id": "f02c236736ff1d17",
+      "name": "Stories by Kim, min tae on Medium",
+      "siteUrl": "https://medium.com/@ibare",
+      "feedUrl": "https://medium.com/feed/@ibare",
+      "section": "tech",
+      "kind": "blog",
+      "topics": [
+        "AI"
+      ],
+      "latestAt": "2026-11-23T11:04:32Z",
+      "checkedAt": "2026-12-20T23:36:12Z",
+      "recentCount": 4,
+      "overlapCount": 0,
+      "foundVia": "Awesome Devblog",
+      "samples": [
+        {
+          "title": "AI Agents Do What Is Written Down",
+          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-ce3e1ec8f3f2",
+          "publishedAt": "2026-11-23T11:04:32Z"
+        },
+        {
+          "title": "AI 에이전트는 적힌 것을 지킨다",
+          "url": "https://medium.com/@ibare/what-ai-coding-agents-follow-05322c76c4b0",
+          "publishedAt": "2026-11-22T17:36:24Z"
+        },
+        {
+          "title": "관성 — AI와 일할 때 가장 자주 던지는 질문",
+          "url": "https://medium.com/@ibare/inertia-not-hallucination-working-with-ai-agents-247475c4986d",
+          "publishedAt": "2026-11-12T02:56:52Z"
+        }
+      ],
+      "score": 20
     }
   ]
 }
