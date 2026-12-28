@@ -73,12 +73,12 @@ def main():
     current["events"] = report_pairs(articles)
     for error in errors:
         print("::warning::" + error, file=sys.stderr)
-    previous = Path(".local/previous/review.json")
     from blind_audit import audit
-    past = json.loads(previous.read_bytes()) if previous.exists() else {}
-    history = past.get("history", [])
+    from quality_history import load, lost
+    past = load()
+    history = past["history"]
     from evidence import collect
-    blind = audit(articles, data["generatedAt"], past.get("blind", []), baseline=baseline, look_up=collect)
+    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):
@@ -87,9 +87,12 @@ def main():
                 if (change > threshold if threshold > 0 else change < threshold):
                     print(f"::warning::{key} {field} {change:+.1%}", file=sys.stderr)
                     print("주의", escape(key), field, f"{change:+.1%}")
-    history = (history + [dict(current, date=data["generatedAt"])])[-13:]
+    history = history + [dict(current, date=data["generatedAt"])]
+    if missing := lost(past, {"history": history, "blind": blind}):
+        raise SystemExit("::error::Earlier rounds are missing from the new record: " + ", ".join(missing))
+    print(f"이어 온 이력: 품질 점검 {len(past['history'])} → {len(history)}회, 독립 평가 {len(past['blind'])} → {len(blind)}회")
     print("## 최근 점검 추이 · 고정 평가 표본")
-    for row in history:
+    for row in history[-13:]:
         print("-", row["date"], describe(row), f"중복 기사 포함 묶음 {row['duplicate']:.1%}")
     review = {"blind": blind, "history": history, "generatedAt": data["generatedAt"],
               "checkpoint": subprocess.check_output(["git", "rev-parse", "refs/technews/feed-data"], text=True).strip(),
