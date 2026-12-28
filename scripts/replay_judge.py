@@ -4,7 +4,7 @@ The panel is drawn from reports/independent-release.csv, half same and half diff
 came from a separate review. The result is stored with a fingerprint of the model, the prompt,
 so that the weekly report can tell when it no longer applies.
 
-  python scripts/replay_judge.py          needs the server of .github/workflows/quality.yml, about half an hour
+  python scripts/replay_judge.py          needs the server of .github/workflows/quality.yml, about an hour
 """
 import csv
 from concurrent.futures import ThreadPoolExecutor
