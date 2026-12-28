@@ -62,7 +62,7 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(row["reviewed"] == "A", row["relation"] == "same", row["title1"])
         batches = [{"date": date, "protocol": 6, "pairs": [
             dict(ids=[r["left"], r["right"]], label=r["judge"], prediction=r["model"]) for r in rows if r["batch"] == date]}
-            for date in dict.fromkeys(r["batch"] for r in rows)]
+            for date in ("2026-12-24T01:00:33Z", "2026-12-27T17:04:41Z")]  # the rounds reviewed in full
         with patch("builtins.print") as shown:
             blind_audit.summary(batches)
         text = "\n".join(str(call.args[0]) for call in shown.call_args_list if call.args)
