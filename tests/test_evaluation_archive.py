@@ -141,6 +141,18 @@ class StrictTests(unittest.TestCase):
             done = subprocess.run([sys.executable, "scripts/evaluation_archive.py", *args], capture_output=True)
             self.assertEqual(done.returncode, code, args)
 
+    def test_the_recorded_code_is_on_main(self):
+        def git(*args):
+            return subprocess.run(["git", *args], capture_output=True, text=True)
+        if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+            self.skipTest("Needs the history")
+        for name, entry in json.loads(Path("reports/evaluations.json").read_text(encoding="utf8")).items():
+            for column, detector in entry["detectors"].items() if "archive" in entry else ():
+                used = archive.source(entry, column)
+                self.assertEqual(git("merge-base", "--is-ancestor", used, "HEAD").returncode, 0, (name, column))
+                if git("cat-file", "-e", detector["commit"]).returncode == 0:
+                    self.assertEqual(archive.parts(commit=used), archive.parts(commit=detector["commit"]))
+
     def test_reproduced_every_week(self):
         text = Path(".github/workflows/reproducible.yml").read_text(encoding="utf8")
         for name, entry in json.loads(Path("reports/evaluations.json").read_text(encoding="utf8")).items():

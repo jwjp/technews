@@ -335,6 +335,13 @@ def parts(folder=None, commit=None):
     return found
 
 
+def source(known, column):
+    """The commit to read the detector from. Pull requests are squashed, so the commit that was frozen may exist on no
+    branch. `main` then names a commit there whose detector files are the same."""
+    detector = known["detectors"][column]
+    return detector.get("main") or detector["commit"]
+
+
 def intact(sample):
     """The record, the pairs and the stored collection of a sample, or DAMAGED when any of them is not the recorded one."""
     if __package__:
@@ -376,9 +383,9 @@ def check(sample, column="after", compare=False):
     record. With `compare` it is the purpose: the changed pairs are listed and are no error.
     """
     known, rows, data = intact(sample)
-    recorded = parts(commit=known["detectors"][column]["commit"])
+    recorded = parts(commit=source(known, column))
     if not recorded:
-        raise Mismatch(DAMAGED, f"The recorded commit {known['detectors'][column]['commit']} is not in this repository")
+        raise Mismatch(DAMAGED, f"The recorded commit {source(known, column)} is not in this repository")
     present = parts()
     other = sorted(n for n in recorded.keys() | present.keys() if recorded.get(n) != present.get(n))
     if other and not compare:
@@ -397,7 +404,7 @@ def check(sample, column="after", compare=False):
 def reproduce(sample, column="after"):
     """Group the stored collection with the scripts and the model of the recorded commit."""
     known, rows, _ = intact(sample)
-    commit = known["detectors"][column]["commit"]
+    commit = source(known, column)
     folder = Path(".local/reproduce") / commit
     packed = subprocess.run(["git", "archive", "--format=tar", commit, "scripts"], capture_output=True)
     if packed.returncode:

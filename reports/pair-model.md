@@ -517,7 +517,7 @@ git 기록에 남은 2026-12-05 수집본(a4ab229)의 4,890건 가운데 다른 
 2. 다음 수집본에서 두 배포본의 묶음을 구한다: `evaluation_archive.py groups <수집본> <결과> [이전 배포본의 scripts 폴더]`.
 3. `evaluation_archive.py draw`로 뽑는다. 고정 시각 이후 처음 수집된 기사만 남기고, 이미 판정한 기사, 제목이 같거나 거의 같은 기사, 이전 사건을 이어 가는 기사는 뺀다.
 4. `blind.txt`만 보고 `labels.txt`를 쓴 뒤 `label`로 합치고 `pack`으로 수집본을 보존한다.
-5. [evaluations.json](evaluations.json)에 고정 커밋과 시각을 적고 `evaluate_sample.py --write`를 실행한다.
+5. [evaluations.json](evaluations.json)에 고정 커밋과 시각을 적고 `evaluate_sample.py --write`를 실행한다. PR은 스쿼시로 병합하므로 고정 커밋이 `main`에 없으면, 병합한 뒤 같은 묶기 코드를 가진 `main` 커밋을 `main` 항목에 적는다.
 6. `evaluation_archive.py reproduce <표본>`이 종료 코드 0으로 끝나는지 확인하고, `reproducible.yml`의 `recorded` 목록에 표본을 넣는다.
 
 ## 다시 학습하기

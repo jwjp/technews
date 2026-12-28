@@ -98,6 +98,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # The action encodes the present collection as well, which costs little and fills its cache.
+      - run: python scripts/checkpoint.py load
       - uses: ./.github/actions/event-vectors
       - run: python scripts/evaluation_archive.py reproduce ${{ matrix.sample }}
       # What the present code changes on the same articles. Differences are information here, damage is not.
