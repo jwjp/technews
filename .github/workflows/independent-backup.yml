@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +33,7 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/backup_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts"
           git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/backup"
           python scripts/export_backup.py "$RUNNER_TEMP/backup"
-          git -C "$RUNNER_TEMP/backup" add daily latest.json.gz
+          git -C "$RUNNER_TEMP/backup" add daily latest.json.gz quality
           if ! git -C "$RUNNER_TEMP/backup" diff --cached --quiet; then
             (
               cd "$RUNNER_TEMP/backup"
@@ -44,3 +45,9 @@ jobs:
           fi
           git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/restored"
           python scripts/export_backup.py --verify "$RUNNER_TEMP/restored"
+      - name: Compare the copies of the weekly evaluations
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/quality_history.py status | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

@@ -252,3 +252,18 @@ test("timeline respects time, source and compound exclusions before ranking", as
     assert.ok(topStories(3,"",5).news[0].seen);
   } finally { Object.assign(state,previous); }
 });
+
+test("a subscription follows its story through a new ID, a split and a join", async () => {
+  const {reconnect} = await import("../site/filters.js");
+  const members = groups => new Map(Object.entries(groups).map(([key, ids]) => [key, [...ids].map(id => ({id}))]));
+  let ids = [...reconnect(["s1", "a", "b"], members({s1:"abc", other:"xy"}))];
+  assert.deepEqual(ids.sort(), ["a", "b", "c", "s1"]);
+  // The oldest article expired, which gave the story another ID.
+  ids = [...reconnect(ids, members({s2:"bcd", other:"xy"}))];
+  assert.ok(ids.includes("s2") && ids.includes("d") && !ids.includes("x"));
+  // A split leaves both parts in the subscription, and the next build may join them again.
+  ids = [...reconnect(ids, members({s2:"bc", d:"d", other:"xy"}))];
+  assert.ok(ids.includes("d") && ids.includes("b") && !ids.includes("other"));
+  ids = [...reconnect(ids, members({s3:"bcde", other:"xy"}))];
+  assert.ok(ids.includes("s3") && ids.includes("e") && !ids.includes("y"));
+});

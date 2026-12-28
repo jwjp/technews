@@ -101,6 +101,12 @@ jobs:
         run: |
           npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
           node tests/browser/run.cjs _pages
+      # The next build starts from these groups. A failure costs only that.
+      - name: Remember the groups of this build
+        run: |
+          if ! { python scripts/remember_groups.py && python scripts/checkpoint.py save; }; then
+            echo "::warning::The groups of this build were not saved"
+          fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

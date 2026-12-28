@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from pathlib import Path
 import random
@@ -91,13 +92,13 @@ class ReproducibleTests(unittest.TestCase):
     def test_model_matches_features(self):
         model = json.loads(pair_model.MODEL.read_bytes())
         self.assertEqual(tuple(model["first"]["features"]), pair_model.FEATURES)
-        self.assertEqual(tuple(model["second"]["features"]), pair_model.FEATURES + pair_model.DETAILS)
+        self.assertEqual(tuple(model["second"]["features"]), pair_model.FEATURES + pair_model.DETAILS + pair_model.CONTENT)
         weak, strong = [0, 0, 0, 0, 0, 1, 4, 1, 1], [.2, .9, .9, 1, 2, 0, 0, 0, 0]
         low, high = pair_model.probabilities(model["first"], [weak, strong])
         self.assertLess(low, .05)
         self.assertGreater(high, .95)
-        low, high = pair_model.probabilities(model["second"], [weak + [0] * 15 + [.01],
-                                                               strong + [.1, 5] + [0] * 7 + [.9, .5, 0, 0, .9, 1, .99]])
+        low, high = pair_model.probabilities(model["second"], [weak + [0] * 15 + [.01] + [math.nan] * 6,
+                                                               strong + [.1, 5] + [0] * 7 + [.9, .5, 0, 0, .9, 1, .99] + [math.nan] * 6])
         self.assertLess(low, .05)
         self.assertGreater(high, .9)
 

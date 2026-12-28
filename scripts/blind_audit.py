@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import csv
 from hashlib import sha256
+from itertools import islice
 import json
 import math
 import os
@@ -25,7 +26,7 @@ GRAMMAR = r'''root ::= "1: " line "\n2: " line "\nDifference: " line "\nAnswer: 
 line ::= [^\n]{1,140}'''
 RELATIONS = {"S": "same", "R": "related", "D": "digest", "N": "unrelated"}
 MODEL = "Qwen3-4B-Instruct-2507-Q4_K_M"
-PROTOCOL = 7
+PROTOCOL = 8
 DIGEST = re.compile(r"다이제스트|위클리|주간 ?(?:뉴스|브리핑)|뉴스 ?(?:종합|브리핑)|단신|\s外\s*$|한눈에 보는")
 
 
@@ -82,62 +83,133 @@ HOURS = 72
 FEW, ENOUGH = 30, 100
 
 
-def sample(rows, since, excluded, seed, bands=BANDS):
-    """Draw pairs without any knowledge of the detector: no vectors, no probabilities, no groups."""
+# A band that the last week cannot fill looks further back, a week at a time. The archive keeps about a month.
+WINDOWS = (7, 14, 21, 28)
+# Two reports further apart than this were never compared by title, whatever the window is.
+APART_DAYS = 7
+# At most this part of a band may come from one outlet or one combination of lists, while others are left.
+SHARE = .25
+# Titles this alike are one article under two addresses, or a corrected headline.
+COPY = .8
+
+
+def grams_of(title):
+    title = re.sub(r"\W", "", title.lower())
+    return set(zip(title, title[1:]))
+
+
+def copies(rows, titles):
+    """IDs of the rows whose title is nearly one of these titles. A new address does not make an article new."""
+    index, sizes = defaultdict(list), []
+    for n, grams in enumerate(map(grams_of, sorted(set(titles)))):
+        sizes.append(len(grams))
+        for gram in grams:
+            index[gram].append(n)
+    found = set()
+    for x in rows:
+        grams = grams_of(x["title"])
+        hits = Counter(n for gram in grams for n in index.get(gram, ()))
+        if any(2 * n / (len(grams) + sizes[k]) >= COPY for k, n in hits.items()):
+            found.add(x["id"])
+    return found
+
+
+def candidates(rows, since):
+    """Pairs by band without any knowledge of the detector: no vectors, no probabilities, no groups."""
     # Character bigrams, independent of the production tokenizer, vectors and clusters.
     index = defaultdict(list)
     found = defaultdict(list)
-    items = sorted((x for x in rows if x["id"] not in excluded and
-                    datetime.fromisoformat(x["publishedAt"]) >= since),
-                   key=lambda x: (x["publishedAt"], x["id"]))
-    sizes, letters = {}, {}
+    items = sorted((x for x in rows if datetime.fromisoformat(x["publishedAt"]) >= since), key=lambda x: (x["publishedAt"], x["id"]))
+    when = {x["id"]: datetime.fromisoformat(x["publishedAt"]).timestamp() / 3600 for x in items}
+    letters = {}
     for x in items:
-        title = re.sub(r"\W", "", x["title"].lower())
-        grams = set(zip(title, title[1:]))
-        sizes[x["id"]], letters[x["id"]] = len(grams), grams
+        grams = letters[x["id"]] = grams_of(x["title"])
         hits = Counter()
         for gram in sorted(grams):
             hits.update(index[gram][-100:])
             index[gram].append(x["id"])
-        for key, n in hits.most_common(8):
-            similarity = 2*n/(len(grams) + sizes[key])
+        near = ((key, n) for key, n in hits.most_common() if when[x["id"]] - when[key] <= APART_DAYS * 24)
+        for key, n in islice(near, 8):
+            similarity = 2*n/(len(grams) + len(letters[key]))
             if similarity >= .20:
                 found["high" if similarity >= .60 else "mid" if similarity >= .38 else "low"].append((key, x["id"]))
 
     def alike(a, b):
-        return 2 * len(letters[a] & letters[b]) / max(1, sizes[a] + sizes[b])
+        return 2 * len(letters[a] & letters[b]) / max(1, len(letters[a]) + len(letters[b]))
 
     def sharing(marks, common, least, limit):
         """Pairs within HOURS that share at least `least` marks, none of them in more than `common` articles."""
         holders = defaultdict(list)
         for x in items:
             for mark in marks(x):
-                holders[mark].append(x)
+                holders[mark].append(x["id"])
         shared = Counter()
         for group in holders.values():
             if 1 < len(group) <= common:
-                shared.update((a["id"], b["id"]) for n, b in enumerate(group) for a in group[:n]
-                              if (datetime.fromisoformat(b["publishedAt"]) - datetime.fromisoformat(a["publishedAt"])).total_seconds() <= HOURS * 3600)
+                shared.update((a, b) for n, b in enumerate(group) for a in group[:n] if when[b] - when[a] <= HOURS)
         return sorted(pair for pair, n in shared.items() if n >= least and alike(*pair) < limit)
     found["body"] = sharing(lambda x: set(x.get("contentSketch") or ()), 4, 2, .38)
     found["words"] = sharing(lambda x: set(re.findall(r"[가-힣]{2,}|[a-z][a-z0-9.-]{2,}|\d[\d.,]*\d", x["title"].lower())), 5, 2, .20)
-    rng = random.Random(seed)
-    used = set()
-    for band, wanted in bands.items():
-        rng.shuffle(found[band])
-        count = 0
-        for left, right in found[band]:
-            if count == wanted:
-                break
-            if left in used or right in used:
-                continue
-            yield band, left, right
-            used.update((left, right))
-            count += 1
+    return found
+
+
+def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: ()):
+    """Yield (band, older, newer, days, pool) and write to `log` how well each band could be filled.
+
+    `traits` names the outlet and the lists of an article. They only spread the sample. Every article is used once.
+    """
+    rng, used = random.Random(seed), set()
+    log = {} if log is None else log
+    log.update((band, dict(target=wanted, windows=[], drawn=0, days=0)) for band, wanted in bands.items())
+    end = datetime.fromisoformat(end) if isinstance(end, str) else end
+    taken = {band: [] for band in bands}
+    spread = {band: Counter() for band in bands}
+    for days in WINDOWS:
+        short = [band for band in bands if len(taken[band]) < bands[band]]
+        if not short:
+            break
+        since = end - timedelta(days=days)
+        everything = candidates(rows, since)
+        # Used articles leave before the comparison. Otherwise they would fill the eight places of every title.
+        left = candidates([x for x in rows if x["id"] not in excluded], since)
+        for band in short:
+            entry = log[band]
+            pool = left[band]
+            entry["windows"].append(dict(days=days, candidates=len(everything[band]), unused=len(pool)))
+            rng.shuffle(pool)
+            # First under the limit for one outlet or list, then whatever is left.
+            for limit in (max(1, math.ceil(bands[band] * SHARE)), math.inf):
+                for a, b in pool:
+                    if len(taken[band]) == bands[band]:
+                        break
+                    marks = {mark for i in (a, b) for mark in traits(i)}
+                    if a in used or b in used or any(spread[band][mark] >= limit for mark in marks):
+                        continue
+                    used.update((a, b))
+                    spread[band].update(marks)
+                    taken[band].append((band, a, b, days, len(pool)))
+    for band in bands:
+        log[band].update(drawn=len(taken[band]), days=max((w["days"] for w in log[band]["windows"]), default=0))
+        yield from taken[band]
+
+
+def coverage(log):
+    """How far each band reached its target, and a warning for every band that did not."""
+    print("\n### 표본 확보율\n")
+    print("| 찾은 방법 | 목표 | 뽑음 | 확보율 | 찾은 후보 | 쓰지 않은 기사만 남긴 후보 | 살펴본 기간 |\n|---|---:|---:|---:|---:|---:|---:|")
+    for band, e in log.items():
+        last = e["windows"][-1]
+        print(f"| {BAND_NAMES[band]} (`{band}`) | {e['target']} | {e['drawn']} | {e['drawn'] / e['target']:.0%} | {last['candidates']} | {last['unused']} | {e['days']}일 |")
+    print("\n한 주로 모자란 방법만 기간을 한 주씩 최대 28일까지 늘립니다. 학습, 개발, 이전 평가에 쓴 기사와 제목이 거의 같은 기사는 기간과 관계없이 뺍니다.")
+    for band, e in log.items():
+        if e["drawn"] < e["target"]:
+            print(f"::warning::Sample short: {band} {e['drawn']}/{e['target']} after {e['days']} days, "
+                  f"{e['windows'][-1]['unused']} of {e['windows'][-1]['candidates']} candidates unused")
 
 
 def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None, kinds=None):
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
+    titles = {title for batch in prior for pair in batch["pairs"] for _, title in pair.get("inputs", ())}
     excluded.update(Path("reports/calibration-ids.txt").read_text().splitlines())
     excluded.update(Path("reports/judge-pilot-ids.txt").read_text().splitlines())
     pilot = json.loads(Path("reports/event-pilot.json").read_bytes())
@@ -148,36 +220,44 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
         with path.open(encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
             if {"left", "right"} <= set(reader.fieldnames or ()):
-                excluded.update(row[k] for row in reader for k in ("left", "right"))
-    start = datetime.fromisoformat(generated) - timedelta(days=7)
+                for pair in reader:
+                    excluded.update((pair["left"], pair["right"]))
+                    titles.update(pair[k] for k in ("left_title", "right_title") if pair.get(k))
+    titles.update(x["title"] for x in rows if x["id"] in excluded)
+    excluded |= copies(rows, titles)
     # Nothing from the detector is copied here: no story, no topic, no score.
     known = {x["id"]: {k: x[k] for k in ("id", "title", "publishedAt", "url", "summary", "aliases") if k in x} for x in rows}
     # The fingerprints of the descriptions help to find pairs. The judge does not see them.
     marks = {x["id"]: x["contentSketch"] for x in rows if x.get("contentSketch")}
-    drawn = list(sample([dict(x, contentSketch=marks.get(i)) for i, x in known.items()], start, excluded, generated))
-    found = look_up([known[i] for _, *ids in drawn for i in ids]) if look_up else {}
+    origin = {r["id"]: r.get("sourceIds", []) for r in rows}
+
+    def lists(i):
+        return sorted({(kinds or {}).get(s) or "reading" for s in origin[i]})
+    log = {}
+    drawn = list(sample([dict(x, contentSketch=marks.get(i)) for i, x in known.items()], generated, excluded, generated, log=log,
+                        traits=lambda i: origin[i]))
+    found = look_up([known[i] for _, a, b, *_ in drawn for i in (a, b)]) if look_up else {}
     pairs = []
-    for band, a, b in drawn:
+    for band, a, b, days, pool in drawn:
         items = [dict(time=known[i]["publishedAt"][:16], title=known[i]["title"][:180], **{
             k: found[i][k] for k in ("text", "links") if i in found}) for i in (a, b)]
         votes, label, reason = verdict(items, classify)
         # Links and kinds of evidence are kept, the text of the publishers is not.
-        pairs.append(dict(ids=[a, b], band=band, inputs=[[item["time"], item["title"]] for item in items],
+        pairs.append(dict(ids=[a, b], band=band, days=days, pool=pool, inputs=[[item["time"], item["title"]] for item in items],
                           urls=[known[i].get("url") for i in (a, b)], evidence=[found.get(i, {}).get("kinds", []) for i in (a, b)],
                           votes=votes, label=label, reason=reason))
     # Freeze both judgments before looking up either event ID.
     groups = {r["id"]: r.get("story", r["id"]) for r in rows}
-    origin = {r["id"]: r.get("sourceIds", []) for r in rows}
     for p in pairs:
         a,b = p["ids"]
         p["prediction"] = "A" if groups[a] == groups[b] else "B"
         # For the balance of the sample: which events, lists and sources it consists of.
         p["events"] = [groups[a], groups[b]]
         p["sources"] = [origin[a], origin[b]]
-        p["sections"] = [sorted({(kinds or {}).get(s) or "reading" for s in origin[i]}) for i in (a, b)]
+        p["sections"] = [lists(i) for i in (a, b)]
     if pairs:
         batch = dict(date=generated, model=MODEL, protocol=PROTOCOL, prompt=fingerprint(), revision=os.getenv("GITHUB_SHA"),
-                     detector=deployed(), bands=BANDS,
+                     detector=deployed(), bands=BANDS, coverage=log,
                      pairs=pairs, metrics=metrics(pairs))
         if baseline is not None:
             before = {r["id"]: r.get("story",r["id"]) for r in baseline}
@@ -191,6 +271,7 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
     print("학습, 기준값 선택, 이전 평가에 쓰지 않은 기사만 뽑았습니다. 정답은 판정 모델", MODEL + "이 정했고 사람이 확인하지 않았습니다.",
           f"한 회차는 최대 {sum(BANDS.values())}쌍이라 오류 한두 건에 정밀도가 크게 바뀝니다. 성능은 아래 누적과 판정 모델의 오류율을 함께 보세요.")
     print(reading(current))
+    coverage(log)
     print()
     print("| 묶기 방식 | 정밀도 | 재현율 | F1 | 맞게 묶음 | 잘못 묶음 | 놓침 | 판정 | 보류 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     print(row("**배포 모델** (" + deployed() + ")", current))
@@ -252,7 +333,36 @@ def summary(batches):
           "재현율", interval(fixed["tp"], fixed["tp"] + fixed["fn"]))
     print(reading(fixed))
     print("찾은 방법별로 같은 수를 뽑은 표본이라 전체 기사에서의 재현율은 아닙니다. 회차마다 배포 모델이 다를 수 있습니다.")
+    clustered(checked)
     balance(checked)
+
+
+def clustered(pairs, rounds=2000):
+    """Intervals that resample events, for all bands together and for each. Pairs of one event are no independent
+    evidence, so the plain interval is too narrow. Pairs without a recorded event stand for themselves."""
+    if __package__:
+        from .evaluate_sample import interval as spread
+    else:
+        from evaluate_sample import interval as spread
+    print("\n### 사건 단위 95% 구간 · 확인 뒤\n\n| 찾은 방법 | 판정 | 사건 | 정밀도 | 재현율 |\n|---|---:|---:|---:|---:|")
+    for band in (None, *BAND_NAMES):
+        mine = [p for p in pairs if p["label"] != "C" and band in (None, p.get("band"))]
+        events = defaultdict(Counter)
+        for p in mine:
+            events[min(p.get("events") or p["ids"])][p["label"] + p["prediction"]] += 1
+        rng, groups, draws = random.Random(1), [events[k] for k in sorted(events)], []
+
+        def scores(weights):
+            tp, fp, fn = (sum(w * g[k] for w, g in zip(weights, groups)) for k in ("AA", "BA", "AB"))
+            return tp / (tp + fp) if tp + fp else math.nan, tp / (tp + fn) if tp + fn else math.nan
+        if not groups:
+            continue
+        for _ in range(rounds):
+            draws.append(scores([rng.expovariate(1) for _ in groups]))
+        cells = [f"{value:.1%} ({low:.1%}~{high:.1%})" if value == value else "-"
+                 for value, (low, high) in zip(scores([1] * len(groups)), map(spread, zip(*draws)))]
+        print(f"| {BAND_NAMES.get(band, '**전체**')} | {len(mine)} | {len(groups)} | {cells[0]} | {cells[1]} |")
+    print("\n오류가 하나도 없으면 이 구간은 100%로 좁아집니다. 그때는 위의 단순 구간을 보세요.")
 
 
 def reading(m):

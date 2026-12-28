@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from math import comb
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -77,10 +78,10 @@ class WeeklySampleTests(unittest.TestCase):
                 for i, (t, m) in enumerate(titles)]
 
     def draw(self, rows, **options):
-        return list(blind_audit.sample(rows, datetime(2026, 12, 20, tzinfo=timezone.utc), set(), "seed", **options))
+        return list(blind_audit.sample(rows, datetime(2026, 12, 29, tzinfo=timezone.utc), set(), "seed", **options))
 
     def test_finds_events_under_unlike_titles(self):
-        found = {frozenset(ids): band for band, *ids in self.draw(self.rows())}
+        found = {frozenset(ids): band for band, *ids, _, _ in self.draw(self.rows())}
         self.assertEqual(found[frozenset(("r0", "r1"))], "body")
         self.assertEqual(found[frozenset(("r2", "r3"))], "words")
         self.assertEqual(found[frozenset(("r4", "r5"))], "high")
@@ -94,8 +95,44 @@ class WeeklySampleTests(unittest.TestCase):
     def test_every_article_once_and_within_the_limits(self):
         drawn = self.draw(self.rows(), bands={"high": 1, "body": 0})
         self.assertEqual([band for band, *_ in drawn], ["high"])
-        ids = [i for _, *pair in self.draw(self.rows()) for i in pair]
+        ids = [i for _, *pair, _, _ in self.draw(self.rows()) for i in pair]
         self.assertEqual(len(ids), len(set(ids)))
+
+    @patch("builtins.print")
+    def test_only_a_short_band_looks_further_back(self, shown):
+        now = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        words = "가나전자 로봇 공개|나라은행 금리 인하|다온제약 신약 허가|라임건설 분양 시작|마루게임 신작 출시|바람항공 노선 증편".split("|")
+        rows = [dict(id=f"{n}{side}", title=title + end, publishedAt=(now - timedelta(days=age, hours=side)).isoformat())
+                for n, (title, age) in enumerate(zip(words, (1, 2, 9, 10, 23, 40))) for side, end in enumerate((" 행사", " 소식"))]
+        log = {}
+        drawn = list(blind_audit.sample(rows, now, set(), "seed", bands={"high": 4}, log=log))
+        self.assertEqual(sorted(days for *_, days, _ in drawn), [7, 7, 14, 14])
+        self.assertEqual((log["high"]["drawn"], log["high"]["days"], [w["unused"] for w in log["high"]["windows"]]), (4, 14, [2, 4]))
+        # The oldest pair is outside every window, and used articles do not come back in a longer one.
+        self.assertEqual(len(list(blind_audit.sample(rows, now, {"0a", "00"}, "seed", bands={"high": 9}, log=log))), 4)
+        self.assertEqual((log["high"]["drawn"], log["high"]["days"]), (4, 28))
+        blind_audit.coverage(log)
+        self.assertTrue(any("::warning::Sample short: high 4/9 after 28 days, 4 of 5" in str(call) for call in shown.call_args_list))
+
+    def test_no_outlet_decides_a_band_while_others_are_left(self):
+        now = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        rows = [dict(id=f"{n:02}{side}", title=chr(0xac00 + 97 * n) * 2 + chr(0xb000 + 89 * n) * 2 + " 발표" + side, publishedAt=now.isoformat())
+                for n in range(30) for side in "ab"]
+        outlet = lambda i: ["big"] if int(i[:2]) < 24 else [f"small{i[:2]}"]
+        drawn = list(blind_audit.sample(rows, now, set(), "seed", bands={"high": 8}, traits=outlet))
+        self.assertEqual(sum(outlet(a) == ["big"] for _, a, *_ in drawn), 2)
+        self.assertEqual(len(drawn), 8)
+        # With one outlet alone the band is filled all the same.
+        self.assertEqual(len(list(blind_audit.sample(rows[:40], now, set(), "seed", bands={"high": 8}, traits=outlet))), 8)
+
+    def test_a_near_copy_of_a_used_article_is_used(self):
+        rows = [dict(id="a", title="가나전자, 신형 로봇 공개 행사 개최"), dict(id="b", title="라임건설 새 아파트 분양 시작")]
+        self.assertEqual(blind_audit.copies(rows, ["가나전자 신형 로봇 공개 행사 개최한다"]), {"a"})
+
+    def test_the_judge_is_not_part_of_the_product(self):
+        product = Path("scripts/embed.py").read_text(encoding="utf8") + Path("scripts/rerank.py").read_text(encoding="utf8")
+        self.assertNotIn("qwen", product.lower())
+        self.assertNotIn("8091", product)
 
     def test_small_samples_say_so(self):
         self.assertIn("모자랍니다", blind_audit.reading(dict(tp=4, fn=0)))
@@ -171,3 +208,6 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(value(.6, marks=("m", "n")), .6)
         self.assertEqual(value(.6, sources=("a", "blog")), .6)
         self.assertEqual(value(.6, right="디에이치 반포 가보니"), .6)
+        # The parts of one series open with the same introduction.
+        self.assertEqual(value(.6, "배당 17% 증가 [주주환원 시대]", "삼전닉스 112조 쐈다 [주주환원 시대]"), .6)
+        self.assertEqual(value(.6, "[단독] 보증 확대", "[단독] 일감 지원"), pair_model.SAME_WORDS_VALUE)

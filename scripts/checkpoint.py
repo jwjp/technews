@@ -62,6 +62,7 @@ def publish(branch, expected, files):
                  "commit-tree", tree, "-m", f"Update {branch}").decode().strip()
     ref = f"refs/heads/{branch}"
     git("push", "--quiet", f"--force-with-lease={ref}:{expected}", "origin", f"{commit}:{ref}")
+    return commit
 
 
 def backup(live, today):
@@ -104,7 +105,8 @@ def save():
     blob = git("hash-object", "-w", "--stdin", data=validate(FILE.read_bytes())).decode().strip()
     if base and git("rev-parse", f"{base}:articles.json").decode().strip() == blob:
         return
-    publish(LIVE, base, {"articles.json": blob})
+    # A later save of the same job replaces this commit.
+    Path(".git/technews-base").write_text(publish(LIVE, base, {"articles.json": blob}), encoding="ascii")
 
 
 def preview(restore, port, local=False):

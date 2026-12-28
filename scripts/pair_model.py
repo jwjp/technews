@@ -1,4 +1,5 @@
 """Find and score pairs of titles that may report one event, then join them into groups."""
+from base64 import urlsafe_b64encode
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -7,16 +8,18 @@ from pathlib import Path
 import re
 
 if __package__:
-    from .stories import tokens, comparable, conflicts
+    from .market_close import closing
+    from .stories import PHOTO, tokens, comparable, conflicts
 else:
-    from stories import tokens, comparable, conflicts
+    from market_close import closing
+    from stories import PHOTO, tokens, comparable, conflicts
 
 MODEL = Path(__file__).with_name("pair-model.json")
 MARKET = re.compile("코스피|코스닥|환율|나스닥|증시|시황")
 WINDOW_HOURS = 72
 NEIGHBOURS = 20
 # A pair needs this probability to propose a join. All pairs of the joined group are then checked.
-JOIN = 0.75
+JOIN = 0.8
 AVERAGE = 0.7
 FLOOR = 0.15
 # The first stage sees the titles separately. It is cheap enough for every candidate.
@@ -24,6 +27,8 @@ FEATURES = ("adjusted", "cosine", "containment", "words", "numbers", "other_numb
 # The second stage judges what the first one did not rule out, with a model that reads both titles together.
 DETAILS = ("margin", "shared_rarity", "editorial", "other_amounts", "outlook", "market", "session", "money", "money_diff",
            "dice", "quoted", "percent", "percent_diff", "support", "common", "reranker")
+# What the descriptions say, from the word hashes of `words_of`. Unknown for articles without a description.
+CONTENT = ("text_cosine", "text_second", "text_fourth", "text_covers", "text_covers_both", "text_figures")
 SECOND_LOOK = 0.1
 # A third report that resembles both titles at least this much supports the pair.
 SUPPORT = 0.2
@@ -34,7 +39,15 @@ STRONG = 0.9
 # and a visit to a show flat or a product test quotes the announcement without being a report of it.
 SAME_WORDS = 0.5
 SAME_WORDS_VALUE = 0.8
+# A pair that the last build linked stays linked down to this probability, see `remembered`.
+KEEP = 0.65
+KEPT_VALUE = 0.8
+# Two captions with this many of 24 phrases in common describe one photo call.
+SAME_CAPTION = 12
+CAPTION_HOURS = 3
+CLOSING_VALUE = 0.95
 _VISIT = re.compile(r"가보니|가봤|써보니|써봤|타보니|타봤|\[(?:현장|르포|체험|리뷰|집스포)[^\]]*\]")
+_TAG = re.compile(r"\[([^\]]+)\]")
 _WORD = re.compile(r"[가-힣]{2,}|[a-z][a-z0-9.\-]+")
 # Amounts with their unit, so that 5,300선 and 5,400선 differ but 3곳 and 5% do not.
 _AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(%|억|만명|만원|만|명|원|선|가구|개국|개|대|일|달러|배|곳|층|호|년|월|분기|단계|위|회|건|종|차)")
@@ -67,6 +80,42 @@ def sketch(content):
     hashes = {hashlib.blake2s(text[i:i+12].encode(), digest_size=6).hexdigest()
               for i in range(len(text)-11)}
     return sorted(hashes)[:24]
+
+
+TEXT_LETTERS = 260
+# Fewer articles with a description say too little about which words are rare.
+TEXT_ROWS = 300
+_PARTICLE = re.compile("(?:에서|으로|까지|부터|에게|이라고|라고|했다|한다|하는|이다|은|는|이|가|을|를|의|에|로|와|과|도|만)$")
+
+
+def plain_words(text):
+    """Words without particles, cut to four letters, and figures without digit grouping."""
+    found = set()
+    for word in re.findall(r"[가-힣]{2,}|[a-z][a-z0-9.\-]+|\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())):
+        if "가" <= word[0] <= "힣":
+            stem = _PARTICLE.sub("", word)
+            word = (stem if len(stem) >= 2 else word)[:4]
+        found.add(word)
+    return found
+
+
+def word_hash(word):
+    """Four characters. A leading `#` marks a figure of three digits or more that is not a year."""
+    figure = re.fullmatch(r"\d+(?:\.\d+)?", word) and len(word.replace(".", "")) >= 3 and not re.fullmatch(r"20[12]\d", word)
+    mark = urlsafe_b64encode(hashlib.blake2s(word.encode(), digest_size=3).digest()).decode()
+    return "#" + mark[1:] if figure else mark
+
+
+def words_of(text):
+    """The words of a description as sorted hashes in one string. The text cannot be read back from it."""
+    text = re.sub(r"\s+", " ", text).strip()[:TEXT_LETTERS]
+    return "".join(sorted(map(word_hash, plain_words(text)))) if len(text) >= 40 else ""
+
+
+def content_words(row):
+    """Only news has this field. Blogs often report in another language, where a missing overlap means nothing."""
+    packed = row.get("contentWords", "")
+    return {packed[i:i + 4] for i in range(0, len(packed), 4)}
 
 
 def session(title, hour):
@@ -115,7 +164,7 @@ def wording(a, b):
 class Archive:
     """Word rarity and crowding depend on all titles, so they are computed once per build."""
 
-    def __init__(self, rows, times, vec):
+    def __init__(self, rows, times, vec, owner=None):
         import numpy as np
         if __package__:
             from .events import normalize
@@ -142,9 +191,18 @@ class Archive:
         self.outlook = [bool(_OUTLOOK.search(row["title"])) for row in rows]
         self.market = [bool(_MARKET_REPORT.search(row["title"])) for row in rows]
         self.session = [session(row["title"], hour) for row, hour in zip(rows, times)]
+        self.content = [content_words(row) for row in rows]
+        described = [group for group in self.content if group]
+        found = Counter(w for group in described for w in group)
+        # From 0 for a word in every description to 1 for a word in one of them, whatever their number is.
+        self.rare = {w: max(0.0, 1 - math.log(1 + n) / math.log(1 + len(described))) for w, n in found.items()}
+        if len(described) < TEXT_ROWS:
+            self.content = [set()] * len(rows)
         self.crowd = np.empty(len(rows))
         self.nearby = np.zeros(len(rows))
         self.near = {}
+        # An article is no neighbour of its own former headline.
+        owner = np.arange(len(rows)) if owner is None else np.asarray(owner)
         for start in range(0, len(rows), 512):
             block = self.vectors[start:start+512] @ self.vectors.T
             apart = np.abs(self.times[start:start+512, None] - self.times[None])
@@ -154,7 +212,7 @@ class Archive:
             self.crowd[start:start+512] = np.sort(distant, axis=1)[:, -k:].mean(axis=1)
             block[apart > WINDOW_HOURS] = -1
             for offset, scores in enumerate(block):
-                scores[start + offset] = -1
+                scores[owner == owner[start + offset]] = -1
                 best = np.argsort(-scores, kind="stable")[:NEIGHBOURS]
                 best = [int(j) for j in best if scores[j] > 0]
                 self.near[start + offset] = best
@@ -197,6 +255,25 @@ class Archive:
                 *wording(self.rows[i]["title"], self.rows[j]["title"]))
 
 
+    def texts(self, i, j):
+        """What the two descriptions share, and how much of each title the other description says."""
+        a, b = self.content[i], self.content[j]
+        if not a or not b:
+            return (math.nan,) * len(CONTENT)
+
+        def weight(w):
+            return self.rare.get(w, 1.0)
+        shared = sorted((weight(w) for w in a & b), reverse=True)
+        size = math.sqrt(sum(weight(w) ** 2 for w in sorted(a)) * sum(weight(w) ** 2 for w in sorted(b)))
+        covers = []
+        for row, other in ((self.rows[i], b), (self.rows[j], a)):
+            words = sorted(set(map(word_hash, plain_words(row["title"]))))
+            covers.append(sum(weight(w) for w in words if w in other) / max(1e-9, sum(map(weight, words))))
+        return (sum(w * w for w in shared) / max(1e-9, size), shared[1] if len(shared) > 1 else 0.0,
+                shared[3] if len(shared) > 3 else 0.0, max(covers), min(covers),
+                float(min(3, sum(w[0] == "#" for w in a & b))))
+
+
 def supporters(pairs, values):
     """Return a function that says how well third reports connect two articles.
 
@@ -220,10 +297,13 @@ def probabilities(model, table):
     total = np.full(len(table), model["base"])
     for tree in model["trees"]:
         node = np.zeros(len(table), dtype=int)
-        feature, threshold, left, right, value = (np.array(column) for column in zip(*tree))
+        # Nodes that may meet a missing value have a sixth entry: 1 when it goes to the left.
+        feature, threshold, left, right, value, absent = (
+            np.array(column) for column in zip(*((*node, 0)[:6] for node in tree)))
         for _ in range(model["depth"]):
             inner = feature[node] >= 0
-            smaller = table[np.arange(len(table)), np.maximum(feature[node], 0)] <= threshold[node]
+            seen = table[np.arange(len(table)), np.maximum(feature[node], 0)]
+            smaller = np.where(np.isnan(seen), absent[node] == 1, seen <= threshold[node])
             node = np.where(inner, np.where(smaller, left[node], right[node]), node)
         total += value[node]
     return 1 / (1 + np.exp(-total))
@@ -255,13 +335,62 @@ def evidence_pairs(rows, times):
     return found
 
 
+def captions(rows, times, phrases):
+    """Pairs of photos from one photo call: one publisher sends several with nearly the same caption."""
+    return {(i, j) for (i, j), n in phrases.items()
+            if n >= SAME_CAPTION and times[i] - times[j] <= CAPTION_HOURS and set(rows[i]["sourceIds"]) & set(rows[j]["sourceIds"])
+            and all(PHOTO.search(rows[k]["title"]) for k in (i, j))}
+
+
+def version():
+    """Names the model and the rules. A change of either forgets what earlier builds linked."""
+    folder = Path(__file__).parent
+    text = b"".join((folder / name).read_bytes().replace(b"\r\n", b"\n") for name in
+                    ("pair-model.json", "pair_model.py", "stories.py", "events.py", "precision.py", "market_close.py"))
+    return hashlib.sha256(text).hexdigest()[:8]
+
+
+def remembered(rows):
+    """Pairs (newer, older) that the last build with these rules put into one story.
+
+    New and expired articles move every probability a little. Without a memory, pairs near the limit are joined and
+    separated again from build to build. The memory only lowers the limit from JOIN to KEEP. It cannot hold a pair
+    against a rule or against clear evidence, and it ends with every change of the model or a rule.
+    """
+    current, members = version(), defaultdict(list)
+    for i, row in enumerate(rows):
+        made, _, story = row.get("grouped", "").partition(":")
+        if story and made == current:
+            members[story].append(i)
+    return {(b, a) for group in members.values() for n, b in enumerate(group) for a in group[:n]}
+
+
+def with_former(rows, times):
+    """Add a row for the former headline of every article that got a new one. Returns the rows, times and owners.
+
+    Publishers rewrite headlines within hours. What the first one said about the event stays true.
+    """
+    former = [i for i, row in enumerate(rows) if row.get("formerTitle")]
+    return ([*rows, *(dict(rows[i], title=rows[i]["formerTitle"]) for i in former)],
+            [*times, *(times[i] for i in former)], [*range(len(rows)), *former])
+
+
 def pair_key(a, b):
     return tuple(sorted((a["title"], b["title"])))
 
 
-def first_stage(rows, vec, times, shared=()):
+def candidates(rows, vec, times):
+    """Everything both stages need. `wanted` in rerank.py must see the same pairs as score_pairs."""
+    phrases = evidence_pairs(rows, times)
+    copied = {pair for pair, n in phrases.items() if n >= 6}
+    kept = remembered(rows)
+    rows, times, owner = with_former(rows, times)
+    return (rows, owner, phrases, copied, kept, *first_stage(rows, vec, times, copied | kept, owner))
+
+
+def first_stage(rows, vec, times, shared=(), owner=None):
     """Return the archive, the candidates, their features and first probabilities."""
-    archive = Archive(rows, times, vec)
+    archive = Archive(rows, times, vec, owner)
     pairs = sorted({(max(i, j), min(i, j)) for i, near in archive.near.items() for j in near} | set(shared))
     table = [archive.features(i, j) for i, j in pairs]
     return archive, pairs, table, probabilities(json.loads(MODEL.read_bytes())["first"], table)
@@ -273,14 +402,13 @@ def score_pairs(rows, vec, times, scores=None, blogs=frozenset()):
     `scores` maps pair_key to the reranker score. When some are missing the first stage decides alone.
     `blogs` names the sources that are not news publishers.
     """
-    phrases = evidence_pairs(rows, times)
-    shared = {pair: n for pair, n in phrases.items() if n >= 6}
     if len(rows) < 2 or len(vec) < len(rows):
         # Without vectors only copied text is convincing.
         words = [tokens(row["title"]) for row in rows]
-        return None, {(i, j): (1.0, True) for i, j in shared
-                      if len(words[i] & words[j]) > .14 * len(words[i] | words[j])}
-    archive, pairs, table, values = first_stage(rows, vec, times, shared)
+        return None, {(i, j): (1.0, True) for (i, j), n in evidence_pairs(rows, times).items()
+                      if n >= 6 and len(words[i] & words[j]) > .14 * len(words[i] | words[j])}
+    count = len(rows)
+    rows, owner, phrases, shared, kept, archive, pairs, table, values = candidates(rows, vec, times)
     if scores is None:
         scores = load_scores()
     unsure = [n for n, p in enumerate(values) if p >= SECOND_LOOK]
@@ -288,19 +416,33 @@ def score_pairs(rows, vec, times, scores=None, blogs=frozenset()):
     if unsure and None not in found:
         support = supporters(pairs, values)
         second = probabilities(json.loads(MODEL.read_bytes())["second"], [
-            (*table[n], *archive.details(*pairs[n]), *support(*pairs[n]), score) for n, score in zip(unsure, found)])
+            (*table[n], *archive.details(*pairs[n]), *support(*pairs[n]), score, *archive.texts(*pairs[n]))
+            for n, score in zip(unsure, found)])
         for n, p in zip(unsure, second):
             values[n] = p
     elif unsure:
         # A partial set would group the same titles differently from one run to the next.
         print(f"::warning::Using the first stage alone: {found.count(None)} of {len(unsure)} pairs have no reranker score")
-    for n, pair in enumerate(pairs):
-        if SAME_WORDS <= values[n] < SAME_WORDS_VALUE and pair in phrases:
+    best = {}
+    for (i, j), p in zip(pairs, values):
+        # The better of the present and the former headline speaks for the article.
+        pair = max(owner[i], owner[j]), min(owner[i], owner[j])
+        if pair[0] != pair[1]:
+            best[pair] = max(best.get(pair, 0.0), float(p))
+    for pair in best.keys() & phrases.keys():
+        if SAME_WORDS <= best[pair] < SAME_WORDS_VALUE:
             left, right = (rows[k] for k in pair)
-            if not blogs & {*left["sourceIds"], *right["sourceIds"]} and (
+            # The parts of one series open with the same introduction.
+            column = {t for t in _TAG.findall(left["title"]) if len(t) > 4} & set(_TAG.findall(right["title"]))
+            if not column and not blogs & {*left["sourceIds"], *right["sourceIds"]} and (
                     bool(_VISIT.search(left["title"])) == bool(_VISIT.search(right["title"]))):
-                values[n] = SAME_WORDS_VALUE
-    return archive, {pair: (float(p), pair in shared and p >= .3) for pair, p in zip(pairs, values)}
+                best[pair] = SAME_WORDS_VALUE
+    for pair in captions(rows[:count], times, phrases):
+        best[pair] = max(best.get(pair, 0.0), CLOSING_VALUE)
+    for pair in kept & best.keys():
+        if KEEP <= best[pair] < KEPT_VALUE:
+            best[pair] = KEPT_VALUE
+    return archive, {pair: (p, pair in shared and p >= .3) for pair, p in sorted(best.items())}
 
 
 def apply_model(rows, vec, times, signatures, sources, group, trace=None):
@@ -309,6 +451,10 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
     titles = [row["title"] for row in rows]
     model = json.loads(MODEL.read_bytes())["first"]
     archive, scored = score_pairs(rows, vec, times, blogs=controls)
+    news = {s["id"] for s in sources} - controls
+    # Events with a name of their own: a market close or a photo call. The rules for look-alikes do not apply to them.
+    named = closing(rows, news) | captions(rows, times, evidence_pairs(rows, times)) if archive else set()
+    scored.update((pair, (CLOSING_VALUE, False)) for pair in named)
     known = {pair: p for pair, (p, _) in scored.items()}
 
     def refuse(left, right, copied):
@@ -321,6 +467,8 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
             return "signature"
         cross = [(max(u, v), min(u, v)) for u in left for v in right]
         for u, v in cross:
+            if (u, v) in named:
+                continue
             # Different openings only lower the probability. 오픈AI and OpenAI are one company.
             if conflicts(titles[u], titles[v], subject=False):
                 return "conflict"
@@ -344,8 +492,12 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
         return ""
 
     joins = 0
-    links = sorted(((-p, i, j, copied) for (i, j), (p, copied) in scored.items() if p >= JOIN or copied))
-    for _, i, j, copied in links:
+    # Named events first, before one of their reports can join something else. Then the stories of the last build,
+    # so that a new article has to fit the whole story and cannot take one report out of it.
+    kept = remembered(rows) if archive else set()
+    links = sorted(((i, j) not in named, (i, j) not in kept, -p, i, j, copied) for (i, j), (p, copied) in scored.items()
+                   if p >= JOIN or copied)
+    for *_, i, j, copied in links:
         left, right = group[i], group[j]
         if left is right:
             continue

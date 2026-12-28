@@ -64,7 +64,7 @@ def encode(articles, cache_name="vectors.npz"):
     ROOT.mkdir(parents=True, exist_ok=True)
     cache = ROOT / cache_name
     known = load(cache)
-    keys = {key(a["title"]): a["title"] for a in articles}
+    keys = {key(title): title for a in articles for title in (a["title"], a.get("formerTitle")) if title}
     pending = sorted(keys.keys() - known.keys())
     if pending:
         tokenizer = Tokenizer.from_file(asset("tokenizer.json"))

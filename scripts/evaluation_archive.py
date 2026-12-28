@@ -6,10 +6,17 @@ collection, but of each only the id, title, times, sources and the fingerprints 
 It holds no description and no text.
 
   python scripts/evaluation_archive.py pack <articles.json> <sample.csv> [collection commit]
-  python scripts/evaluation_archive.py check <sample.csv>            group the archive again and compare the predictions
+  python scripts/evaluation_archive.py check <sample.csv> [column] [--compare]
+                                       group the archive with the present code. The recorded predictions must come out.
+                                       --compare allows another model or rule and lists what it changes
+  python scripts/evaluation_archive.py reproduce <sample.csv> [column]
+                                       the same with the scripts and the model of the recorded commit
   python scripts/evaluation_archive.py groups <articles.json> <out.json> [scripts folder of another revision]
   python scripts/evaluation_archive.py draw <articles.json> <frozen at> <before.json> <after.json> <folder> [seed]
   python scripts/evaluation_archive.py label <folder> <sample.csv>   join the labels in <folder>/labels.txt
+
+Exit codes of check and reproduce: 0 as recorded, 2 wrong call, 3 damaged or missing input, 4 another model or rule
+than the recorded one, 5 the recorded detector gave other predictions. 1 is any other failure.
 
 `frozen at` is the time of the public commit of the last change to a rule, limit or model. Only articles first
 collected after it count. If anything is changed after the result was seen, the sample becomes development data and
@@ -19,17 +26,20 @@ from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+import io
 import json
 import lzma
 import os
 from pathlib import Path
 import random
 import re
+import subprocess
 import sys
+import tarfile
 
 FOLDER = Path("reports/archives")
 VERSIONS = Path("reports/evaluations.json")
-COLUMNS = ("id", "title", "publishedAt", "firstSeenAt", "sourceIds", "marks")
+COLUMNS = ("id", "title", "publishedAt", "firstSeenAt", "sourceIds", "marks", "contentWords", "formerTitle", "grouped")
 # How many pairs to label from each stratum. What both versions link or only one links decides precision.
 QUOTAS = {"both": 130, "old only": 70, "new only": 90, "p>=0.5": 60, "p 0.2-0.5": 60, "p 0.1-0.2": 40, "p 0.05-0.1": 30,
           "p<0.05": 30, "outside, shared words": 40, "outside, similar titles": 40, "outside, other": 40}
@@ -61,13 +71,14 @@ def reduce(data):
     common = {m for m, n in Counter(m for group in marks for m in set(group)).items() if n > 1}
     return dict(generatedAt=data["generatedAt"], columns=COLUMNS,
                 sources=[[s["id"], s.get("type")] for s in data["sources"]],
-                rows=[[a["id"], a["title"], a["publishedAt"], seen(a), a["sourceIds"], [m for m in group if m in common]]
+                rows=[[a["id"], a["title"], a["publishedAt"], seen(a), a["sourceIds"], [m for m in group if m in common],
+                       a.get("contentWords", ""), a.get("formerTitle", ""), a.get("grouped", "")]
                       for a, group in zip(rows, marks)])
 
 
 def restore(small):
-    articles = [dict(zip(("id", "title", "publishedAt", "firstSeenAt", "sourceIds", "contentSketch"), row), summary="", url="", topics=[])
-                for row in small["rows"]]
+    names = ["contentSketch" if name == "marks" else name for name in small["columns"]]
+    articles = [dict(zip(names, row), summary="", url="", topics=[]) for row in small["rows"]]
     return dict(generatedAt=small["generatedAt"], sources=[dict(id=i, **({"type": kind} if kind else {})) for i, kind in small["sources"]],
                 articles=articles)
 
@@ -85,6 +96,11 @@ def read(path):
     return restore(json.loads(raw)), sha256(raw).hexdigest()
 
 
+def headlines(rows):
+    """As in events.py, which an older revision may not have."""
+    return [row["title"] for row in rows] + [row["formerTitle"] for row in rows if row.get("formerTitle")]
+
+
 def prepare(rows):
     """Vectors and reranker scores for these rows, from the caches or computed now. Returns their digests."""
     import numpy as np
@@ -97,12 +113,12 @@ def prepare(rows):
     for path in sorted(embed.ROOT.glob("*.npz")):
         if not path.name.startswith("rerank"):
             lookup.update(embed.load(path))
-    missing = [row for row in rows if embed.key(row["title"]) not in lookup]
+    missing = [dict(title=title) for title in headlines(rows) if embed.key(title) not in lookup]
     if missing:
         embed.encode(missing, "evaluation.npz")
         lookup.update(embed.load(embed.ROOT / "evaluation.npz"))
-    vectors = {i: lookup[embed.key(row["title"])] for i, row in enumerate(rows)}
-    events.vectors = lambda found: {i: lookup[embed.key(row["title"])] for i, row in enumerate(found)}
+    events.vectors = lambda found: {i: lookup[embed.key(title)] for i, title in enumerate(headlines(found))}
+    vectors = events.vectors(rows)
     scores = rerank.load()
     for path in sorted(embed.ROOT.glob("rerank-*.npz")):
         scores.update(rerank.load(path))
@@ -114,7 +130,7 @@ def prepare(rows):
         np.savez(embed.ROOT / f"rerank-{sha256(''.join(keys).encode()).hexdigest()[:8]}.npz", keys=np.array(keys),
                  scores=np.array([fresh[k] for k in keys]))
     pair_model.load_scores = lambda: scores
-    marks = sorted({embed.key(row["title"]) for row in rows})
+    marks = sorted(set(map(embed.key, headlines(rows))))
     return dict(vectors=sha256(b"".join(lookup[k].tobytes() for k in marks)).hexdigest()[:12],
                 scores=sha256("".join(f"{k}{dict.get(scores, k):.3f}" for k in sorted(map(rerank.digest, pairs))).encode()).hexdigest()[:12])
 
@@ -207,7 +223,12 @@ def used_ids():
             reader = csv.DictReader(file)
             if {"left", "right"} <= set(reader.fieldnames or ()):
                 found.update(row[k] for row in reader for k in ("left", "right"))
-    rounds = json.loads(Path("reports/weekly-rounds.json").read_bytes())["blind"]
+    if __package__:
+        from .quality_history import known
+    else:
+        from quality_history import known
+    # The branch is ahead of the copy on `main` by the weeks since its last refresh.
+    rounds = known()["blind"]
     return found | {i for batch in rounds for pair in batch["pairs"] for i in pair["ids"]}
 
 
@@ -284,20 +305,124 @@ def pack(source, sample, commit="-"):
     print(name, (FOLDER / name).stat().st_size, "bytes", len(small["rows"]), "rows")
 
 
-def check(sample, column="after"):
-    """Group the stored collection again. The prediction of the recorded version must come out."""
-    known = json.loads(VERSIONS.read_text(encoding="utf8"))[Path(sample).name]
-    data, digest = read(FOLDER / known["archive"]["file"])
-    if digest != known["archive"]["sha256"]:
-        raise SystemExit("The archive is not the recorded one")
-    groups, digests = group(data)
-    with open(sample, encoding="utf8", newline="") as file:
-        rows = list(csv.DictReader(file))
-    changed = [r for r in rows if (groups[r["left"]] == groups[r["right"]]) != (r[column] == "1")]
-    print(f"{Path(sample).name}: {len(rows) - len(changed)}/{len(rows)} pairs as recorded in `{column}`, all {len(rows)} could be repeated, {digests}")
+# Exit codes of `check` and `reproduce`. 1 is left to unexpected errors and 2 to a wrong call.
+DAMAGED, OTHER_MODEL, OTHER_PREDICTIONS = 3, 4, 5
+# What decides the groups, besides the stored collection.
+DETECTOR = ("pair-model.json", "pair_model.py", "stories.py", "events.py", "precision.py", "market_close.py", "embed.py", "rerank.py")
+
+
+class Mismatch(SystemExit):
+    """Ends the program with one of the codes above. The reason goes to the log."""
+
+    def __init__(self, code, reason):
+        print(f"::error::{reason}")
+        super().__init__(code)
+        self.reason = reason
+
+
+def parts(folder=None, commit=None):
+    """A short checksum of every file that decides the groups, from a folder or a commit."""
+    found = {}
+    for name in DETECTOR:
+        if commit:
+            shown = subprocess.run(["git", "show", f"{commit}:scripts/{name}"], capture_output=True)
+            raw = None if shown.returncode else shown.stdout
+        else:
+            path = Path(folder or Path(__file__).parent) / name
+            raw = path.read_bytes() if path.exists() else None
+        if raw is not None:
+            found[name] = sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:12]
+    return found
+
+
+def source(known, column):
+    """The commit to read the detector from. Pull requests are squashed, so the commit that was frozen may exist on no
+    branch. `main` then names a commit there whose detector files are the same."""
+    detector = known["detectors"][column]
+    return detector.get("main") or detector["commit"]
+
+
+def intact(sample):
+    """The record, the pairs and the stored collection of a sample, or DAMAGED when any of them is not the recorded one."""
+    if __package__:
+        from .evaluate_sample import checksum
+    else:
+        from evaluate_sample import checksum
+    name = Path(sample).name
+    try:
+        known = json.loads(VERSIONS.read_text(encoding="utf8"))[name]
+        file, wanted = known["archive"]["file"], known["archive"]["sha256"]
+        if checksum(sample) != known["sha256"]:
+            raise ValueError("the labels are not the recorded ones")
+        data, digest = read(FOLDER / file)
+        if digest != wanted:
+            raise ValueError("the archive is not the recorded one")
+        with open(sample, encoding="utf8", newline="") as text:
+            rows = list(csv.DictReader(text))
+        if missing := {r[k] for r in rows for k in ("left", "right")} - {a["id"] for a in data["articles"]}:
+            raise ValueError(f"{len(missing)} articles are not in the archive")
+    except (OSError, EOFError, ValueError, KeyError, TypeError, lzma.LZMAError) as exc:
+        raise Mismatch(DAMAGED, f"Damaged input of {name}: {type(exc).__name__} {exc}") from exc
+    return known, rows, data
+
+
+def differences(rows, groups, column):
+    return [r for r in rows if (groups[r["left"]] == groups[r["right"]]) != (r[column] == "1")]
+
+
+def report(sample, rows, changed, column, digests):
+    print(f"{Path(sample).name}: {len(rows) - len(changed)}/{len(rows)} pairs as recorded in `{column}`, {digests}")
     for r in changed:
         print("  now", "linked" if r[column] == "0" else "apart ", "label", r["same"], r["left_title"][:60], "|", r["right_title"][:60])
+
+
+def check(sample, column="after", compare=False):
+    """Group the stored collection with the present code. The recorded predictions must come out.
+
+    Another model or rule than the recorded one is refused, because equal results would then prove nothing about the
+    record. With `compare` it is the purpose: the changed pairs are listed and are no error.
+    """
+    known, rows, data = intact(sample)
+    recorded = parts(commit=source(known, column))
+    if not recorded:
+        raise Mismatch(DAMAGED, f"The recorded commit {source(known, column)} is not in this repository")
+    present = parts()
+    other = sorted(n for n in recorded.keys() | present.keys() if recorded.get(n) != present.get(n))
+    if other and not compare:
+        raise Mismatch(OTHER_MODEL, f"{Path(sample).name} was made by another detector ({', '.join(other)} changed). "
+                                    "Use `reproduce` for the recorded one or `check --compare` to see the effect of the change")
+    groups, digests = group(data)
+    changed = differences(rows, groups, column)
+    report(sample, rows, changed, column, digests)
+    if compare:
+        print("Changed since the record:", ", ".join(other) or "nothing")
+    elif changed:
+        raise Mismatch(OTHER_PREDICTIONS, f"{len(changed)} predictions of {Path(sample).name} differ although the detector is the recorded one")
     return groups, changed
+
+
+def reproduce(sample, column="after"):
+    """Group the stored collection with the scripts and the model of the recorded commit."""
+    known, rows, _ = intact(sample)
+    commit = source(known, column)
+    folder = Path(".local/reproduce") / commit
+    packed = subprocess.run(["git", "archive", "--format=tar", commit, "scripts"], capture_output=True)
+    if packed.returncode:
+        raise Mismatch(DAMAGED, f"The recorded commit {commit} is not in this repository")
+    folder.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(packed.stdout)) as archive:
+        archive.extractall(folder, filter="data")
+    if parts(folder / "scripts") != parts(commit=commit):
+        raise Mismatch(OTHER_MODEL, f"The extracted scripts are not those of {commit}")
+    # A process of its own, because both revisions use the same module names.
+    done = subprocess.run([sys.executable, __file__, "groups", str(FOLDER / known["archive"]["file"]), str(folder / "groups.json"),
+                           str(folder / "scripts")], stdout=subprocess.PIPE, text=True, encoding="utf8")
+    if done.returncode:
+        raise SystemExit(done.returncode)
+    changed = differences(rows, json.loads((folder / "groups.json").read_bytes()), column)
+    report(sample, rows, changed, column, done.stdout.strip())
+    if changed:
+        raise Mismatch(OTHER_PREDICTIONS, f"{len(changed)} predictions of {Path(sample).name} do not come out of commit {commit}")
 
 
 if __name__ == "__main__":
@@ -317,7 +442,13 @@ if __name__ == "__main__":
         label(*args)
     elif command == "pack" and len(args) in (2, 3):
         pack(*args)
-    elif command == "check" and len(args) in (1, 2):
-        check(*args)
+    elif command == "check" and set(args) & {"--compare"} and len(args) in (2, 3):
+        check(*(a for a in args if a != "--compare"), compare=True)
+    elif command == "check" and len([a for a in args if a != "--strict"]) in (1, 2):
+        # --strict is what happens anyway.
+        check(*(a for a in args if a != "--strict"))
+    elif command == "reproduce" and len(args) in (1, 2):
+        reproduce(*args)
     else:
-        raise SystemExit(__doc__)
+        print(__doc__, file=sys.stderr)
+        raise SystemExit(2)
