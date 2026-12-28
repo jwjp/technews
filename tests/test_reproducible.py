@@ -154,6 +154,16 @@ class EvaluationTests(unittest.TestCase):
         seen = {article for name in ("pair-training", "independent-2026-12", "independent-2026-12b",
                                      "independent-2026-12c", "joint-boundary") for pair in pairs(name) for article in pair}
         self.assertFalse({article for pair in release for article in pair} & seen)
+        fresh = {article for pair in pairs("independent-2026-12-28") for article in pair}
+        self.assertFalse(fresh & (seen | {article for pair in release for article in pair}))
+
+    def test_different_events_do_not_hang_together(self):
+        from scripts.evaluate_sample import by_event, events
+        rows = [dict(left=a, right=b, same=same, stratum="s", new=new) for a, b, same, new in (
+            ("a1", "a2", "1", "1"), ("a2", "a3", "1", "0"), ("a3", "b1", "0", "0"), ("b1", "b2", "1", "1"), ("b2", "c1", "0", "1"))]
+        self.assertEqual(events(rows), [("a1", "a1"), ("a1", "a1"), ("a1", "b1"), ("b1", "b1"), ("b1", "c1")])
+        self.assertEqual(by_event(rows, {"s": 5}, "new"), dict(
+            events=2, recall=.75, whole=1, missed=0, articles=5, found=4, linked=5, wrong=2))
 
     def test_scores_are_repeatable(self):
         from scripts.evaluate_sample import evaluate
@@ -169,7 +179,6 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(json.dumps(first), json.dumps(again))
         self.assertGreaterEqual(first["detectors"]["after"]["precision"], .98)
         self.assertGreater(first["detectors"]["after"]["recall"], first["detectors"]["before"]["recall"])
-
 
     def test_reports_show_what_the_files_give(self):
         from scripts import evaluate_sample

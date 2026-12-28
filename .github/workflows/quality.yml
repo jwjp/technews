@@ -55,7 +55,7 @@ jobs:
           {
             echo "## 저장된 독립 평가"
             echo "모델을 고정한 뒤 한 번 평가한 결과입니다. 이번 주에 새로 잰 값이 아닙니다."
-            python scripts/evaluate_sample.py reports/independent-release.csv
+            python scripts/evaluate_sample.py reports/independent-2026-12-28.csv
           } >> "$GITHUB_STEP_SUMMARY"
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data

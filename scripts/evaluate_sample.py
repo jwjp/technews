@@ -48,7 +48,11 @@ def detectors(rows):
 
 
 def events(rows):
-    """Pairs that share an article depend on each other, so they are resampled together."""
+    """Name the events of both articles of each pair. Only pairs labeled the same join two articles.
+
+    Joining every drawn pair would chain unrelated events through pairs of different events. One sample of
+    310 pairs then fell into 44 groups and its intervals came out far too narrow.
+    """
     parent = {}
 
     def find(x):
@@ -57,9 +61,10 @@ def events(rows):
             x = parent[x]
         return x
     for row in rows:
-        low, high = sorted((find(row["left"]), find(row["right"])))
-        parent[high] = low
-    return [find(row["left"]) for row in rows]
+        if row["same"] == "1":
+            low, high = sorted((find(row["left"]), find(row["right"])))
+            parent[high] = low
+    return [(find(row["left"]), find(row["right"])) for row in rows]
 
 
 def score(rows, pools, name, deferred=None):
@@ -80,32 +85,56 @@ def score(rows, pools, name, deferred=None):
     return ratio(tp, tp + fp), ratio(tp, tp + fn), ratio(2 * tp, 2 * tp + fp + fn)
 
 
+def by_event(rows, pools, name):
+    """Give every event, and every article, one vote, so that a story with twenty reports does not decide the result."""
+    drawn = Counter(row["stratum"] for row in rows if row["same"] in {"0", "1"})
+    share, reports, wrong = defaultdict(lambda: [0, 0]), {}, defaultdict(bool)
+    for row, (event, _) in zip(rows, events(rows)):
+        if row["same"] == "1":
+            weight = pools[row["stratum"]] / drawn[row["stratum"]]
+            share[event][0] += weight * (row[name] == "1")
+            share[event][1] += weight
+            for side in ("left", "right"):
+                reports[row[side]] = reports.get(row[side], False) or row[name] == "1"
+        if row["same"] in {"0", "1"} and row[name] == "1":
+            for side in ("left", "right"):
+                wrong[row[side]] |= row["same"] == "0"
+    found = [hit / total for hit, total in share.values()]
+    return dict(events=len(found), recall=sum(found) / len(found) if found else math.nan, whole=sum(f == 1 for f in found),
+                missed=sum(f == 0 for f in found), articles=len(reports), found=sum(reports.values()),
+                linked=len(wrong), wrong=sum(wrong.values()))
+
+
 def interval(values):
     values = sorted(v for v in values if not math.isnan(v))
     return (values[int(.025 * (len(values) - 1))], values[round(.975 * (len(values) - 1))]) if values else (math.nan,) * 2
 
 
 def bootstrap(rows, pools, names, rounds=ROUNDS, seed=SEED):
-    """Bayesian bootstrap over events. Strata keep their pool sizes. Detectors share the draws, so they compare."""
+    """Bayesian bootstrap over events. Detectors share the draws, so they compare.
+
+    The number of pairs in a stratum varies with the events. Were it fixed, a stratum such as "only the new
+    model linked it" would look certain, although another week would have other events in it.
+
+    A pair inside one event has the weight of the event, a pair of two events the product of both weights.
+    """
     import numpy as np
     rng = random.Random(seed)
     group = events(rows)
-    order = {key: n for n, key in enumerate(sorted(set(group)))}
+    order = {key: n for n, key in enumerate(sorted({key for pair in group for key in pair}))}
     # Python's own generator, whose numbers do not change between versions and computers.
     weight = np.array([rng.expovariate(1) for _ in range(rounds * len(order))]).reshape(rounds, len(order))
+    pair = np.array([weight[:, order[a]] if a == b else weight[:, order[a]] * weight[:, order[b]] for a, b in group]).T
 
     def drawn(keep):
         """The total weight of the kept rows in every draw."""
-        count = np.zeros(len(order))
-        for row, key in zip(rows, group):
-            count[order[key]] += row["same"] in {"0", "1"} and keep(row)
-        return weight @ count
-    mass = {stratum: drawn(lambda row: row["stratum"] == stratum) for stratum in pools}
+        return pair @ np.array([float(row["same"] in {"0", "1"} and keep(row)) for row in rows])
+    mass = Counter(row["stratum"] for row in rows if row["same"] in {"0", "1"})
     draws = {}
     with np.errstate(divide="ignore", invalid="ignore"):
         for name in names:
             tp, fp, fn = (sum(pools[s] * drawn(lambda row: (row["stratum"], row["same"], row[name]) == (s, *cell)) / mass[s]
-                              for s in pools if mass[s].any()) for cell in (("1", "1"), ("0", "1"), ("1", "0")))
+                              for s in pools if mass[s]) for cell in (("1", "1"), ("0", "1"), ("1", "0")))
             draws[name] = np.array([tp / (tp + fp), tp / (tp + fn), 2 * tp / (2 * tp + fp + fn)]).T.tolist()
     return draws
 
@@ -176,7 +205,8 @@ def evaluate(path, rounds=ROUNDS):
     draws = bootstrap(rows, pools, names, rounds)
     decided = sum(row["same"] in {"0", "1"} for row in rows)
     result = dict(file=str(path), pairs=len(rows), decided=decided, deferred=1 - decided / len(rows),
-                  events=len(set(events(rows))), strata={}, detectors={})
+                  events=len({a for row, (a, _) in zip(rows, events(rows)) if row["same"] == "1"}),
+                  articles=len({row[side] for row in rows for side in ("left", "right")}), strata={}, detectors={})
     for stratum, pool in pools.items():
         group = [row for row in rows if row["stratum"] == stratum]
         result["strata"][stratum] = dict(pool=pool, drawn=len(group), same=sum(r["same"] == "1" for r in group),
@@ -192,7 +222,7 @@ def evaluate(path, rounds=ROUNDS):
             intervals=dict(zip(("precision", "recall", "f1"), map(interval, zip(*draws[name])))),
             linked=dict(right=hits, decided=len(linked), interval=wilson(hits, len(linked)),
                         deferred=sum(r[name] == "1" and r["same"] not in {"0", "1"} for r in rows)),
-            deferred_as_different=worst, deferred_as_same=best)
+            deferred_as_different=worst, deferred_as_same=best, by_event=by_event(rows, pools, name))
     result["unseen"] = unseen(rows, pools, names)
     if len(names) > 1:
         first, last = names[0], names[-1]
@@ -205,7 +235,7 @@ def evaluate(path, rounds=ROUNDS):
 def show(result):
     for line in describe(result["file"]):
         print("-", line)
-    print(f"- {result['pairs']}쌍 (사건 {result['events']}개), 판정 {result['decided']}, 보류 {result['deferred']:.1%}. "
+    print(f"- {result['pairs']}쌍 (기사 {result['articles']}편, 두 편 이상이 다룬 사건 {result['events']}개), 판정 {result['decided']}, 보류 {result['deferred']:.1%}. "
           f"구간은 시드 {SEED}, {ROUNDS:,}회 추출\n")
     print("| 층 | 전체 쌍 | 표본 | 같음 | 다름 | 보류 | 가중치 |\n|---|---:|---:|---:|---:|---:|---:|")
     for name, s in result["strata"].items():
@@ -218,6 +248,12 @@ def show(result):
               f"| {d['recall']:.1%} ({i['recall'][0]:.1%}~{i['recall'][1]:.1%}) | {d['f1']:.1%} "
               f"| {link['right']}/{link['decided']} ({link['interval'][0]:.1%}~{link['interval'][1]:.1%}) "
               f"| {d['deferred_as_different'][0]:.1%} / {d['deferred_as_same'][0]:.1%} |")
+    print("\n사건과 기사에 한 표씩 주면 다음과 같다. 표본에 뽑힌 쌍만 센다.\n")
+    print("| 판정기 | 사건별 재현율의 평균 | 모두 묶은 사건 | 하나도 못 묶은 사건 | 같은 사건의 다른 글과 묶인 기사 | 잘못 묶인 쌍이 있는 기사 |\n|---|---:|---:|---:|---:|---:|")
+    for name, d in result["detectors"].items():
+        e = d["by_event"]
+        print(f"| {name} | {e['recall']:.1%} | {e['whole']}/{e['events']} | {e['missed']}/{e['events']} "
+              f"| {e['found']}/{e['articles']} ({e['found'] / e['articles'] if e['articles'] else 0:.1%}) | {e['wrong']}/{e['linked']} |")
     if "difference" in result:
         d = result["difference"]
         print(f"\n{d['from']} → {d['to']} 차이의 95% 구간: " + ", ".join(
