@@ -15,7 +15,7 @@ jobs:
       github.event.issue.user.login == github.repository_owner &&
       (startsWith(github.event.issue.title, '[구독] ') || startsWith(github.event.issue.title, '[구독 해제] '))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: write
       actions: write
@@ -46,9 +46,11 @@ jobs:
             if git diff --quiet -- sources.json; then exit 0; fi
             git add sources.json
             git commit -m "Update shared RSS subscriptions"
-            if bash scripts/checked_push.sh; then exit 0; fi
+            code=0
+            python scripts/checked_push.py || code=$?
+            if [ "$code" -ne 3 ]; then exit "$code"; fi
+            echo "main moved, attempt $attempt of 5"
             git fetch origin main
-            if [[ $(git rev-parse HEAD^) == $(git rev-parse origin/main) ]]; then exit 1; fi
             git reset --hard origin/main
           done
           exit 1
