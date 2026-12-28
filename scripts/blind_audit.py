@@ -278,7 +278,7 @@ def balance(pairs):
     print("| 기준 | 종류 | 가장 많은 것 |\n|---|---:|---|")
     share("발행일(한국)", lambda p: {korea(t)[:10] for t, _ in p.get("inputs", ())})
     share("요일", lambda p: {"월화수목금토일"[datetime.fromisoformat(korea(t)).weekday()] for t, _ in p.get("inputs", ())})
-    share("찾은 방법", lambda p: [p["band"]])
+    share("찾은 방법", lambda p: [p.get("band", "기록 없음")])
     share("목록", lambda p: {k for side in p.get("sections", [["기록 없음"]]) for k in side})
     share("사이트", lambda p: {urlsplit(u).hostname for u in p.get("urls") or () if u} or {"기록 없음"})
     events = Counter(p["events"][0] for p in same if "events" in p)

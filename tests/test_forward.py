@@ -127,6 +127,16 @@ class RuleTests(unittest.TestCase):
                       "원·달러 환율, 달러 약세에 하락 출발 예상"):
             self.assertIn("환율·채권", article_topics(title, {"type": "economy"}), title)
 
+    def test_the_title_model_cannot_move_a_settled_topic(self):
+        from scripts import topic_model
+        from scripts.classification import reclassify
+        titles = ('네고 물량 vs 배당 역송금 "1330원 중반서 등락" [환율전망]', "[환율마감] 원·달러 사흘째 하락, 반도체 수출발 네고",
+                  '"지슨, 본업 성장에 AI 시험 부정 방지 수혜 기대"-신한', "소 등급판정 전환율 1년 새 5배 상승")
+        articles = [dict(id=t, title=t, sourceIds=["e"]) for t in titles]
+        with patch.object(topic_model, "refine", lambda entries: [["정책"]] * len(entries)):
+            reclassify(articles, [dict(id="e", type="economy")])
+        self.assertEqual([a["topics"] for a in articles], [["환율·채권"], ["환율·채권"], ["주식"], ["정책"]])
+
     def test_price_reports_with_and_without_a_tag(self):
         tagged, plain = "[특징주] 범양건영, 정리매매 첫날 95%대 급락", "범양건영, 정리매매 첫날 95% 폭락"
         self.assertFalse(comparable(tagged, plain))

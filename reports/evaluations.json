@@ -75,9 +75,9 @@
   }
  },
  "independent-2026-12-28.csv": {
-  "sha256": "a8087ef928211da369aba492bae333c4bc42df8296c413775e532a5e0da2a490",
-  "use": "독립 평가. 모델을 고정한 뒤 처음 수집된 기사이며 학습과 기준값 선택에 쓰지 않는다",
-  "articles": "2026-12-27 15:21 UTC 이후 처음 수집된 기사 (2026-12-28 03:20 UTC 수집본까지)",
+  "sha256": "47b6b9b00789e7d6f6947e868d028da240cb1fb572d39f06216dc8815245ed17",
+  "use": "개발에 쓰지 않은 기사로 한 평가. 276편 중 84편은 모델을 고정한 시각 이전에 이미 수집되어 있었다. 결과를 본 뒤 규칙을 고쳤으므로 이제 회귀 확인용이다",
+  "articles": "2026-12-27 15:21 UTC 이후 처음 수집된 기사 (2026-12-28 03:25 UTC 수집본까지)",
   "detectors": {
    "before": {
     "commit": "a68f99a",
@@ -87,6 +87,49 @@
     "commit": "2fb8437",
     "model": "두 단계 모델, 특징과 학습 자료 보강 (PR #25)"
    }
+  },
+  "archive": {
+   "file": "independent-2026-12-28.json.xz",
+   "sha256": "8fade00019050fd071f560bf51b059321d4785e7ec188f8d5925079033e238ce",
+   "rows": 8588,
+   "collectedAt": "2026-12-28T03:25:36Z",
+   "commit": "-",
+   "source": "c627c1224b7d4d8a8c23e1cd464f3d61eb56eea59c12a6fba9ec5fe8936d0ab9"
+  },
+  "frozen": {
+   "commit": "2fb8437",
+   "at": "2026-12-28T00:39:00Z",
+   "public": "2026-12-28T01:29:13Z",
+   "model": "2d56df02"
+  }
+ },
+ "independent-2026-12-28-after.csv": {
+  "sha256": "6c344c03039ecfcfbb20bed695d460ffe4694cb72b4e1f6d66d7ee0e9f890d29",
+  "use": "모델을 고정한 커밋이 공개된 뒤에 처음 수집된 기사만 남긴 부분 표본. 층의 크기도 이 기사들로 다시 셌다",
+  "articles": "2026-12-28 01:29:13 UTC 이후 처음 수집된 기사 (2026-12-28 03:25 UTC 수집본)",
+  "detectors": {
+   "before": {
+    "commit": "a68f99a",
+    "model": "두 단계 모델 (e5 fp32와 gte, PR #23)"
+   },
+   "after": {
+    "commit": "2fb8437",
+    "model": "두 단계 모델, 특징과 학습 자료 보강 (PR #25)"
+   }
+  },
+  "frozen": {
+   "commit": "2fb8437",
+   "at": "2026-12-28T00:39:00Z",
+   "public": "2026-12-28T01:29:13Z",
+   "model": "2d56df02"
+  },
+  "archive": {
+   "file": "independent-2026-12-28.json.xz",
+   "sha256": "8fade00019050fd071f560bf51b059321d4785e7ec188f8d5925079033e238ce",
+   "rows": 8588,
+   "collectedAt": "2026-12-28T03:25:36Z",
+   "commit": "-",
+   "source": "c627c1224b7d4d8a8c23e1cd464f3d61eb56eea59c12a6fba9ec5fe8936d0ab9"
   }
  }
 }

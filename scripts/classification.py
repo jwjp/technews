@@ -29,11 +29,14 @@ _PUBLIC_BODY = re.compile(r"^\W*(?:[가-힣]{2,6}(?:시|도|군|구|부|청|처)
 # A quoted forecast signed with a short broker name, such as "농심, 4분기 호조"-하나, is research on a stock.
 _RESEARCH = re.compile(r"""["”'’]\s*[-–—]\s*(?:하나|신한|한투|한국|NH|KB|키움|대신|유안타|교보|현대차|iM|LS|DB|DS|SK|삼성|미래에셋|메리츠|한화|유진|"""
                        r"""흥국|IBK|BNK|다올|부국|상상인|신영|한양|유화|케이프|리딩|[가-힣A-Za-z]+(?:증권|證))\s*$""")
+# A regular column about the exchange rate, whatever moved it that day.
+_CURRENCY = re.compile(r"\[[^\]]*환율[^\]]*\]")
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
 
 
-def research(title):
-    return bool(_RESEARCH.search(title))
+def settled(title):
+    """The topic of economy headlines whose form decides it. Neither the words nor the title model may change it."""
+    return "주식" if _RESEARCH.search(title) else "환율·채권" if _CURRENCY.search(title) else None
 
 
 def detect(section, text):
@@ -93,8 +96,8 @@ def classify(sources, title, categories="", summary=""):
         return []
     if section == "reading":
         title = _COMPANY_TAG.sub("", title)
-    if section == "economy" and research(title):
-        return ["주식"]
+    if section == "economy" and settled(title):
+        return [settled(title)]
     for name, pattern in _OVERRIDES.get(section, {}).items():
         if pattern.search(title):
             if section == "economy" and name == "정책":
@@ -160,7 +163,7 @@ def reclassify(articles, sources):
         pending.append((article, labels, {topic for source in groups.get(SECTION, []) for topic in source.get("topics", [])}))
     economy = [entry for entry in pending if SECTION in entry[1]]
     for (article, labels, _), better in zip(economy, refine([(a["title"], labels[SECTION], feed) for a, labels, feed in economy])):
-        if better and not research(article["title"]):
+        if better and not settled(article["title"]):
             labels[SECTION] = better
     for article, labels, _ in pending:
         article["topics"] = list(dict.fromkeys(t for names in labels.values() for t in names))
