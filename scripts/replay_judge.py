@@ -1,8 +1,8 @@
 """Measure how often the weekly judge itself is wrong, on a fixed panel of reviewed pairs.
 
 The panel is drawn from reports/independent-release.csv, half same and half different events. Its answers
-came from a separate review. The result is stored with a fingerprint of the model, the prompt,
-so that the weekly report can tell when it no longer applies.
+came from a separate review. The judge reads the pages of the articles, as it does every week.
+The result is stored with a fingerprint of the model and the prompt, so that the weekly report can tell when it no longer applies.
 
   python scripts/replay_judge.py          needs the server of .github/workflows/quality.yml, about an hour
 """
@@ -11,9 +11,15 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 
-from blind_audit import MODEL, PANEL, fingerprint, metrics, verdict
+if __package__:
+    from .blind_audit import MODEL, PANEL, fingerprint, metrics, verdict
+    from .evidence import collect
+else:
+    from blind_audit import MODEL, PANEL, fingerprint, metrics, verdict
+    from evidence import collect
 
 SOURCE = "reports/independent-release.csv"
+LINKS = "reports/judge-panel-links.csv"  # these articles have left the archive
 SIZE = 50
 
 
@@ -26,14 +32,19 @@ def panel():
     return [row for answer in "10" for row in rng.sample([r for r in rows if r["same"] == answer], SIZE)]
 
 
-def measure(rows, classify=None):
+def measure(rows, classify=None, look_up=collect):
     options = [classify] if classify else []
+    with open(LINKS, encoding="utf-8", newline="") as file:
+        links = {r["id"]: r["url"] for r in csv.DictReader(file)}
+    found = look_up([dict(id=row[side], title=row[side + "_title"], url=links[row[side]])
+                     for row in rows for side in ("left", "right")])
 
     def one(row):
-        items = [dict(time=row[side + "_published"][:16], title=row[side + "_title"][:180]) for side in ("left", "right")]
+        items = [dict(time=row[side + "_published"][:16], title=row[side + "_title"][:180],
+                      text=found[row[side]]["text"], links=found[row[side]]["links"]) for side in ("left", "right")]
         votes, label, reason = verdict(items, *options)
         return dict(left=row["left"], right=row["right"], expected="A" if row["same"] == "1" else "B", label=label,
-                    votes=votes, reason=reason)
+                    votes=votes, reason=reason, evidence=[found[row[side]]["kinds"] for side in ("left", "right")])
     with ThreadPoolExecutor(2) as pool:
         return list(pool.map(one, rows))
 

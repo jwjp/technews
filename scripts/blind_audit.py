@@ -222,8 +222,9 @@ def judge_error():
     if panel["judge"] != fingerprint():
         return "::warning::판정 모델이나 지시문이 바뀌었지만 오류율을 다시 재지 않았습니다. replay_judge.py를 실행하세요."
     m = panel["metrics"]
-    return (f"판정 모델의 오류율 (고정 표본 {panel['pairs']}쌍, 제목만으로 판정): 틀림 {m['fp'] + m['fn']}/{m['scored']}, "
+    return (f"판정 모델의 오류율 (고정 표본 {panel['pairs']}쌍): 틀림 {m['fp'] + m['fn']}/{m['scored']}, "
             f"다른 사건을 같다고 함 {m['fp']}/{m['fp'] + m['tn']}, 같은 사건을 다르다고 함 {m['fn']}/{m['fn'] + m['tp']}, 보류 {m['deferred']}. "
+            "같은 사건을 다르다고 잘못 판정하는 만큼 첫 판정의 정밀도는 실제보다 낮게 나옵니다. "
             "배포 모델의 오류가 이보다 적으면 이 판정만으로는 구별할 수 없습니다. 보류는 같은 사건에 많아 재현율이 치우칠 수 있습니다.")
 
 

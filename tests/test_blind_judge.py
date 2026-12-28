@@ -80,6 +80,19 @@ class JudgeTests(unittest.TestCase):
             blind_audit.PANEL.write_text(json.dumps(dict(panel, judge="other")), encoding="utf8")
             self.assertIn("::warning::", blind_audit.judge_error())
 
+    def test_panel_uses_the_evidence_of_the_weekly_run(self):
+        from scripts import replay_judge
+        rows = replay_judge.panel()
+        self.assertEqual(sum(row["same"] == "1" for row in rows), len(rows) / 2)
+        texts = []
+
+        def look_up(articles):
+            self.assertTrue(all(a["url"].startswith("http") for a in articles))
+            return {a["id"]: dict(text="소개", links=set(), kinds=["page description"]) for a in articles}
+        answers = replay_judge.measure(rows, lambda a, b: texts.append(a["text"]) or "S", look_up)
+        self.assertEqual(set(texts), {"소개"})
+        self.assertNotIn("소개", json.dumps(answers, ensure_ascii=False))
+
 
 class EvidenceTests(unittest.TestCase):
     def test_one_address_for_one_page(self):
