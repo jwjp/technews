@@ -9,6 +9,9 @@ from pathlib import Path
 import subprocess
 
 from checkpoint import validate
+import quality_history
+
+ROUNDS = Path("quality/weekly-rounds.json.gz")
 
 
 def git(*args):
@@ -36,6 +39,7 @@ def main(target):
             raise ValueError(f"Independent backup differs: {name}")
     raw = validate(git("show", "refs/technews/feed-data:articles.json"))
     (target / "latest.json.gz").write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    keep_rounds(target)
     verify(target, names)
     for path in daily.glob("*.json.gz"):
         day = date.fromisoformat(path.name.removesuffix(".json.gz"))
@@ -44,7 +48,21 @@ def main(target):
     print(f"Validated {len(names)} daily snapshots and latest feed")
 
 
+def keep_rounds(target):
+    """Add the weekly evaluations. A round that the public copies lost stays in this one."""
+    record, path = quality_history.known(), target / ROUNDS
+    if path.exists():
+        old = quality_history.checked(json.loads(gzip.decompress(path.read_bytes())))
+        if missing := quality_history.lost(old, record):
+            print("::warning::Only the private copy still holds: " + ", ".join(missing))
+        record = quality_history.merge(record, old)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(quality_history.text(record).encode(), compresslevel=9, mtime=0))
+
+
 def verify(target, names):
+    if missing := quality_history.lost(quality_history.known(), json.loads(gzip.decompress((target / ROUNDS).read_bytes()))):
+        raise ValueError("The private copy lacks weekly rounds: " + ", ".join(missing))
     for name in names:
         raw = gzip.decompress((target / "daily" / (name + ".gz")).read_bytes())
         if raw != validate(git("show", f"refs/technews/feed-backups:{name}")):

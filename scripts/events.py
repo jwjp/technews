@@ -129,7 +129,12 @@ def signals(text):
     return ""
 
 
+def headlines(articles):
+    return [a["title"] for a in articles] + [a["formerTitle"] for a in articles if a.get("formerTitle")]
+
+
 def vectors(articles):
+    """Vectors of the titles by position, followed by those of the former headlines in the order of the articles."""
     if os.getenv("EVENT_VECTORS") != "1":
         return {}
     try:
@@ -138,7 +143,7 @@ def vectors(articles):
         else:
             import embed
         lookup = embed.load(embed.ROOT / "vectors.npz")
-        keys = [embed.key(article["title"]) for article in articles]
+        keys = [embed.key(title) for title in headlines(articles)]
         missing = sum(k not in lookup for k in keys)
         if missing:
             # A partial set would group the same titles differently from one run to the next.

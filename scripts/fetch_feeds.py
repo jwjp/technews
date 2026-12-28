@@ -24,11 +24,11 @@ from pathlib import Path
 
 
 if __package__:
-    from .pair_model import sketch
+    from .pair_model import sketch, words_of
     from .data_paths import LOCAL_ARTICLES
     from .classification import SECTIONS, article_topics, reclassify
 else:
-    from pair_model import sketch
+    from pair_model import sketch, words_of
     from data_paths import LOCAL_ARTICLES
     from classification import SECTIONS, article_topics, reclassify
 
@@ -40,6 +40,8 @@ DC = "{http://purl.org/dc/elements/1.1/}"
 TRACKING_KEYS = {"fbclid", "gclid", "igshid", "mc_cid", "mc_eid", "source"}
 AGGREGATOR_HOSTS = {"velopers.kr", "www.velopers.kr", "news.hada.io", "indieblog.net", "www.indieblog.net"}
 MAX_FEED_BYTES = 5_000_000
+# What the grouping of events knows of an article besides its title. The site does not publish these fields.
+EVENT_FIELDS = ("contentSketch", "contentWords", "formerTitle", "grouped")
 CURL_FALLBACK_HOSTS = {"www.etnews.com", "rss.etnews.com", "www.hankyung.com",
                        "mss.go.kr", "www.mss.go.kr"}
 MAX_AGE_DAYS = 180
@@ -284,8 +286,11 @@ def entries_from(root: ET.Element, source: dict) -> list[dict]:
         length = len(full)
         excerpt = full[:1800] if length >= 100 else clean_text(description, 1800)
         marks = sketch(excerpt) if excerpt != title else []
+        # The description of a news article is not kept. Only hashes of its phrases and words are.
+        packed = words_of(excerpt) if excerpt != title and not summary else ""
         result.append({
             **({"contentSketch": marks} if marks else {}),
+            **({"contentWords": packed} if packed else {}),
             **({"readMinutes": (length + 499) // 500} if length >= 500 else {}),
             "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:20],
             "title": title,
@@ -321,8 +326,11 @@ def carry_identity(incoming: list[dict], previous: list[dict]) -> None:
         entry["id"] = old["id"]
         entry["firstSeenAt"] = old.get("firstSeenAt", old["publishedAt"])
         entry["sourceIds"] = list(dict.fromkeys(entry["sourceIds"] + old["sourceIds"]))
-        if old.get("contentSketch") and not entry.get("contentSketch"):
-            entry["contentSketch"] = old["contentSketch"]
+        for field in EVENT_FIELDS:
+            if old.get(field) and not entry.get(field):
+                entry[field] = old[field]
+        if old.get("title") and title_key(entry) != title_key(old):
+            entry["formerTitle"] = old["title"]
         entry["summary"] = entry["summary"] or old.get("summary", "")
         entry["aliases"] = sorted(urls - {entry["url"]})
 
@@ -368,8 +376,9 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
                 match["categories"] = (match["categories"] + " " + article["categories"]).strip()
             if link_quality(article["url"]) > link_quality(match["url"]):
                 match["url"] = article["url"]
-            if article.get("contentSketch") and not match.get("contentSketch"):
-                match["contentSketch"] = article["contentSketch"]
+            for field in EVENT_FIELDS:
+                if article.get(field) and not match.get(field):
+                    match[field] = article[field]
             if not match.get("summary") and article.get("summary"):
                 match["summary"] = article["summary"]
             if article.get("readMinutes"):
@@ -381,8 +390,7 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
             copied = {key: article[key] for key in ("id", "title", "url", "summary", "publishedAt", "sourceIds")}
             if article.get("readMinutes"):
                 copied["readMinutes"] = article["readMinutes"]
-            if article.get("contentSketch"):
-                copied["contentSketch"] = article["contentSketch"]
+            copied.update((field, article[field]) for field in EVENT_FIELDS if article.get(field))
             copied["firstSeenAt"] = article.get("firstSeenAt", article["publishedAt"])
             copied["categories"] = article.get("categories", "")
             copied["aliases"] = article.get("aliases", [])
@@ -391,6 +399,10 @@ def merge_articles(old: list[dict], incoming: list[dict], sources: list[dict]) -
             by_url[copied["url"]] = copied
             by_id[copied["id"]] = copied
             by_title.setdefault(key, []).append(copied)
+    for article in merged:
+        # Two feeds may list one address under two titles, and either may be the one that stayed.
+        if "formerTitle" in article and title_key(dict(title=article["formerTitle"])) == title_key(article):
+            del article["formerTitle"]
     # Limit high-volume publishers per day so older and quieter sources survive.
     allowed = []
     daily_counts: dict[tuple, int] = {}

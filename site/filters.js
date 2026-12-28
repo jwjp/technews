@@ -210,3 +210,16 @@ export function topStories(limit = topPeriods[state.topPeriod].limit, query = ""
   }
   return result;
 }
+
+/** The followed or hidden IDs with every article and story they touch now. Story IDs change when an article expires,
+    a group is split or two are joined, so the articles themselves carry the subscription on. */
+export function reconnect(stored, members) {
+  const ids = new Set(stored);
+  for (const [key, rows] of members) {
+    if (ids.has(key) || rows.some(a => ids.has(a.id))) {
+      ids.add(key);
+      rows.forEach(a => ids.add(a.id));
+    }
+  }
+  return ids;
+}

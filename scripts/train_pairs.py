@@ -15,18 +15,18 @@ from pathlib import Path
 import sys
 
 import embed
-from pair_model import DETAILS, FEATURES, MODEL, evidence_pairs, first_stage, pair_key, probabilities, supporters
+from pair_model import CONTENT, DETAILS, FEATURES, MODEL, evidence_pairs, first_stage, pair_key, probabilities, supporters
 import rerank
 
 TABLE = Path("reports/pair-training.csv")
 # More evidence may never lower the probability, whatever the sample suggests.
 DIRECTIONS = dict(adjusted=1, cosine=1, containment=1, words=1, numbers=1, other_numbers=-1, gap=-1, conflict=-1,
                   margin=1, shared_rarity=1, other_amounts=-1, session=-1, money=1, money_diff=-1, dice=1, quoted=1,
-                  percent=1, percent_diff=-1, support=1, reranker=1)
+                  percent=1, percent_diff=-1, support=1, reranker=1, **{name: 1 for name in CONTENT})
 DEPTH = 3
 # Chosen on months that were left out of the training, before the independent sample was opened.
 STAGES = {"first": (FEATURES, dict(max_iter=80, min_samples_leaf=25)),
-          "second": (FEATURES + DETAILS, dict(max_iter=100, min_samples_leaf=15))}
+          "second": (FEATURES + DETAILS + CONTENT, dict(max_iter=200, min_samples_leaf=15))}
 
 
 def read():
@@ -57,11 +57,12 @@ def collect(archive_name, names):
     scores = rerank.score(sorted(set(titles.values())), seconds=3600)
     for (left, right), (same, origin) in found.items():
         i, j = sorted((place[left], place[right]), reverse=True)
-        values = (*archive.features(i, j), *archive.details(i, j), *support(i, j), scores[rerank.digest(titles[left, right])])
+        values = (*archive.features(i, j), *archive.details(i, j), *support(i, j), scores[rerank.digest(titles[left, right])],
+                  *archive.texts(i, j))
         table[left, right] = dict(left=left, right=right, same=same, origin=origin,
-                                  **{k: f"{v:.5f}" for k, v in zip(FEATURES + DETAILS, values)})
+                                  **{k: "" if v != v else f"{v:.5f}" for k, v in zip(FEATURES + DETAILS + CONTENT, values)})
     with TABLE.open("w", encoding="utf8", newline="") as file:
-        writer = csv.DictWriter(file, ["left", "right", "same", "origin", *FEATURES, *DETAILS], lineterminator="\n")
+        writer = csv.DictWriter(file, ["left", "right", "same", "origin", *FEATURES, *DETAILS, *CONTENT], lineterminator="\n")
         writer.writeheader()
         writer.writerows(table[k] for k in sorted(table))
     print(len(table), "pairs")
@@ -90,7 +91,7 @@ def fit(stages=tuple(STAGES)):
     for stage in stages:
         names, options = STAGES[stage]
         print("##", stage)
-        table = np.array([[float(row[name]) for name in names] for row in rows])
+        table = np.array([[float(row[name] or "nan") for name in names] for row in rows])
         model[stage] = fit_stage(np, table, same, events(rows), names, lambda: HistGradientBoostingClassifier(
             max_depth=DEPTH, learning_rate=.07, early_stopping=False, random_state=0,
             monotonic_cst=[DIRECTIONS.get(name, 0) for name in names], **options), GroupKFold)
@@ -113,7 +114,8 @@ def fit_stage(np, table, same, groups, names, new, GroupKFold):
     trees = []
     for (predictor,) in final._predictors:
         trees.append([[-1, 0, 0, 0, round(float(n["value"]), 5)] if n["is_leaf"] else
-                      [int(n["feature_idx"]), round(float(n["num_threshold"]), 6), int(n["left"]), int(n["right"]), 0]
+                      [int(n["feature_idx"]), round(float(n["num_threshold"]), 6), int(n["left"]), int(n["right"]), 0,
+                       *([1] if n["missing_go_to_left"] and names[n["feature_idx"]] in CONTENT else [])]
                       for n in predictor.nodes])
     model = dict(features=names, depth=DEPTH, base=round(float(final._baseline_prediction.ravel()[0]), 6), trees=trees)
     difference = np.abs(probabilities(model, table) - final.predict_proba(table)[:, 1]).max()

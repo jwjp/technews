@@ -6,6 +6,11 @@ on:
       - scripts/rerank.py
       - scripts/pair_model.py
       - scripts/pair-model.json
+      - scripts/stories.py
+      - scripts/market_close.py
+      - scripts/evaluation_archive.py
+      - reports/evaluations.json
+      - reports/archives/**
       - scripts/fingerprint.py
       - .github/actions/event-vectors/**
       - .github/workflows/reproducible.yml
@@ -71,6 +76,33 @@ jobs:
           name: groups-${{ matrix.name }}
           path: ${{ matrix.name }}.json
           retention-days: 30
+
+  # The recorded predictions of the stored samples must come out of the recorded commit, bit for bit.
+  recorded:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample:
+          - reports/independent-2026-12-28.csv
+          - reports/forward-2026-12-28.csv
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/event-vectors
+      - run: python scripts/evaluation_archive.py reproduce ${{ matrix.sample }}
+      # What the present code changes on the same articles. Differences are information here, damage is not.
+      - run: python scripts/evaluation_archive.py check ${{ matrix.sample }} --compare | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
 
   compare:
     needs: groups

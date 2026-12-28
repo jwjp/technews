@@ -2,9 +2,14 @@ import csv
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from scripts import evaluation_archive as archive
+from scripts.evaluate_sample import checksum
 
 START = datetime(2026, 12, 28, tzinfo=timezone.utc)
 
@@ -23,7 +28,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertNotIn("출판사의", json.dumps(small, ensure_ascii=False))
         self.assertNotIn("example.org", json.dumps(small))
         # A fingerprint that no other article has cannot connect anything.
-        self.assertEqual([row[-1] for row in small["rows"]], [["m1"], ["m1"]])
+        self.assertEqual([row[archive.COLUMNS.index("marks")] for row in small["rows"]], [["m1"], ["m1"]])
         again = archive.restore(json.loads(json.dumps(small)))
         self.assertEqual([a["title"] for a in again["articles"]], ["첫 소식", "둘째 소식"])
         self.assertEqual(again["sources"], [dict(id="s", type="news")])
@@ -64,6 +69,83 @@ class ArchiveTests(unittest.TestCase):
             with Path("reports", name).open(encoding="utf8", newline="") as file:
                 first = min(row[side] for row in csv.DictReader(file) for side in ("left_seen", "right_seen"))
             self.assertGreater(archive.moment(first), archive.moment(known[name]["frozen"]["public"]), name)
+
+
+class StrictTests(unittest.TestCase):
+    """Each kind of mismatch ends the program with a code of its own."""
+
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        rows = [article("a", "첫 소식", 0), article("b", "둘째 소식", 1)]
+        data = dict(generatedAt="2026-12-28T06:00:00Z", sources=[dict(id="s", type="news")], articles=rows)
+        self.sample = self.root / "sample.csv"
+        self.sample.write_text("left,right,same,after,left_title,right_title\na,b,1,1,첫 소식,둘째 소식\n", encoding="utf8", newline="\n")
+        digest = archive.write(archive.reduce(data), self.root / "sample.json.xz")
+        self.known = {"sample.csv": dict(sha256=checksum(self.sample), detectors=dict(after=dict(commit="c0")),
+                                         archive=dict(file="sample.json.xz", sha256=digest))}
+        self.store()
+        for p in (patch.object(archive, "FOLDER", self.root), patch.object(archive, "VERSIONS", self.root / "known.json"),
+                  patch("builtins.print")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def store(self):
+        (self.root / "known.json").write_text(json.dumps(self.known), encoding="utf8")
+
+    def run_check(self, stories, recorded=None, **options):
+        """Returns the exit code of check() with these groups and this recorded detector."""
+        real = archive.parts
+        with patch.object(archive, "group", lambda data: (stories, {})), \
+                patch.object(archive, "parts", lambda folder=None, commit=None: (real() if recorded is None else recorded) if commit else real()):
+            try:
+                archive.check(self.sample, **options)
+            except SystemExit as stop:
+                return stop.code
+        return 0
+
+    def test_codes(self):
+        same, apart = dict(a="s", b="s"), dict(a="a", b="b")
+        other = dict(archive.parts(), **{"pair-model.json": "another"})
+        self.assertEqual(self.run_check(same), 0)
+        self.assertEqual(self.run_check(apart), archive.OTHER_PREDICTIONS)
+        # Another model is refused even when it happens to give the same groups.
+        self.assertEqual(self.run_check(same, other), archive.OTHER_MODEL)
+        self.assertEqual(self.run_check(apart, other, compare=True), 0)
+        self.assertEqual(self.run_check(same, {}), archive.DAMAGED, "The recorded commit is gone")
+        self.assertEqual(len({0, 1, 2, archive.DAMAGED, archive.OTHER_MODEL, archive.OTHER_PREDICTIONS}), 6)
+
+    def test_damaged_input(self):
+        same = dict(a="s", b="s")
+        packed = self.root / "sample.json.xz"
+        good, labels = packed.read_bytes(), self.sample.read_bytes()
+        for broken in (b"", good[:len(good) // 2], b"no archive at all"):
+            packed.write_bytes(broken)
+            self.assertEqual(self.run_check(same), archive.DAMAGED)
+            # The comparison mode forgives a new model, not a damaged file.
+            self.assertEqual(self.run_check(same, compare=True), archive.DAMAGED)
+        packed.unlink()
+        self.assertEqual(self.run_check(same), archive.DAMAGED)
+        packed.write_bytes(good)
+        self.sample.write_bytes(labels.replace(b",1,1,", b",0,1,"))
+        self.assertEqual(self.run_check(same), archive.DAMAGED)
+        self.sample.write_bytes(labels.replace(b"\n", b"\r\n"))
+        self.assertEqual(self.run_check(same), 0, "Line ends are no damage")
+        self.known.clear()
+        self.store()
+        self.assertEqual(self.run_check(same), archive.DAMAGED)
+
+    def test_the_command_passes_the_code_on(self):
+        for args, code in ((["check"], 2), (["check", "reports/none.csv"], archive.DAMAGED), (["reproduce", "reports/none.csv"], archive.DAMAGED)):
+            done = subprocess.run([sys.executable, "scripts/evaluation_archive.py", *args], capture_output=True)
+            self.assertEqual(done.returncode, code, args)
+
+    def test_reproduced_every_week(self):
+        text = Path(".github/workflows/reproducible.yml").read_text(encoding="utf8")
+        for name, entry in json.loads(Path("reports/evaluations.json").read_text(encoding="utf8")).items():
+            if name.startswith(("forward-", "independent-2026-12-28.")):
+                self.assertIn("reports/" + name, text)
 
 
 if __name__ == "__main__":

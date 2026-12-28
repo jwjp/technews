@@ -9,13 +9,13 @@ from pathlib import Path
 from uuid import uuid4
 
 if __package__:
-    from .data_paths import LOCAL_ARTICLES
+    from .data_paths import GROUPS, LOCAL_ARTICLES
     from .classification import SECTIONS, SLUGS, reclassify
     from .feeds import write_feeds
     from .highlights import highlights
     from .stories import assign_stories
 else:
-    from data_paths import LOCAL_ARTICLES
+    from data_paths import GROUPS, LOCAL_ARTICLES
     from classification import SECTIONS, SLUGS, reclassify
     from feeds import write_feeds
     from highlights import highlights
@@ -65,7 +65,7 @@ def version_assets(target: Path) -> None:
         page.write_text(re.sub(r'(\./[\w-]+\.(?:js|css))\?v=[\w-]+', rf'\1?v={version}', html), encoding="utf-8")
 
 
-def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
+def _build(source: Path, target: Path, *, articles: bytes | None = None, groups: Path | None = None) -> None:
     shutil.copytree(source, target, ignore=shutil.ignore_patterns("data"))
     version_assets(target)
     (target / "data").mkdir()
@@ -85,12 +85,18 @@ def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None
                 reclassify(data[name], data["sources"])
                 data["topicOptions"] = SECTIONS
                 assign_stories(data[name], data["sources"])
+                if groups:
+                    # Before the highlights, which join some stories for their list only.
+                    groups.parent.mkdir(parents=True, exist_ok=True)
+                    write_json(groups, {"generatedAt": data.get("generatedAt"),
+                                        "stories": {a["id"]: a["story"] for a in data[name] if a.get("story")}})
                 data["highlights"] = highlights(data[name], data["sources"])
                 if data.get("generatedAt"):
                     write_feeds(target / "feeds", data, SECTIONS, SLUGS)
                     data["feedSlugs"] = SLUGS
             for article in data[name]:
-                article.pop("contentSketch", None)
+                for field in ("contentSketch", "contentWords", "formerTitle", "grouped"):
+                    article.pop(field, None)
                 article.pop("categories", None)
                 article.pop("aliases", None)
             data[name], older = split_articles(data[name])
@@ -101,7 +107,7 @@ def _build(source: Path, target: Path, *, articles: bytes | None = None) -> None
         write_json(target / "data" / filename, data)
 
 
-def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
+def build(source: Path, target: Path, *, articles: bytes | None = None, groups: Path | None = None) -> None:
     """Build beside the destination, then replace it only after a successful build."""
     target.parent.mkdir(parents=True, exist_ok=True)
     # On Windows a folder from tempfile is closed to other accounts, and the build would stay closed after the move.
@@ -110,7 +116,7 @@ def build(source: Path, target: Path, *, articles: bytes | None = None) -> None:
     try:
         staging = temporary / "site"
         previous = temporary / "previous"
-        _build(source, staging, articles=articles)
+        _build(source, staging, articles=articles, groups=groups)
         if target.exists():
             target.rename(previous)
         try:
@@ -127,4 +133,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Require the collected articles instead of the sample")
     args = parser.parse_args()
-    build(Path("site"), Path("_pages"), articles=LOCAL_ARTICLES.read_bytes() if args.local else None)
+    build(Path("site"), Path("_pages"), articles=LOCAL_ARTICLES.read_bytes() if args.local else None,
+          groups=GROUPS if args.local else None)

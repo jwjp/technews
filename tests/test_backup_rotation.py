@@ -52,6 +52,7 @@ class RotationTests(unittest.TestCase):
             checkpoint.fetch(checkpoint.BACKUPS)
             # The restore check builds the whole site and has its own coverage.
             with patch.object(export_backup, "datetime", Clock), patch.object(export_backup, "verify"), \
+                    patch.object(export_backup, "keep_rounds"), \
                     redirect_stdout(io.StringIO()):
                 export_backup.main(copy)
             wanted = [str(start + timedelta(days=day)) for day in days if 0 <= offset - day < 14]

@@ -4,14 +4,20 @@ Every run uploads all earlier rounds together with its own. The next run downloa
 also decide which articles may not be sampled a second time. Losing them silently would both reset the cumulative
 scores and reuse old samples, so a record that exists but cannot be read stops the run.
 
-reports/weekly-rounds.json is a copy in the repository. It is the floor under the artifacts, which expire after
-90 days. reports/judge-panel.json is not carried over: the committed file is the only one in use, and the copy
+Three copies stand behind each other. The artifacts expire after 90 days. The branch `quality-history` gets every
+finished run as one more commit and is never rewritten, so an earlier state can always be read again. The file
+reports/weekly-rounds.json on `main` is the floor under both and is refreshed by hand. A push of the Actions token
+to that branch starts no workflow, and the site is only built from `main`. reports/judge-panel.json is not carried over: the committed file is the only one in use, and the copy
 in an artifact only documents a new measurement until somebody commits it.
 
   python scripts/quality_history.py fetch                  in Actions, before weekly_quality.py
+  python scripts/quality_history.py store <review.json>    add a finished record to the branch
+  python scripts/quality_history.py status                 compare the copies, fails when one lost a round
+  python scripts/quality_history.py export <file>          write the best record there is
   python scripts/quality_history.py floor <review.json>    refresh the copy in the repository
 """
 from collections import Counter
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -23,6 +29,11 @@ ARTIFACT = "editorial-review"
 FLOOR = Path("reports/weekly-rounds.json")
 PREVIOUS = Path(".local/previous/review.json")
 FIELDS = ("history", "blind")
+BRANCH = "quality-history"
+REF = f"refs/technews/{BRANCH}"
+FILE = "weekly-rounds.json"
+# The review runs every Monday. A longer silence means that a run failed or was not stored.
+SILENT_DAYS = 9
 
 
 def read(folder):
@@ -112,10 +123,9 @@ def runs(branch="main", tries=3, wait=10):
 
 
 def fetch(folder=Path(".local/artifacts"), keep=3):
-    floor = checked(json.loads(FLOOR.read_bytes()))
-    records, newest = [floor], runs()
+    records, newest = [known()], runs()
     if not newest:
-        print("::warning::No stored weekly evaluation. Continuing from reports/weekly-rounds.json")
+        print("::warning::No stored weekly evaluation. Continuing from the branch and reports/weekly-rounds.json")
     for turn, run in enumerate(newest[:keep]):
         target = folder / str(run)
         try:
@@ -132,12 +142,114 @@ def fetch(folder=Path(".local/artifacts"), keep=3):
     return merged
 
 
+def git(*args, data=None):
+    return subprocess.run(["git", *args], input=data, stdout=subprocess.PIPE, check=True).stdout
+
+
+def branch(remote="origin"):
+    """The newest valid record of the branch and its present commit, or two times None without a branch.
+
+    A damaged or shortened newest commit does not hide what the commits before it still hold.
+    """
+    ref = f"refs/heads/{BRANCH}"
+    if not git("ls-remote", "--heads", remote, ref):
+        return None, None
+    git("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", remote, f"+{ref}:{REF}")
+    head = git("rev-parse", REF).decode().strip()
+    good = []
+    for commit in git("rev-list", "--first-parent", head).decode().split():
+        try:
+            good.append(checked(json.loads(git("show", f"{commit}:{FILE}"))))
+        except (ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+            print(f"::warning::The record in commit {commit[:7]} of {BRANCH} is damaged. Using an earlier one")
+    if not good:
+        raise SystemExit(f"::error::No commit of {BRANCH} holds a readable record")
+    if missing := {date for old in good[1:] for date in lost(old, good[0])}:
+        print(f"::warning::The newest record of {BRANCH} lacks earlier rounds: " + ", ".join(sorted(missing)))
+    return merge(*good), head
+
+
+def known(remote="origin"):
+    """Everything outside the artifacts: the copy on `main` and the branch."""
+    record = branch(remote)[0]
+    return merge(checked(json.loads(FLOOR.read_bytes())), *([record] if record else []))
+
+
+def text(record):
+    """One round per line, so that a commit shows what it added."""
+    lines = [json.dumps(field) + ": [\n" + ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in record[field]) + "\n]" for field in FIELDS]
+    return "{" + ",\n".join(lines) + "}\n"
+
+
+def store(path, remote="origin", tries=5, wait=3):
+    """Add the record to the branch. Two runs may finish together: the later one merges and tries again."""
+    fresh = checked(json.loads(Path(path).read_bytes()))
+    for turn in range(tries):
+        old, head = branch(remote)
+        merged = merge(checked(json.loads(FLOOR.read_bytes())), *([old] if old else []), fresh)
+        raw = text(merged).encode()
+        if head and subprocess.run(["git", "show", f"{head}:{FILE}"], capture_output=True).stdout == raw:
+            print(f"{BRANCH} already holds these rounds")
+            return False
+        blob = git("hash-object", "-w", "--stdin", data=raw).decode().strip()
+        tree = git("mktree", data=f"100644 blob {blob}\t{FILE}\n".encode()).decode().strip()
+        commit = git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                     "commit-tree", tree, *(["-p", head] if head else []),
+                     "-m", f"Record {len(merged['history'])} checks and {len(merged['blind'])} rounds").decode().strip()
+        # Without force: a commit that somebody added in between must stay.
+        if subprocess.run(["git", "push", "--quiet", remote, f"{commit}:refs/heads/{BRANCH}"]).returncode == 0:
+            break
+        if turn + 1 < tries:
+            time.sleep(wait * (turn + 1))
+    else:
+        raise SystemExit(f"::error::{BRANCH} could not be updated")
+    again, _ = branch(remote)
+    if missing := lost(merged, again):
+        raise SystemExit(f"::error::{BRANCH} lacks rounds after the push: " + ", ".join(missing))
+    print(f"{BRANCH}: {len(again['history'])} quality checks, {len(again['blind'])} independent rounds")
+    return True
+
+
+def status(remote="origin", now=None, folder=Path(".local/status")):
+    """Compare the copies. Returns the errors: rounds that the branch should have and does not."""
+    floor, (stored, _) = checked(json.loads(FLOOR.read_bytes())), branch(remote)
+    if not stored:
+        return [f"The branch {BRANCH} does not exist"]
+    errors = [f"{BRANCH} lacks a round of reports/weekly-rounds.json: {date}" for date in lost(floor, stored)]
+    ahead = lost(stored, floor)
+    print(f"{BRANCH}: {len(stored['history'])} checks, {len(stored['blind'])} rounds. "
+          f"reports/weekly-rounds.json: {len(floor['history'])} checks, {len(floor['blind'])} rounds, {len(ahead)} behind")
+    if len(ahead) > 8:
+        print("::warning::reports/weekly-rounds.json is more than a month behind. Refresh it with `floor`")
+    if os.getenv("GITHUB_REPOSITORY"):
+        newest = runs()
+        if newest:
+            try:
+                target = folder / str(newest[0])
+                if not target.exists():
+                    gh("run", "download", str(newest[0]), "-n", ARTIFACT, "-D", str(target))
+                errors += [f"{BRANCH} lacks a round of run {newest[0]}: {date}" for date in lost(read(target), stored)]
+            except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+                errors.append(f"The record of run {newest[0]} cannot be read: {exc}")
+    last = datetime.fromisoformat(stored["history"][-1]["date"])
+    days = ((now or datetime.now(timezone.utc)) - last).days
+    if days > SILENT_DAYS:
+        print(f"::warning::The last weekly evaluation is {days} days old")
+    return errors
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["fetch"]:
         fetch()
     elif len(sys.argv) == 3 and sys.argv[1] == "floor":
-        fresh = merge(*([json.loads(FLOOR.read_bytes())] if FLOOR.exists() else []), checked(json.loads(Path(sys.argv[2]).read_bytes())))
-        lines = [json.dumps(field) + ": [\n" + ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in fresh[field]) + "\n]" for field in FIELDS]
-        FLOOR.write_text("{" + ",\n".join(lines) + "}\n", encoding="utf8", newline="\n")
+        FLOOR.write_text(text(merge(*([json.loads(FLOOR.read_bytes())] if FLOOR.exists() else []),
+                                    checked(json.loads(Path(sys.argv[2]).read_bytes())))), encoding="utf8", newline="\n")
+    elif len(sys.argv) == 3 and sys.argv[1] == "store":
+        store(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "export":
+        Path(sys.argv[2]).write_text(text(known()), encoding="utf8", newline="\n")
+    elif sys.argv[1:] == ["status"]:
+        if found := status():
+            raise SystemExit("\n".join("::error::" + line for line in found))
     else:
         raise SystemExit(__doc__)

@@ -1,7 +1,11 @@
 """The weekly evaluation continues from the record of earlier runs."""
+from datetime import datetime, timezone
+import gzip
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -17,6 +21,7 @@ def record(*rounds):
     return {"blind": list(rounds), "history": [dict(date=r["date"], hits=1) for r in rounds], "sample": []}
 
 
+ROOT = Path(__file__).resolve().parents[1]
 OLD, NEW = round_("2026-12-24T01:00:33Z", ("a", "b"), protocol=6), round_("2026-12-28T04:47:36Z", ("c", "d"))
 
 
@@ -67,6 +72,7 @@ class HistoryTests(unittest.TestCase):
                 self.store(f"artifacts/{args[2]}/{name}", content)
         floor = self.store("floor.json", record(OLD))
         with patch.object(history, "gh", gh), patch.object(history, "FLOOR", floor), patch("builtins.print"), \
+                patch.object(history, "branch", return_value=(None, None)), \
                 patch.object(history, "PREVIOUS", self.root / "previous.json"), patch.object(history.time, "sleep"), \
                 patch.dict(os.environ, GITHUB_REPOSITORY="a/b", GITHUB_ACTIONS="true"):
             history.fetch(self.root / "artifacts")
@@ -106,19 +112,144 @@ class HistoryTests(unittest.TestCase):
     @patch("builtins.print")
     def test_sampled_articles_are_not_drawn_again(self, _):
         date = "2026-12-23T06:00:00Z"
-        rows = [dict(id=str(i), title=f"기업 실적 발표 {i}", publishedAt=date, url=f"https://a.kr/{i}") for i in range(6)]
+        rows = [dict(id=str(i), title=f"{name} 실적 발표 {i % 2}", publishedAt=date, url=f"https://a.kr/{i}")
+                for i, name in enumerate(n for n in ("가나전자", "대한조선", "미래제약") for _ in range(2))]
         first = blind_audit.audit(rows, date, [], lambda *_: "S")
         used = {i for p in first[0]["pairs"] for i in p["ids"]}
         # The record goes through an artifact in between.
         stored = self.store("a/.local/review.json", {"blind": first, "history": [{"date": date}]})
-        again = blind_audit.audit(rows + [dict(rows[0], id=f"new{i}") for i in range(2)], date, history.read(stored.parents[1])["blind"], lambda *_: "S")
+        again = blind_audit.audit(rows + [dict(rows[0], id=f"new{i}") for i in range(2)] + [dict(rows[0], id=f"late{i}", title=f"한빛항공 노선 증편 {i}") for i in range(2)], date, history.read(stored.parents[1])["blind"], lambda *_: "S")
         self.assertEqual(again[0], first[0])
+        # Neither the same articles nor the same headline under a new address.
+        self.assertEqual({i for p in again[1]["pairs"] for i in p["ids"]} - {"late0", "late1"} - set(map(str, range(6))), set())
         self.assertFalse(used & {i for p in again[1]["pairs"] for i in p["ids"]})
 
     def test_workflow_uploads_one_folder(self):
         text = Path(".github/workflows/quality.yml").read_text(encoding="utf8")
         self.assertIn("python scripts/quality_history.py fetch", text)
         self.assertIn("          path: .local/editorial-review/\n", text)
+
+
+class BranchTests(unittest.TestCase):
+    """The durable copy, against a real repository."""
+
+    def setUp(self):
+        folder = TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        self.root = Path(folder.name)
+        self.git("init", "-q", "--bare", str(self.root / "remote"))
+        self.git("init", "-q", str(self.root / "work"))
+        os.chdir(self.root / "work")
+        self.git("remote", "add", "origin", str(self.root / "remote"))
+        (self.root / "floor.json").write_text(json.dumps(record(OLD)), encoding="utf8")
+        for p in (patch.object(history, "FLOOR", self.root / "floor.json"), patch.object(history.time, "sleep"), patch("builtins.print")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def git(self, *args, **more):
+        return subprocess.run(["git", *args], check=True, capture_output=True, **more).stdout.decode().strip()
+
+    def finished(self, *rounds):
+        path = self.root / "review.json"
+        path.write_text(json.dumps(record(*rounds)), encoding="utf8")
+        return path
+
+    def put(self, raw, parent):
+        """Somebody writes a commit of their own."""
+        blob = self.git("hash-object", "-w", "--stdin", input=raw)
+        tree = self.git("mktree", input=f"100644 blob {blob}\t{history.FILE}\n".encode())
+        commit = self.git("-c", "user.name=x", "-c", "user.email=x@example.org", "commit-tree", tree, "-p", parent, "-m", "x")
+        self.git("push", "-q", "origin", f"{commit}:refs/heads/{history.BRANCH}")
+        return commit
+
+    def test_every_run_adds_a_commit_and_nothing_is_rewritten(self):
+        self.assertTrue(history.store(self.finished(OLD, NEW)))
+        first = history.branch()[1]
+        third = round_("2027-01-04T02:15:00Z", ("g", "h"))
+        # A record that lost earlier rounds cannot remove them.
+        self.assertTrue(history.store(self.finished(third)))
+        stored, head = history.branch()
+        self.assertEqual(stored["blind"], [OLD, NEW, third])
+        self.assertEqual(self.git("rev-list", head).split(), [head, first])
+        self.assertFalse(history.store(self.finished(third)), "The same record needs no new commit")
+
+    def test_all_artifacts_expired(self):
+        history.store(self.finished(OLD, NEW))
+        with patch.object(history, "runs", return_value=[]), patch.object(history, "PREVIOUS", self.root / "previous.json"):
+            self.assertEqual(history.fetch()["blind"], [OLD, NEW])
+
+    def test_a_damaged_commit_does_not_hide_the_earlier_ones(self):
+        history.store(self.finished(OLD, NEW))
+        for raw in (b'{"blind": [', b'{"blind": [], "history": []}', b"[]"):
+            broken = self.put(raw, history.branch()[1])
+            self.assertEqual(history.branch(), (history.merge(record(OLD, NEW)), broken))
+        # A shortened one is readable, but its parents still count.
+        self.put(json.dumps(record(OLD)).encode(), broken)
+        self.assertEqual(history.known()["blind"], [OLD, NEW])
+        third = round_("2027-01-04T02:15:00Z", ("g", "h"))
+        history.store(self.finished(third))
+        self.assertEqual(json.loads(self.git("show", f"{history.branch()[1]}:{history.FILE}"))["blind"], [OLD, NEW, third])
+
+    def test_two_runs_at_once(self):
+        history.store(self.finished(OLD, NEW))
+        third, fourth = round_("2027-01-04T02:15:00Z", ("g", "h")), round_("2027-01-04T05:00:00Z", ("i", "j"))
+        real, turns = history.branch, []
+
+        def overtaken(remote="origin"):
+            found = real(remote)
+            if not turns:
+                turns.append(self.put(history.text(record(OLD, NEW, third)).encode(), found[1]))
+            return found
+        with patch.object(history, "branch", overtaken):
+            history.store(self.finished(OLD, NEW, fourth))
+        stored, head = history.branch()
+        self.assertEqual(stored["blind"], [OLD, NEW, third, fourth])
+        self.assertIn(turns[0], self.git("rev-list", head).split())
+
+    def test_status_names_what_the_branch_lacks(self):
+        now = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        with patch.dict(os.environ, GITHUB_REPOSITORY=""):
+            self.assertEqual(len(history.status(now=now)), 1, "No branch")
+            history.store(self.finished(OLD))
+            self.assertEqual(history.status(now=now), [])
+            (self.root / "floor.json").write_text(json.dumps(record(OLD, NEW)), encoding="utf8")
+            self.assertEqual(len(history.status(now=now)), 2)
+        third = round_("2027-01-04T02:15:00Z", ("g", "h"))
+        folder = self.root / "status"
+        (folder / "7").mkdir(parents=True)
+        history.store(self.finished(OLD, NEW))
+        (folder / "7" / "review.json").write_text(json.dumps(record(OLD, NEW, third)), encoding="utf8")
+        with patch.dict(os.environ, GITHUB_REPOSITORY="a/b"), patch.object(history, "runs", return_value=[7]):
+            found = history.status(now=now, folder=folder)
+        self.assertEqual(len(found), 2)
+        self.assertIn("run 7", found[0])
+
+    def test_workflow_stores_on_main_only_and_never_forces(self):
+        text = (ROOT / ".github/workflows/quality.yml").read_text(encoding="utf8")
+        keep = text[text.index("  keep:"):]
+        self.assertIn("if: github.ref == 'refs/heads/main'", keep)
+        self.assertIn("quality_history.py store", keep)
+        self.assertNotIn("contents: write", text[:text.index("  keep:")])
+        self.assertNotIn("force", (ROOT / "scripts/quality_history.py").read_text(encoding="utf8").replace("Without force", ""))
+        # No push to the branch may build the site.
+        self.assertIn("branches: [main]", (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf8"))
+
+
+class PrivateCopyTests(unittest.TestCase):
+    def test_keeps_what_the_public_copies_lost(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import export_backup
+        with TemporaryDirectory() as folder, patch("builtins.print"):
+            target = Path(folder)
+            for rounds in ((OLD, NEW), (NEW,)):
+                with patch.object(export_backup.quality_history, "known", return_value=history.merge(record(*rounds))):
+                    export_backup.keep_rounds(target)
+            kept = json.loads(gzip.decompress((target / export_backup.ROUNDS).read_bytes()))
+            self.assertEqual(kept["blind"], [OLD, NEW])
+            lacking = history.merge(record(OLD, NEW, round_("2027-01-04T02:15:00Z", ("g", "h"))))
+            with patch.object(export_backup.quality_history, "known", return_value=lacking), self.assertRaisesRegex(ValueError, "2027-01-04"):
+                export_backup.verify(target, [])
 
 
 if __name__ == "__main__":

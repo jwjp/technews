@@ -13,9 +13,9 @@ import time
 import numpy as np
 
 if __package__:
-    from .pair_model import SECOND_LOOK, evidence_pairs, first_stage, pair_key
+    from .pair_model import SECOND_LOOK, candidates, pair_key
 else:
-    from pair_model import SECOND_LOOK, evidence_pairs, first_stage, pair_key
+    from pair_model import SECOND_LOOK, candidates, pair_key
 
 ROOT = Path(".local/events")
 CACHE = "rerank.npz"
@@ -85,9 +85,8 @@ def score(pairs, seconds=MAX_SECONDS):
 def wanted(articles, vec):
     """Pairs of titles that need a second look. Rows must be ordered as in assign_stories."""
     times = [datetime.fromisoformat(a["publishedAt"].replace("Z", "+00:00")).timestamp() / 3600 for a in articles]
-    shared = {pair for pair, n in evidence_pairs(articles, times).items() if n >= 6}
-    _, pairs, _, values = first_stage(articles, vec, times, shared)
-    return sorted({pair_key(articles[i], articles[j]) for (i, j), p in zip(pairs, values) if p >= SECOND_LOOK})
+    rows, *_, pairs, _, values = candidates(articles, vec, times)
+    return sorted({pair_key(rows[i], rows[j]) for (i, j), p in zip(pairs, values) if p >= SECOND_LOOK})
 
 
 def update(articles, vec):

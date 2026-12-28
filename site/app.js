@@ -2,7 +2,7 @@ import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./s
 import { followOtherTabs, restoreState, saveState, savedArticles, validSavedArticle } from "./storage.js";
 import { make, applyTheme, showToast, formatDate, relativeTime, monogram } from "./ui.js";
 import { interests, keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
-  filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, topStories } from "./filters.js";
+  filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, reconnect, topStories } from "./filters.js";
 import { bindSync, expireReads, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
 import { registerWorker } from "./pwa.js";
@@ -25,13 +25,7 @@ function indexEvents() {
   // Reconnect after the oldest article expires or the group gets a new lead.
   for (const field of ["followedEvents", "hiddenEvents"]) {
     if (!state[field].length) continue;
-    const ids = new Set(state[field]);
-    for (const [key, rows] of eventMembers) {
-      if (ids.has(key) || rows.some(a => ids.has(a.id))) {
-        ids.add(key);
-        rows.forEach(a => ids.add(a.id));
-      }
-    }
+    const ids = reconnect(state[field], eventMembers);
     if (ids.size !== state[field].length) {
       state[field] = [...ids];
       saveState();
