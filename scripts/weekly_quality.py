@@ -78,7 +78,7 @@ def main():
     past = load()
     history = past["history"]
     from evidence import collect
-    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect)
+    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect, kinds=kinds)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):

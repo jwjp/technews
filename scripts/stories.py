@@ -28,6 +28,7 @@ PHOTO = re.compile(r"\[(?:포토|사진)[^\]]*\]")
 # A report on the reaction or the inquiry is a new event, not the event it follows.
 STEPS = (re.compile(r"\[특징주\]"),
          re.compile(r"(?:조사|수사)[에를]?\s?(?:착수|중$|나서|나섰|확대)|합동조사|(?:검찰|경찰|당국).{0,12}(?:조사|수사)|압수수색"))
+_MOVE = re.compile(r"급등|급락|폭등|폭락|강세|약세|상승|하락|[상하]한가|\d%")
 # Market updates look alike every day, so only the same session may match.
 _MARKET = re.compile(r"코스피|코스닥|증시|나스닥|환율|장중|마감|시황")
 MARKET_WINDOW_HOURS = 10
@@ -98,9 +99,15 @@ def conflicts(a: str, b: str, *, subject: bool = True) -> bool:
     return a != b and re.sub(r"\d+", "", a) == re.sub(r"\d+", "", b)
 
 
-def comparable(a, b, *, photos=False):
-    """Digests and numbered series repeat a headline without repeating the event."""
-    if any(SERIES.search(t) or not photos and PHOTO.search(t) for t in (a, b)):
+def comparable(a, b, *, sure=False):
+    """Digests and numbered series repeat a headline without repeating the event.
+
+    `sure` says that the pair model has little doubt. Then a caption may join the report, and so may a price
+    report without the tag of the others. The reaction of a price still stays apart from the news behind it.
+    """
+    if sure and all(_MOVE.search(t) for t in (a, b)):
+        a, b = (t.replace("[특징주]", "") for t in (a, b))
+    if any(SERIES.search(t) or not sure and PHOTO.search(t) for t in (a, b)):
         return False
     if any(bool(step.search(a)) != bool(step.search(b)) for step in STEPS):
         return False

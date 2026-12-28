@@ -157,7 +157,7 @@ node --test tests/*.cjs
 python scripts/build_site.py
 ```
 
-`tests/test_reproducible.py`는 입력 순서, 반복 실행, 손상된 캐시에도 묶음이 같은지 확인합니다. numpy가 없으면 일부를 건너뜁니다. 매주 월요일 `Weekly editorial review`는 새 기사로 묶기의 정밀도와 재현율을 다시 재고, 모델을 끈 규칙 묶기와 비교합니다. `Same groups on every computer`는 Linux와 Windows에서, 캐시가 있을 때와 없을 때 묶음이 같은지 확인합니다.
+`tests/test_reproducible.py`는 입력 순서, 반복 실행, 손상된 캐시에도 묶음이 같은지 확인합니다. numpy가 없으면 일부를 건너뜁니다. 매주 월요일 `Weekly editorial review`는 새 기사로 묶기의 정밀도와 재현율을 다시 재고, 모델을 끈 규칙 묶기와 비교합니다. 한 회차는 최대 84쌍이며, 누적한 같은 사건이 100쌍이 될 때까지는 참고용입니다. 평가에 쓴 수집본은 `reports/archives`에 있고 `python scripts/evaluation_archive.py check <표본>`으로 같은 결과가 나오는지 확인할 수 있습니다. `Same groups on every computer`는 Linux와 Windows에서, 캐시가 있을 때와 없을 때 묶음이 같은지 확인합니다.
 
 빌드 후 Node.js 22.12 이상과 Windows Edge 또는 Linux Chrome이 설치된 환경에서 아래 명령으로 브라우저 테스트를 실행할 수 있습니다. **Browser integration**은 main 대상 PR에서 실행되고, 모든 배포 작업에서도 함께 실행되어 통과해야만 게시됩니다. 실패해도 수집한 글은 `feed-data`에 저장됩니다. CSP 위반이나 외부 서버 요청이 있어도 실패합니다. 저장소의 샘플을 사용해 네 목록, 주요 소식, 묶음 읽음 처리, 설정 유지, 오프라인 전환, 부분 갱신 실패와 복구를 확인합니다.
 

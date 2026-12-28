@@ -148,15 +148,53 @@ def wilson(hits, n):
     return (middle - half) / (1 + z * z / n), (middle + half) / (1 + z * z / n)
 
 
+def most_unseen(pool, checked, alpha=.05):
+    """The largest number of events in a pool that still leaves a chance of alpha to draw none of them.
+
+    Pairs are drawn without replacement, so what was checked cannot hide anything: a full check gives 0.
+    """
+    if not 0 <= checked <= pool:
+        raise ValueError(f"{checked} pairs checked out of {pool}")
+    if not checked:
+        return pool
+    chance, hidden = 1.0, 0
+    while hidden < pool - checked:
+        # One more event among the pool: none of them may be among the checked pairs.
+        chance *= (pool - checked - hidden) / (pool - hidden)
+        # Rounding must not decide a chance of exactly alpha, such as 1 of 20.
+        if chance < alpha * (1 - 1e-9):
+            break
+        hidden += 1
+    return hidden
+
+
 def unseen(rows, pools, names):
-    """What strata without a single event could still hide. Resampling zeros can only give zeros."""
+    """What strata without a single event could still hide. Resampling zeros can only give zeros.
+
+    Deferred pairs were looked at without a decision. They are neither checked nor unknown to the draw, so they
+    are counted apart. The bound covers the draw only, not a wrong label.
+    """
     result = {}
     for stratum, pool in pools.items():
         group = [r for r in rows if r["stratum"] == stratum and r["same"] in {"0", "1"}]
         if group and not any(r["same"] == "1" for r in group) and all(r[n] == "0" for r in group for n in names):
-            share = 1 - .05 ** (1 / len(group))
-            result[stratum] = dict(pool=pool, judged=len(group), share=share, pairs=round(share * pool))
+            deferred = sum(r["stratum"] == stratum and r["same"] not in {"0", "1"} for r in rows)
+            result[stratum] = dict(pool=pool, judged=len(group), deferred=deferred,
+                                   pairs=most_unseen(pool - deferred, len(group)))
     return result
+
+
+def one_label(rows, pools, name):
+    """The lowest precision and recall if a single label were wrong, each with the stratum of that pair.
+
+    No interval covers that. A pair from a large stratum stands for thousands, so its label weighs as much.
+    """
+    lowest = [(math.inf, ""), (math.inf, "")]
+    for n, row in enumerate(rows):
+        if row["same"] in {"0", "1"}:
+            changed = [*rows[:n], {**row, "same": str(1 - int(row["same"]))}, *rows[n + 1:]]
+            lowest = [min(a, (b, row["stratum"])) for a, b in zip(lowest, score(changed, pools, name))]
+    return tuple(lowest)
 
 
 def checksum(path):
@@ -195,8 +233,11 @@ def generated(text):
                 from evaluate_highlights import holdout
             return holdout("reports/" + name)
         return tables("reports/" + name)
-    return re.sub(r"(<!-- evaluate: (\S+) -->\n).*?(\n<!-- end -->)",
-                  lambda m: m[1] + table(m[2]) + m[3], text, flags=re.S)
+    # An empty block has no line of its own. Without the check its match would run on to the end of the next block.
+    if len(re.findall(r"<!-- evaluate: \S+ -->\n(?:(?!<!-- evaluate: ).)*?<!-- end -->", text, flags=re.S)) != text.count("<!-- evaluate: "):
+        raise SystemExit("A block <!-- evaluate: file --> has no <!-- end -->")
+    return re.sub(r"(<!-- evaluate: (\S+) -->\n).*?(<!-- end -->)",
+                  lambda m: m[1] + table(m[2]) + "\n" + m[3], text, flags=re.S)
 
 
 def evaluate(path, rounds=ROUNDS):
@@ -222,7 +263,7 @@ def evaluate(path, rounds=ROUNDS):
             intervals=dict(zip(("precision", "recall", "f1"), map(interval, zip(*draws[name])))),
             linked=dict(right=hits, decided=len(linked), interval=wilson(hits, len(linked)),
                         deferred=sum(r[name] == "1" and r["same"] not in {"0", "1"} for r in rows)),
-            deferred_as_different=worst, deferred_as_same=best, by_event=by_event(rows, pools, name))
+            deferred_as_different=worst, deferred_as_same=best, one_label=one_label(rows, pools, name), by_event=by_event(rows, pools, name))
     result["unseen"] = unseen(rows, pools, names)
     if len(names) > 1:
         first, last = names[0], names[-1]
@@ -259,9 +300,17 @@ def show(result):
         print(f"\n{d['from']} → {d['to']} 차이의 95% 구간: " + ", ".join(
             f"{label} {d[key][0]*100:+.1f}~{d[key][1]*100:+.1f}%p" for key, label in
             (("precision", "정밀도"), ("recall", "재현율"), ("f1", "F1"))))
+    print("\n위 구간은 표본을 뽑는 데서 오는 불확실성만 담는다. 판정 하나가 반대였다면 가장 나쁜 경우 "
+          + ", ".join(f"{name} 정밀도 {p:.1%}(`{a}` 층), 재현율 {r:.1%}(`{b}` 층)" for name, d in result["detectors"].items()
+                      for (p, a), (r, b) in [d["one_label"]]) + "이다. 큰 층에서 뽑은 한 쌍은 수천 쌍을 대표하므로 재현율은 그 층의 판정에 크게 달려 있다.")
     if result["unseen"]:
-        print("\n같은 사건이 한 쌍도 나오지 않은 층은 위 재현율에 0으로 들어간다. 표본이 작아 실제로는 다음까지 있을 수 있다(95% 상한): "
-              + ", ".join(f"{name} {u['judged']}쌍 확인, 전체 {u['pool']:,}쌍 중 최대 {u['pairs']:,}쌍" for name, u in result["unseen"].items()) + ".")
+        def line(name, u):
+            rest = f", 보류 {u['deferred']}쌍은 별도" if u["deferred"] else ""
+            if u["judged"] + u["deferred"] == u["pool"]:
+                return f"{name} {u['pool']:,}쌍을 모두 뽑아 확인{rest}(뽑지 않은 쌍 없음)"
+            return f"{name} {u['judged']}쌍 확인, 전체 {u['pool']:,}쌍 중 최대 {u['pairs']:,}쌍{rest}"
+        print("\n같은 사건이 한 쌍도 나오지 않은 층은 위 재현율에 0으로 들어간다. 뽑지 않은 쌍에 남아 있을 수 있는 수의 95% 상한"
+              "(비복원추출, 초기하분포)은 다음과 같다: " + ", ".join(line(name, u) for name, u in result["unseen"].items()) + ".")
 
 
 if __name__ == "__main__":

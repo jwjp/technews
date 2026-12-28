@@ -29,6 +29,12 @@ SECOND_LOOK = 0.1
 SUPPORT = 0.2
 # Market reports from different hours and photo captions often look alike, so they need more evidence.
 STRONG = 0.9
+# Two publishers whose descriptions share a phrase write from one source, so a middling pair of titles is enough.
+# Of 56 reviewed pairs with a shared phrase 54 were one event. Blogs repeat phrases between parts of a series,
+# and a visit to a show flat or a product test quotes the announcement without being a report of it.
+SAME_WORDS = 0.5
+SAME_WORDS_VALUE = 0.8
+_VISIT = re.compile(r"가보니|가봤|써보니|써봤|타보니|타봤|\[(?:현장|르포|체험|리뷰|집스포)[^\]]*\]")
 _WORD = re.compile(r"[가-힣]{2,}|[a-z][a-z0-9.\-]+")
 # Amounts with their unit, so that 5,300선 and 5,400선 differ but 3곳 and 5% do not.
 _AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(%|억|만명|만원|만|명|원|선|가구|개국|개|대|일|달러|배|곳|층|호|년|월|분기|단계|위|회|건|종|차)")
@@ -261,12 +267,14 @@ def first_stage(rows, vec, times, shared=()):
     return archive, pairs, table, probabilities(json.loads(MODEL.read_bytes())["first"], table)
 
 
-def score_pairs(rows, vec, times, scores=None):
+def score_pairs(rows, vec, times, scores=None, blogs=frozenset()):
     """Return {(newer, older): (probability, same text)} for every candidate.
 
     `scores` maps pair_key to the reranker score. When some are missing the first stage decides alone.
+    `blogs` names the sources that are not news publishers.
     """
-    shared = {pair: n for pair, n in evidence_pairs(rows, times).items() if n >= 6}
+    phrases = evidence_pairs(rows, times)
+    shared = {pair: n for pair, n in phrases.items() if n >= 6}
     if len(rows) < 2 or len(vec) < len(rows):
         # Without vectors only copied text is convincing.
         words = [tokens(row["title"]) for row in rows]
@@ -286,6 +294,12 @@ def score_pairs(rows, vec, times, scores=None):
     elif unsure:
         # A partial set would group the same titles differently from one run to the next.
         print(f"::warning::Using the first stage alone: {found.count(None)} of {len(unsure)} pairs have no reranker score")
+    for n, pair in enumerate(pairs):
+        if SAME_WORDS <= values[n] < SAME_WORDS_VALUE and pair in phrases:
+            left, right = (rows[k] for k in pair)
+            if not blogs & {*left["sourceIds"], *right["sourceIds"]} and (
+                    bool(_VISIT.search(left["title"])) == bool(_VISIT.search(right["title"]))):
+                values[n] = SAME_WORDS_VALUE
     return archive, {pair: (float(p), pair in shared and p >= .3) for pair, p in zip(pairs, values)}
 
 
@@ -294,7 +308,7 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
     controls = {s["id"] for s in sources if s.get("type") not in ("economy", "news")}
     titles = [row["title"] for row in rows]
     model = json.loads(MODEL.read_bytes())["first"]
-    archive, scored = score_pairs(rows, vec, times)
+    archive, scored = score_pairs(rows, vec, times, blogs=controls)
     known = {pair: p for pair, (p, _) in scored.items()}
 
     def refuse(left, right, copied):
@@ -310,7 +324,7 @@ def apply_model(rows, vec, times, signatures, sources, group, trace=None):
             # Different openings only lower the probability. 오픈AI and OpenAI are one company.
             if conflicts(titles[u], titles[v], subject=False):
                 return "conflict"
-            if not comparable(titles[u], titles[v], photos=known.get((u, v), 0) >= STRONG):
+            if not comparable(titles[u], titles[v], sure=known.get((u, v), 0) >= STRONG):
                 return "series"
             # One blog rarely reports an event twice, but it may post a translation of its own article.
             if set(rows[u]["sourceIds"]) & set(rows[v]["sourceIds"]) & controls and known.get((u, v), 0) < JOIN:

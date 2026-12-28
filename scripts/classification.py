@@ -26,7 +26,17 @@ _BROKER = re.compile(r"(?<![가-힣A-Za-z])(?!유가|토큰|전자|상품|외화
 _CORPORATE = re.compile(r"지분.{0,20}(?:취득|인수)|인수합병|M&A|경영권|수주|공장|신사업|조직 ?개편|임원.{0,8}(?:선임|승진|영입)|각자 ?대표|대표이사|법정관리|회생|시설 ?투자|합작|영업익|영업이익|순이익", re.I)
 _PRIVATE_FUND = re.compile(r"(?:성장|정책|모태|벤처|혁신|육성|RE100|상생|동반|협력|사모|블라인드)\S* ?펀드|[조억]원? ?(?:규모 ?)?\S* ?펀드|펀드 ?(?:조성|결성|출자|가동|운용사)")
 _PUBLIC_BODY = re.compile(r"^\W*(?:[가-힣]{2,6}(?:시|도|군|구|부|청|처)|한은|금융위|금감원|공정위),")
+# A quoted forecast signed with a short broker name, such as "농심, 4분기 호조"-하나, is research on a stock.
+_RESEARCH = re.compile(r"""["”'’]\s*[-–—]\s*(?:하나|신한|한투|한국|NH|KB|키움|대신|유안타|교보|현대차|iM|LS|DB|DS|SK|삼성|미래에셋|메리츠|한화|유진|"""
+                       r"""흥국|IBK|BNK|다올|부국|상상인|신영|한양|유화|케이프|리딩|[가-힣A-Za-z]+(?:증권|證))\s*$""")
+# A regular column about the exchange rate, whatever moved it that day.
+_CURRENCY = re.compile(r"\[[^\]]*환율[^\]]*\]")
 _TRANSLATION = re.compile(r"^\*?이 콘텐츠는 AI 번역 도구를 사용하여[^.]*[.]?")
+
+
+def settled(title):
+    """The topic of economy headlines whose form decides it. Neither the words nor the title model may change it."""
+    return "주식" if _RESEARCH.search(title) else "환율·채권" if _CURRENCY.search(title) else None
 
 
 def detect(section, text):
@@ -86,6 +96,8 @@ def classify(sources, title, categories="", summary=""):
         return []
     if section == "reading":
         title = _COMPANY_TAG.sub("", title)
+    if section == "economy" and settled(title):
+        return [settled(title)]
     for name, pattern in _OVERRIDES.get(section, {}).items():
         if pattern.search(title):
             if section == "economy" and name == "정책":
@@ -150,8 +162,8 @@ def reclassify(articles, sources):
                   for section, group in groups.items()}
         pending.append((article, labels, {topic for source in groups.get(SECTION, []) for topic in source.get("topics", [])}))
     economy = [entry for entry in pending if SECTION in entry[1]]
-    for (_, labels, _), better in zip(economy, refine([(a["title"], labels[SECTION], feed) for a, labels, feed in economy])):
-        if better:
+    for (article, labels, _), better in zip(economy, refine([(a["title"], labels[SECTION], feed) for a, labels, feed in economy])):
+        if better and not settled(article["title"]):
             labels[SECTION] = better
     for article, labels, _ in pending:
         article["topics"] = list(dict.fromkeys(t for names in labels.values() for t in names))
