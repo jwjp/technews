@@ -233,8 +233,11 @@ def generated(text):
                 from evaluate_highlights import holdout
             return holdout("reports/" + name)
         return tables("reports/" + name)
-    return re.sub(r"(<!-- evaluate: (\S+) -->\n).*?(\n<!-- end -->)",
-                  lambda m: m[1] + table(m[2]) + m[3], text, flags=re.S)
+    # An empty block has no line of its own. Without the check its match would run on to the end of the next block.
+    if len(re.findall(r"<!-- evaluate: \S+ -->\n(?:(?!<!-- evaluate: ).)*?<!-- end -->", text, flags=re.S)) != text.count("<!-- evaluate: "):
+        raise SystemExit("A block <!-- evaluate: file --> has no <!-- end -->")
+    return re.sub(r"(<!-- evaluate: (\S+) -->\n).*?(<!-- end -->)",
+                  lambda m: m[1] + table(m[2]) + "\n" + m[3], text, flags=re.S)
 
 
 def evaluate(path, rounds=ROUNDS):

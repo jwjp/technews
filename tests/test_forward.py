@@ -137,6 +137,16 @@ class RuleTests(unittest.TestCase):
             reclassify(articles, [dict(id="e", type="economy")])
         self.assertEqual([a["topics"] for a in articles], [["환율·채권"], ["환율·채권"], ["주식"], ["정책"]])
 
+    def test_an_empty_block_does_not_swallow_the_text_after_it(self):
+        from scripts import evaluate_sample
+        block = "<!-- evaluate: {}.csv -->\n{}<!-- end -->\n"
+        text = block.format("a", "") + "between\n" + block.format("b", "old\n") + "after\n"
+        with patch.object(evaluate_sample, "tables", lambda path: "new " + path):
+            self.assertEqual(evaluate_sample.generated(text), block.format("a", "new reports/a.csv\n") + "between\n"
+                             + block.format("b", "new reports/b.csv\n") + "after\n")
+            with self.assertRaises(SystemExit):
+                evaluate_sample.generated("<!-- evaluate: a.csv -->\nbetween\n" + block.format("b", ""))
+
     def test_price_reports_with_and_without_a_tag(self):
         tagged, plain = "[특징주] 범양건영, 정리매매 첫날 95%대 급락", "범양건영, 정리매매 첫날 95% 폭락"
         self.assertFalse(comparable(tagged, plain))
