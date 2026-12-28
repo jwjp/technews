@@ -19,7 +19,7 @@ jobs:
 
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    timeout-minutes: 40
     permissions:
       contents: write
       actions: write
@@ -54,15 +54,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! git diff --quiet -- site/data/candidates.json site/data/source_catalog.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/data/candidates.json site/data/source_catalog.json
-            git commit -m "Update weekly source candidates"
-            # A subscription may have been committed while the feeds were checked.
+          files="site/data/candidates.json site/data/source_catalog.json"
+          if git diff --quiet -- $files; then echo "Candidates are already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $files
+          git commit -m "Update weekly source candidates"
+          # Another job may commit while the feeds are checked. Put the update on the latest main.
+          for attempt in 1 2 3; do
             git pull --rebase --autostash
-            bash scripts/checked_push.sh
-          fi
+            if git diff --quiet origin/main HEAD; then echo "main already has these candidates"; exit 0; fi
+            code=0
+            python scripts/checked_push.py || code=$?
+            if [ "$code" -ne 3 ]; then exit "$code"; fi
+            echo "main moved, attempt $attempt of 3"
+          done
+          exit 1
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
