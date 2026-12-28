@@ -31,7 +31,7 @@ class BlindTests(unittest.TestCase):
         def label(a,b):
             self.assertNotIn("secret", str([a,b]))
             calls.append((a,b))
-            return "B" if len(calls) == 4 else "A"
+            return "R" if len(calls) == 4 else "S"
         history = audit(rows, date, [], label)
         self.assertEqual(calls[0], calls[1][::-1])
         self.assertEqual(history[0]["metrics"]["deferred"], 1)

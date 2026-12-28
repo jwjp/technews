@@ -1,0 +1,1909 @@
+{
+ "judge": "8f01059abe33",
+ "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+ "source": "reports/independent-release.csv",
+ "pairs": 100,
+ "metrics": {
+  "scored": 81,
+  "deferred": 19,
+  "tp": 27,
+  "fp": 1,
+  "fn": 9,
+  "tn": 44,
+  "accuracy": 0.8765,
+  "precision": 0.9643,
+  "recall": 0.75,
+  "f1": 0.8438
+ },
+ "answers": [
+  {
+   "left": "9df3c876a6a4ea37f1d2",
+   "right": "85e25e76c736ada65fa1",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page HTTP 403"
+    ],
+    []
+   ]
+  },
+  {
+   "left": "904ef1a632848ead5c3c",
+   "right": "052ad48d6208333da948",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "cda764f02896ac53bb54",
+   "right": "5624f090294795c98e2b",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "1bebc29aa364402927c0",
+   "right": "4e5d1370c73e9d939547",
+   "expected": "A",
+   "label": "B",
+   "votes": null,
+   "reason": "digest",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ca82314d860b9a0d516d",
+   "right": "38bd30766710ef359f43",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "cbaea09da5071f5146cf",
+   "right": "70af495990e24d264485",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "c5dc8c9388df1dd07b04",
+   "right": "b8695f73eab7abc1061f",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "a1af580322a6858d23be",
+   "right": "4d5fb02ae18a847c7bee",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "S",
+    "R"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "2f04de563efd474f33e1",
+   "right": "4ffd7f5dea2e65609190",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "30fa33ae82bf4eb30756",
+   "right": "c31e5ca56a8e8d90f129",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "5455350c6b49e1f8d814",
+   "right": "ece708ee89c808ea87b2",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "49d45f90a33af2abab1a",
+   "right": "96dbaa0427f5446487c2",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "S",
+    "R"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page unreachable"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "a55c31e9e335817e1bfc",
+   "right": "764ebe9d2a8536850502",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "4850ba4ce398e9e25e5c",
+   "right": "a71f9ffe95100c86ae90",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "1061e9b1b83827653eb3",
+   "right": "dab98701e3f0c33e92f7",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0d21d7c2f4e2fd299a00",
+   "right": "6e226e05ecd971505598",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "5a23a3133b197363ec4f",
+   "right": "283df05cdcfb9c30a6db",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "8ae5e00a91c540f4f271",
+   "right": "45f0ae994db73dcfe9e1",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "513bf46bd63681e3da66",
+   "right": "c4df1be7344f8897dc8b",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "dc65ea51b6587f018c5e",
+   "right": "47a95cea48eb364f4daf",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "2b2c899b3ec1f22364dd",
+   "right": "6da3b9f6bf739c93549c",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "f87f57edea8514a09949",
+   "right": "04b93d2127bca23cb619",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "484c91b814d14cc9ec06",
+   "right": "6f77d4c1b79961145197",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "4ed188fc2632df093bf1",
+   "right": "2d4776988e192cc64b18",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "3a12ae3d9605a822507a",
+   "right": "63efbf26f45bb10bd8b1",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "S",
+    "R"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "7e6eed070e86dcb0a3c7",
+   "right": "9065f06056f8fea26314",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "S",
+    "R"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0bcad322155c9e47f870",
+   "right": "5fdc1235c14333d9dd32",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "abf8a85f913a22ef8a68",
+   "right": "1147f2c3ee75419d0642",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "S",
+    "R"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "358cb5a7e2219f630dbd",
+   "right": "9c1407e5502f545ce12d",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "1808b6382d9a32044f20",
+   "right": "30838ee0c489f0040ab8",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0ea97f1648320a41c81b",
+   "right": "8852c0da794a78a5c684",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "fe5bbf4939194a9e9a98",
+   "right": "f39150e8998fe9e48931",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page unreachable"
+    ]
+   ]
+  },
+  {
+   "left": "2b2c899b3ec1f22364dd",
+   "right": "e1c4eaa07ce583672a10",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "e24dcc6edfe62c5d3d27",
+   "right": "b0282699944f215d9f56",
+   "expected": "A",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "1c71f074c69a053f5b80",
+   "right": "80ac539121c18db926b0",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "e52a8f3611e14ea1a0a6",
+   "right": "80e48f007664b39a102c",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "3c8517cf90cf55c3ee4d",
+   "right": "8db110fc164e44a605ab",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "5ea4e10371150c73db9d",
+   "right": "a9cf0c5fec589f96ac24",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ec5a1219cf5f09f9365f",
+   "right": "d71546b17dec16e7bb13",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0fdc30d5703ac3376079",
+   "right": "8b94fd6bcc08b34ba6c4",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "b175758432f4da27ba1f",
+   "right": "9d1bfb993d7006b5294f",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "60a7dc6d1e402c0e578a",
+   "right": "8984c9f8f78bca120765",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "35da29c730e6376cd2b5",
+   "right": "6a4e9c5b62f8a0ab9226",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0c0f55acb0e6eba82893",
+   "right": "1a5de1cb77d62ce07852",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "593a80e9e8bfd498677d",
+   "right": "4a9e28c802f0fad61e59",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "5f58ae34cf1d2def944d",
+   "right": "dcc9da3a5554fa142b7c",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ba24252c7b17f3d53ee9",
+   "right": "8b94fd6bcc08b34ba6c4",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "457fdfcff24201d58f1a",
+   "right": "b312b76e39cb730532c2",
+   "expected": "A",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "4963635e0769b0015b46",
+   "right": "429792edfc77fe6715f1",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "610697961102a418df46",
+   "right": "070e03509d2565354c88",
+   "expected": "A",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "7395c09f8a91816a2150",
+   "right": "3ac5cb04f42ee67bb45a",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "3a4b1266aa05cc81ad61",
+   "right": "9e534da4da9e8e3f5402",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    []
+   ]
+  },
+  {
+   "left": "bc9b0ffabb521bc2896e",
+   "right": "1f8c1d065f09c1158d89",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "eef6d71223e4ba961868",
+   "right": "f5f3e9e148ce5ae608d7",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page HTTP 403"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "54d5e028ba547af72748",
+   "right": "f32fb0bba337a3b96fa5",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "926a91e77caced93716a",
+   "right": "b67855d0afe778fceaf8",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "4ca40762ce578265746e",
+   "right": "d1ec88fb0fd1fab1d71e",
+   "expected": "B",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "3bc3d27e11737e1f0b2c",
+   "right": "790b6de0678f14df6f88",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "999bccffedbc8e7edc0c",
+   "right": "7971f161555caa63ad16",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "83829d30be837faa1306",
+   "right": "fc2345ae19424f29b02b",
+   "expected": "B",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "2d07823a34f812f3bb51",
+   "right": "2199e7aaac8040d9ca80",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "8bbb4ccfd59fd313c6d5",
+   "right": "677d9ec26ea03cf99f8c",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "af29d5b68a0bd3808e0c",
+   "right": "7fff1e0bebb88ef4c39f",
+   "expected": "B",
+   "label": "A",
+   "votes": [
+    "S",
+    "S"
+   ],
+   "reason": "same",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "b5e81b7ff27929dc3a43",
+   "right": "617347ce2c8fb0777edd",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "fe9496f61174178579da",
+   "right": "34f2fb40e63812544570",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "31260959e5612b078cd2",
+   "right": "9e2f8e3a5c0bea077035",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "67cd10b4459d1f9b0cef",
+   "right": "17eab0ac49b942ef6cd2",
+   "expected": "B",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "8239d599eb2697605faa",
+   "right": "f0971d51a1fad201f248",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "3e385162380cf1488069",
+   "right": "4e470c4b9a098b66c50a",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0b4e5bd33422fa8e8c42",
+   "right": "82fe262cc3dbee5a4ad1",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "613f6c88825f4de9a684",
+   "right": "5f22fe7c9daaef38a8f4",
+   "expected": "B",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "fda7a208c9cd95d261cd",
+   "right": "a8ecfd648f562c5697ea",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "N",
+    "R"
+   ],
+   "reason": "unrelated",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page HTTP 403"
+    ]
+   ]
+  },
+  {
+   "left": "4a0ec2f540212e0ef2eb",
+   "right": "846f884b119ec0c15077",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "12b89a2d8223a6b7d53b",
+   "right": "6a2739538bc1480e6165",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "8c14ba1664cb58844da0",
+   "right": "4482d1c5ec358a18c2d0",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ffa4b3b121e5e1fab1d6",
+   "right": "f07376e164b1926d5251",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "d30bbe524e20025c5c16",
+   "right": "be3f1fcdb555e5ce67eb",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "fe8068553747d60bcd2a",
+   "right": "e01c62a9394236c3c400",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "c290e6126faa38283bad",
+   "right": "f2d7db68f342f29502d3",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "66440724975f05f40ca7",
+   "right": "85cf779c0f4b12260eba",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "314c218fbdc56bae989a",
+   "right": "6d2054f4ac3966c11c43",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "a2adb1ac3564740ce2f5",
+   "right": "4d0ece0c19b47b20466a",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ff078892924fdfaf10ff",
+   "right": "880b76379ebd7969c56c",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "b45c41deade0b18bbab6",
+   "right": "41559d04cc9deb14af02",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "0bfbd1d135f37994b041",
+   "right": "ab87de9ef96593bada88",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "de72d1c890ce916694d9",
+   "right": "661d42e1c7dc1bfa87a8",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "c1e7afb972e1d402e96e",
+   "right": "a1ee33a52509d4458ad2",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "d66a06d8fe089247f5db",
+   "right": "1fe63caa5060eddea64d",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "dd8326bcdcfcb6579b8c",
+   "right": "f231971f945b9bce39ae",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "66881ae3cd31ff7029f3",
+   "right": "f374e0918da6bb9a8ce5",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "fea175828b9a399af04f",
+   "right": "e01d5cfc3ed7d6c901a3",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "cf8d00b039cc778fb90e",
+   "right": "c19f7ff3eb01b3ed1e3c",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "d477bc66248d85f067fa",
+   "right": "d6338996ce917c397eb7",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "ffa4b3b121e5e1fab1d6",
+   "right": "4d0ece0c19b47b20466a",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "e2f6dd3bcabfe91823be",
+   "right": "c3bdc227f8e6fedbfe18",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "9548f073156a6b09c24e",
+   "right": "c8ba4731500f5d7d375b",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "1341d3714735daf5d638",
+   "right": "39818b0cddb15852b238",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "25267591ac60da90218d",
+   "right": "a86eeb0cc1c220d3e85d",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "R"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "d307101e50cc5c0387fb",
+   "right": "999cb7e7ca32177ac6cc",
+   "expected": "B",
+   "label": "B",
+   "votes": [
+    "R",
+    "N"
+   ],
+   "reason": "related",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  },
+  {
+   "left": "df5b4c807e58feb1aa5c",
+   "right": "52cd0789e7ff37070c18",
+   "expected": "B",
+   "label": "C",
+   "votes": [
+    "R",
+    "S"
+   ],
+   "reason": "order_disagreement",
+   "evidence": [
+    [
+     "page description"
+    ],
+    [
+     "page description"
+    ]
+   ]
+  }
+ ]
+}

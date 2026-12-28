@@ -77,7 +77,8 @@ def main():
     from blind_audit import audit
     past = json.loads(previous.read_bytes()) if previous.exists() else {}
     history = past.get("history", [])
-    blind = audit(articles, data["generatedAt"], past.get("blind", []), baseline=baseline)
+    from evidence import collect
+    blind = audit(articles, data["generatedAt"], past.get("blind", []), baseline=baseline, look_up=collect)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):

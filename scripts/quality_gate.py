@@ -26,13 +26,16 @@ def labeled(sources):
 
 def baseline(articles, sources):
     """Classify the same articles with the rules before their last change."""
-    rev = subprocess.check_output(["git", "log", "-1", "--format=%H", "--",
-                                   "scripts/classification.py", "scripts/topics.json"], text=True).strip()
+    files = ["scripts/classification.py", "scripts/topics.json", "scripts/topic_model.py", "scripts/topic-model.json"]
+    rev = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", *files], text=True).strip()
     with TemporaryDirectory() as temp:
-        for name in ("classification.py", "topics.json"):
-            Path(temp, name).write_bytes(subprocess.check_output(["git", "show", f"{rev}^:scripts/{name}"]))
-        code = "import json,sys,classification as c; d=json.load(sys.stdin); c.reclassify(d['articles'],d['sources']); print(json.dumps(d['articles']))"
-        return json.loads(subprocess.check_output([sys.executable, "-c", code], cwd=temp,
+        for name in subprocess.check_output(["git", "ls-tree", "--name-only", f"{rev}^", "scripts/"], text=True).split():
+            if name.endswith((".py", ".json")):
+                Path(temp, Path(name).name).write_bytes(subprocess.check_output(["git", "show", f"{rev}^:{name}"]))
+        # The working folder stays, because the older rules read the same title vectors.
+        code = ("import json,sys; sys.path.insert(0,sys.argv[1]); import classification as c; d=json.load(sys.stdin); "
+                "c.reclassify(d['articles'],d['sources']); print(json.dumps(d['articles']))")
+        return json.loads(subprocess.check_output([sys.executable, "-c", code, temp],
                           input=json.dumps(dict(articles=articles, sources=sources)).encode(), env={**os.environ, "PYTHONUTF8":"1"}))
 
 
@@ -52,7 +55,7 @@ def metrics(data, articles, samples):
     with open("reports/topic-labels.csv", encoding="utf-8-sig", newline="") as file:
         for row in csv.DictReader(file):
             guessed = judged[row["section"]].get(row["id"])
-            if guessed is None or not row["split"].startswith("test"):
+            if guessed is None or not row["split"].startswith(("test", "release")):
                 continue
             main = set(filter(None, row["main"].split("|")))
             allowed = main | set(row["also"].split("|"))

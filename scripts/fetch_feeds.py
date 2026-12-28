@@ -63,6 +63,12 @@ class NotAFeed(ValueError):
     """The server answered with a web page instead of a feed."""
 
 
+# The site publishes at least this often, nights and weekends included. The longest pause seen was 5 hours.
+SITEMAP_MAX_AGE_HOURS = 8
+# No section of these sources was silent for more than 25 hours. A longer silence needs a look.
+QUIET_LIMIT_HOURS = 36
+
+
 class Quiet(Exception):
     """The feed is empty because the section published nothing in the feed's period."""
 
@@ -202,6 +208,9 @@ def listed_entries(source: dict, now: datetime | None = None) -> list[dict]:
     Some feeds only carry the last few hours, so they are empty at night. The section page says
     which articles belong to the section and the sitemap gives their titles and dates. Return the
     articles the feed should have had, or raise Quiet when there were none.
+
+    Quiet needs proof: the sitemap must be up to date, and the section page may not list an article that
+    is newer than the period but absent from the sitemap. Everything else stays a failure.
     """
     rule = source["emptyCheck"]
     now = now or datetime.now(timezone.utc)
@@ -223,8 +232,16 @@ def listed_entries(source: dict, now: datetime | None = None) -> list[dict]:
         return datetime.fromisoformat(known[key][1].replace("Z", "+00:00"))
     if min(map(moment, known)) > since:
         raise ValueError("sitemap does not cover the period of the feed")
+    newest = max(map(moment, known))
+    if now - newest > timedelta(hours=SITEMAP_MAX_AGE_HOURS):
+        raise ValueError(f"sitemap stopped at {newest.isoformat()}")
     recent = [known[key] for key in listed if key in known and moment(key) >= since]
     if not recent:
+        # Numbers grow with time, so a higher one than all older articles have is new, dated or not.
+        last = max((int(key) for key in known if key.isdigit() and moment(key) < since), default=0)
+        unknown = [key for key in listed if key not in known and key.isdigit() and int(key) > last]
+        if unknown:
+            raise ValueError(f"{len(unknown)} new articles on the section page are missing from the sitemap")
         raise Quiet
     return [article_entry(source, title, link, published) for link, published, title in recent]
 
@@ -465,14 +482,19 @@ def failed_health(sid: str, previous: dict, now: str, error: str) -> dict:
     streak = {} if previous.get("ok") else previous
     return {"id": sid, "ok": False, "count": 0, "error": error,
             "lastSuccessAt": previous.get("lastSuccessAt"),
+            **({"quietSince": previous["quietSince"]} if previous.get("quietSince") else {}),
             "failedSince": streak.get("failedSince", now),
             "consecutiveFailures": streak.get("consecutiveFailures", 0) + 1}
 
 
 def quiet_health(sid: str, previous: dict, now: str) -> dict:
-    """Nothing was collected, so the last success stays where it was."""
+    """Nothing was collected, so the last success stays where it was. A silence without end is a failure."""
+    since = previous.get("quietSince") or now
+    hours = (datetime.fromisoformat(now) - datetime.fromisoformat(since)).total_seconds() / 3600
+    if hours > QUIET_LIMIT_HOURS:
+        return failed_health(sid, {**previous, "quietSince": since}, now, f"{int(hours)}시간째 새 글 없음 (확인 필요)")
     return {"id": sid, "ok": False, "quiet": True, "count": 0, "error": QUIET, "checkedAt": now,
-            "lastSuccessAt": previous.get("lastSuccessAt")}
+            "quietSince": since, "lastSuccessAt": previous.get("lastSuccessAt")}
 
 
 def track_recent(item: dict, previous: dict) -> dict:

@@ -2,6 +2,7 @@
 
   EVENT_VECTORS=1 python scripts/evaluate_highlights.py list <revision> > new.csv    stories that still need a label
   EVENT_VECTORS=1 python scripts/evaluate_highlights.py score <revision>             scores of both versions
+  python scripts/evaluate_highlights.py holdout      the weeks that no rule and no model had seen, from the stored lists
 
 <revision> holds the earlier scripts/highlights.py. Groups and topics come from the current code for both,
 so that only the ranking differs. Labels are in reports/highlight-labels.csv:
@@ -19,10 +20,16 @@ from pathlib import Path
 import subprocess
 import sys
 
-from build_site import is_trial
-from classification import reclassify
-from stories import assign_stories
-import highlights as current
+if __package__:
+    from .build_site import is_trial
+    from .classification import reclassify
+    from .stories import assign_stories
+    from . import highlights as current
+else:
+    from build_site import is_trial
+    from classification import reclassify
+    from stories import assign_stories
+    import highlights as current
 
 LABELS = Path("reports/highlight-labels.csv")
 # Hours and number of stories of each period, as in site/state.js.
@@ -99,6 +106,30 @@ def pending(data, versions):
     writer.writerows(rows)
 
 
+def holdout(path="reports/highlight-holdout.csv"):
+    """Labels were given to the mixed lists of both versions, without the version or the rank."""
+    with open(path, encoding="utf8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    lines = ["| 기간 | 규칙 | 소식 | 중요 | 보통 | 홍보성 | 같은 사건 중복 |", "|---|---|---:|---:|---:|---:|---:|"]
+    for period in PERIODS:
+        for column, name in (("before", "이전"), ("after", "현재")):
+            count, events = Counter(), Counter()
+            for row in rows:
+                for place in filter(None, row[column].split(";")):
+                    section, shown = place.split(":")
+                    if shown == period:
+                        count[row["kind"]] += 1
+                        events[row["week"], section, row["event"] or row["id"]] += 1
+            n = sum(count.values())
+            lines.append(f"| {period} | {name} | {n} | {count['important']} ({count['important'] / n:.0%}) | {count['ordinary']} | "
+                         f"{count['promo']} ({count['promo'] / n:.0%}) | {sum(events.values()) - len(events)} |")
+    important = {(r["week"], r["event"] or r["id"]) for r in rows if r["kind"] == "important"}
+    shown = {column: len({(r["week"], r["event"] or r["id"]) for r in rows if r["kind"] == "important" and "1주일" in r[column]})
+             for column in ("before", "after")}
+    lines += ["", f"두 규칙이 고른 중요 사건 {len(important)}개 가운데 1주일 목록에 나온 것: 이전 {shown['before']}개, 현재 {shown['after']}개."]
+    return "\n".join(lines)
+
+
 def score(data, versions):
     labels = read()
     kinds = {s["id"]: current.publisher(s) for s in data["sources"]}
@@ -140,6 +171,9 @@ def score(data, versions):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["holdout"]:
+        print(holdout())
+        raise SystemExit
     if len(sys.argv) != 3 or sys.argv[1] not in {"list", "score"}:
         raise SystemExit(__doc__)
     collected = load()

@@ -134,7 +134,12 @@ def article_topics(title, source, categories="", summary=""):
 
 def reclassify(articles, sources):
     """Only update labels. Preserve IDs, URLs, order, dates and retention data."""
+    if __package__:
+        from .topic_model import SECTION, refine
+    else:
+        from topic_model import SECTION, refine
     by_id = {source["id"]: source for source in sources}
+    pending = []
     for article in articles:
         groups = {}
         for sid in article["sourceIds"]:
@@ -143,8 +148,14 @@ def reclassify(articles, sources):
         labels = {section: classify(group, article["title"], article.get("categories", ""),
                                     article.get("summary", ""))
                   for section, group in groups.items()}
+        pending.append((article, labels, {topic for source in groups.get(SECTION, []) for topic in source.get("topics", [])}))
+    economy = [entry for entry in pending if SECTION in entry[1]]
+    for (_, labels, _), better in zip(economy, refine([(a["title"], labels[SECTION], feed) for a, labels, feed in economy])):
+        if better:
+            labels[SECTION] = better
+    for article, labels, _ in pending:
         article["topics"] = list(dict.fromkeys(t for names in labels.values() for t in names))
-        if len(groups) > 1:
+        if len(labels) > 1:
             article["topicsBySection"] = labels
         else:
             article.pop("topicsBySection", None)

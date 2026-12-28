@@ -1,0 +1,92 @@
+{
+ "precision-blind.csv": {
+  "sha256": "c20e1f54a4a030c0ae3d1584f812f874666c0af4c7b538799f7d1b102bf74f47",
+  "use": "회귀 확인. 2026-12-24부터 개발에 쓰였다",
+  "articles": "2026-12-24 수집본 a17b2d8",
+  "detectors": {
+   "before": {
+    "commit": "1995c5a",
+    "model": "규칙 묶기 (MiniLM 벡터와 정규식, 학습 모델 이전), PR #17 직전"
+   },
+   "after": {
+    "commit": "43e07c3",
+    "model": "규칙 묶기 (MiniLM 벡터와 정규식, 학습 모델 이전), PR #17"
+   }
+  }
+ },
+ "independent-2026-12.csv": {
+  "sha256": "1ddf4816104ae2f3bbf2d5c01cb3b5b980774cdb07e7470815571889ed846884",
+  "use": "학습용. 2026-12-24에는 독립 평가였다",
+  "articles": "2026-12-05 수집본 a4ab229",
+  "detectors": {
+   "before": {
+    "commit": "43e07c3",
+    "model": "규칙 묶기 (MiniLM 벡터와 정규식, 학습 모델 이전)"
+   },
+   "after": {
+    "commit": "8672707",
+    "model": "한 단계 모델 (e5 int8, PR #18)"
+   }
+  }
+ },
+ "independent-2026-12b.csv": {
+  "sha256": "4f479a71efd25dd2f23060bed53ceda13919e1de06607b7856a7ec212f231165",
+  "use": "학습용. 2026-12-27에는 독립 평가였다",
+  "articles": "2026-12-24 02:26 UTC 이후 처음 수집된 기사",
+  "detectors": {
+   "before": {
+    "commit": "6498cf3",
+    "model": "한 단계 모델 (e5 int8, PR #18)"
+   },
+   "after": {
+    "commit": "-",
+    "model": "폐기한 첫 후보"
+   }
+  }
+ },
+ "independent-2026-12c.csv": {
+  "sha256": "dd6b020da8a24097363dfd826da54a8575b4f1bc8ae9d60926e3f0419b700831",
+  "use": "학습용. 2026-12-27에는 독립 평가였다",
+  "articles": "2026-10-28, 11-13, 12-09 수집본",
+  "detectors": {
+   "before": {
+    "commit": "6498cf3",
+    "model": "한 단계 모델 (e5 int8, PR #18)"
+   },
+   "after": {
+    "commit": "-",
+    "model": "폐기한 둘째 후보"
+   }
+  }
+ },
+ "independent-release.csv": {
+  "sha256": "7798cc0268ee840ce8109c97992cc185fbdfdd39a384d1b7ec5dde0a7344256f",
+  "use": "회귀 확인. PR #23의 독립 평가였고 결과를 본 뒤 후속 모델을 개발했다",
+  "articles": "2026-10-28, 11-13, 12-09 수집본",
+  "detectors": {
+   "before": {
+    "commit": "6498cf3",
+    "model": "한 단계 모델 (e5 int8, PR #18)"
+   },
+   "after": {
+    "commit": "a68f99a",
+    "model": "두 단계 모델 (e5 fp32와 gte, PR #23)"
+   }
+  }
+ },
+ "independent-2026-12-28.csv": {
+  "sha256": "a8087ef928211da369aba492bae333c4bc42df8296c413775e532a5e0da2a490",
+  "use": "독립 평가. 모델을 고정한 뒤 처음 수집된 기사이며 학습과 기준값 선택에 쓰지 않는다",
+  "articles": "2026-12-27 15:21 UTC 이후 처음 수집된 기사 (2026-12-28 03:20 UTC 수집본까지)",
+  "detectors": {
+   "before": {
+    "commit": "a68f99a",
+    "model": "두 단계 모델 (e5 fp32와 gte, PR #23)"
+   },
+   "after": {
+    "commit": "2fb8437",
+    "model": "두 단계 모델, 특징과 학습 자료 보강 (PR #25)"
+   }
+  }
+ }
+}

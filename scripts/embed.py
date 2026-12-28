@@ -98,4 +98,6 @@ def encode(articles, cache_name="vectors.npz"):
 
 
 if __name__ == "__main__":
-    encode(json.loads(Path(".local/articles.json").read_bytes())["articles"])
+    from topic_model import labeled
+    # The labeled titles too, so that the quality check judges the topic model and not the rules.
+    encode([*json.loads(Path(".local/articles.json").read_bytes())["articles"], *(text for _, text in labeled())])
