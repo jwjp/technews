@@ -1,0 +1,31 @@
+name: Measure the judges
+# Only after a change of a model or the prompt. The weekly report warns until reports/judge-panel.json is measured again.
+on:
+  workflow_dispatch:
+concurrency: judge-panel-${{ github.ref }}
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        panel: [release, forward, weekly]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/judges
+      - run: python scripts/replay_judge.py run ${{ matrix.panel }} panel-${{ matrix.panel }}.json | python scripts/summary.py
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: judge-panel-${{ matrix.panel }}
+          path: panel-${{ matrix.panel }}.json
+          if-no-files-found: error
+          retention-days: 90

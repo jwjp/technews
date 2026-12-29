@@ -2,9 +2,11 @@
 
 Two reports with similar titles are what every training set and evaluation looks for first. On 2026-12-29 the archive
 held 711 such pairs of four weeks, and 702 of them contained an article that had been labeled before. The archive also
-keeps only the newest articles of a busy outlet, so a third of them is gone within a day. Every build therefore sets a
-few new pairs aside. They are chosen by their titles alone, without vectors, probabilities or groups, and stay out of
-every other sample: evaluation_archive.py draws none of them.
+keeps only the newest articles of a busy outlet, so a third of them is gone within a day. Pairs
+that only the descriptions or a few rare words reveal ran short as well. Every build therefore sets a few new pairs of
+each kind aside, spread over the days of the week. They are found by blind_audit.candidates, from titles and fingerprints
+of descriptions, without vectors, probabilities or groups, and stay out of every other sample: evaluation_archive.py
+draws none of them.
 
 Only what an evaluation needs is kept: ids, times, titles, links and sources, no description. Each build also notes
 whether the published groups join the two articles, as long as both exist. The weekly run reads that note only after
@@ -19,20 +21,21 @@ nothing that was measured.
 from collections import Counter
 from datetime import datetime, timedelta
 import json
+import math
 import os
 from pathlib import Path
 import random
 import sys
 
 if __package__:
-    from .blind_audit import candidates, copies, used
+    from .blind_audit import BAND_NAMES, BANDS, ONE_EVENT, candidates, copies, korea, used
     from .build_site import is_trial
     from .checkpoint import fetch, git, publish
     from .data_paths import GROUPS, LOCAL_ARTICLES
     from .pair_model import version
     from .quality_history import known
 else:
-    from blind_audit import candidates, copies, used
+    from blind_audit import BAND_NAMES, BANDS, ONE_EVENT, candidates, copies, korea, used
     from build_site import is_trial
     from checkpoint import fetch, git, publish
     from data_paths import GROUPS, LOCAL_ARTICLES
@@ -42,14 +45,17 @@ else:
 BRANCH = "evaluation-queue"
 FILE = "queue.json"
 LOCAL = Path(".local/queue.json")
-# The other ways to find pairs reach their targets from the archive.
-BAND = "high"
-# Eight builds a day. A round takes 24 pairs, and twice as many let it avoid a crowd from one outlet.
-PER_BUILD, STOCK = 2, 72
+# How many pairs a Korean day may add. A round takes 24, 12, 12 and 24, and pairs of every day of the week should be
+# there to choose from. On working days the feeds bring 50 to 100 new pairs of each kind. `low` never runs short.
+PER_DAY = {"high": 7, "body": 4, "words": 4, "mid": 5}
+# Eight builds a day. No build takes more than this part of a day, or the morning would fill it.
+PART = 1 / 3
 FRESH_HOURS = 48
 KEEP_DAYS = 14
-# Of the pairs in store, at most this part may come from one outlet.
+# Of the pairs in store for one band, at most this part may come from one outlet.
 SHARE = .15
+# Notes about every build, for the trend in the weekly summary.
+LOG_DAYS = 14
 
 
 def checked(queue):
@@ -65,37 +71,75 @@ def held(queue):
 
 def refresh(queue, rows, groups, generated, taken, titles, mark):
     """The queue after one build. `groups` maps an article to its story, or is None after an incomplete build."""
-    now, by_id = datetime.fromisoformat(generated), {x["id"]: x for x in rows}
-    pairs = [dict(p) for p in queue["pairs"] if not taken & set(p["ids"])
-             and now - datetime.fromisoformat(p["queued"]) <= timedelta(days=KEEP_DAYS)]
+    now, by_id, today = datetime.fromisoformat(generated), {x["id"]: x for x in rows}, korea(generated)[:10]
+    pairs, dropped = [], Counter()
+    for p in queue["pairs"]:
+        if set(taken) & set(p["ids"]):
+            dropped["used"] += 1
+        elif now - datetime.fromisoformat(p["queued"]) > timedelta(days=KEEP_DAYS):
+            dropped["old"] += 1
+        else:
+            pairs.append(dict(p))
     # First the choice, then the look at the groups.
-    if len(pairs) < STOCK:
-        reserved = [title for p in pairs for _, title in p["inputs"]]
-        # A second report of a stored headline would count one event twice.
-        closed = taken | {i for p in pairs for i in p["ids"]}
-        recent = [x for x in rows if now - datetime.fromisoformat(x["publishedAt"]) <= timedelta(hours=FRESH_HOURS)]
-        closed |= copies(recent, titles | set(reserved))
-        pool = candidates([x for x in recent if x["id"] not in closed], now - timedelta(hours=FRESH_HOURS))[BAND]
-        random.Random(generated).shuffle(pool)
-        outlets = Counter(s for p in pairs for side in p["sources"] for s in side)
-        added = set()
+    recent = [x for x in rows if now - datetime.fromisoformat(x["publishedAt"]) <= timedelta(hours=FRESH_HOURS)]
+    # A second report of a stored event would count this event twice.
+    closed = set(taken) | held(dict(pairs=pairs)) | copies(recent, titles)
+    closed |= copies(recent, {title for p in pairs for _, title in p["inputs"]}, ONE_EVENT)
+    pools = candidates([x for x in recent if x["id"] not in closed], now - timedelta(hours=FRESH_HOURS))
+    rng, fresh, new, chosen = random.Random(generated), {}, Counter(), []
+    for band, day in PER_DAY.items():
+        pool = pools[band]
+        fresh[band] = len(pool)
+        rng.shuffle(pool)
+        stored = [p for p in pairs if p["band"] == band]
+        outlets = Counter(s for p in stored for s in {s for side in p["sources"] for s in side})
+        room = min(math.ceil(day * PART), day - sum(korea(p["queued"])[:10] == today for p in stored))
+        most = max(2, math.ceil(SHARE * day * 7))
         for a, b in pool:
-            if len(added) == 2 * PER_BUILD:
+            if new[band] >= room:
                 break
             mine = {s for i in (a, b) for s in by_id[i]["sourceIds"]}
-            if added & {a, b} or any(outlets[s] >= max(2, SHARE * STOCK) for s in mine):
-                continue
-            added |= {a, b}
-            outlets.update(mine)
             two = [by_id[a], by_id[b]]
-            pairs.append(dict(ids=[a, b], band=BAND, queued=generated, inputs=[[x["publishedAt"], x["title"]] for x in two],
+            if {a, b} & closed or any(outlets[s] >= most for s in mine) or copies(two, chosen, ONE_EVENT):
+                continue
+            closed |= {a, b}
+            chosen += [x["title"] for x in two]
+            outlets.update(mine)
+            new[band] += 1
+            pairs.append(dict(ids=[a, b], band=band, queued=generated, inputs=[[x["publishedAt"], x["title"]] for x in two],
                               urls=[x["url"] for x in two], sources=[x["sourceIds"] for x in two]))
     if groups is not None:
         for p in pairs:
             if all(i in by_id for i in p["ids"]):
                 stories = [groups.get(i, i) for i in p["ids"]]
                 p["seen"] = dict(version=mark, at=generated, stories=stories)
-    return dict(updatedAt=generated, pairs=pairs)
+    log = [e for e in queue.get("log", ()) if now - datetime.fromisoformat(e["at"]) <= timedelta(days=LOG_DAYS)]
+    log.append(dict(at=generated, fresh=fresh, added=dict(new), dropped=dict(dropped),
+                    gone=sum(not by_id.keys() >= set(p["ids"]) for p in pairs)))
+    return dict(updatedAt=generated, log=log, pairs=pairs)
+
+
+def report(queue):
+    """The trend of the last two weeks and whether the next round can be filled."""
+    log = queue.get("log") or []
+    if not log:
+        return
+    first, last = (datetime.fromisoformat(log[k]["at"]) for k in (0, -1))
+    days = max(1, (last - first).total_seconds() / 86400)
+    print(f"\n### 대기열 추이 · 최근 {days:.1f}일, 빌드 {len(log)}번\n")
+    print("| 찾은 방법 | 보관 | 한 회차 목표 | 하루 평균 추가 | 하루 한도 | 빌드마다 쓸 수 있던 새 후보(중앙값) | 다음 회차까지 7일 예상 |\n|---|---:|---:|---:|---:|---:|---:|")
+    for band, limit in PER_DAY.items():
+        stock = sum(p["band"] == band for p in queue["pairs"])
+        rate = sum(e["added"].get(band, 0) for e in log) / days
+        middle = sorted(e["fresh"].get(band, 0) for e in log)[len(log) // 2]
+        print(f"| {BAND_NAMES[band]} (`{band}`) | {stock} | {BANDS[band]} | {rate:.1f} | {limit} | {middle} | {stock + min(rate, limit) * 7:.0f} |")
+    lost = Counter()
+    for e in log:
+        lost.update(e["dropped"])
+    print(f"\n평가에 써서 뺀 쌍 {lost['used']}, {KEEP_DAYS}일이 지나 뺀 쌍 {lost['old']}. 보관 중인 쌍 가운데 {log[-1]['gone']}쌍은 기사가 보관본에서 빠졌지만 여기 남아 있습니다.")
+    outlets = Counter(s for p in queue["pairs"] for s in {s for side in p["sources"] for s in side})
+    if outlets:
+        print("가장 많은 출처: " + ", ".join(f"{name} {n}/{len(queue['pairs'])}쌍" for name, n in outlets.most_common(3)))
 
 
 def usable(queue, present, mark):
@@ -114,7 +158,8 @@ def load():
 def text(queue):
     """One pair per line."""
     lines = ",\n".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in queue["pairs"])
-    return f'{{"updatedAt": {json.dumps(queue["updatedAt"])}, "pairs": [\n{lines}\n]}}\n'
+    log = ",\n".join(json.dumps(e, separators=(",", ":")) for e in queue.get("log", ()))
+    return f'{{"updatedAt": {json.dumps(queue["updatedAt"])}, "log": [\n{log}\n], "pairs": [\n{lines}\n]}}\n'
 
 
 def collect():
