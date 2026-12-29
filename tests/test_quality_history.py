@@ -115,14 +115,16 @@ class HistoryTests(unittest.TestCase):
     @patch("builtins.print")
     def test_sampled_articles_are_not_drawn_again(self, _):
         date = "2026-12-23T06:00:00Z"
-        rows = [dict(id=str(i), title=f"{name} 실적 발표 {i % 2}", publishedAt=date, url=f"https://a.kr/{i}")
-                for i, name in enumerate(n for n in ("가나전자", "대한조선", "미래제약") for _ in range(2))]
+        # Three events, because an event is drawn once.
+        rows = [dict(id=str(i), title=f"{name} {i % 2}", publishedAt=date, url=f"https://a{i}.kr/{i}")
+                for i, name in enumerate(n for n in ("가나전자 실적 발표", "대한조선 파업 돌입", "미래제약 신약 허가") for _ in range(2))]
         first = blind_audit.audit(rows, date, [], lambda *_: "S")
         used = {i for p in first[0]["pairs"] for i in p["ids"]}
         # The record goes through an artifact in between.
         stored = self.store("a/.local/review.json", {"blind": first, "history": [{"date": date}]})
         again = blind_audit.audit(rows + [dict(rows[0], id=f"new{i}") for i in range(2)] + [dict(rows[0], id=f"late{i}", title=f"한빛항공 노선 증편 {i}") for i in range(2)], date, history.read(stored.parents[1])["blind"], lambda *_: "S")
         self.assertEqual(again[0], first[0])
+        self.assertEqual(used, set(map(str, range(6))))
         # Neither the same articles nor the same headline under a new address.
         self.assertEqual({i for p in again[1]["pairs"] for i in p["ids"]} - {"late0", "late1"} - set(map(str, range(6))), set())
         self.assertFalse(used & {i for p in again[1]["pairs"] for i in p["ids"]})
