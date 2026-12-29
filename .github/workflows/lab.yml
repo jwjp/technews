@@ -1,0 +1,40 @@
+name: Judge lab
+on:
+  push:
+    branches: [exp/judges]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        panel: ["1", "2"]
+        prompt: [en, ko]
+        model:
+          - {n: gemma4-e4b, u: google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B_q4_0-it.gguf, s: 676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee}
+          - {n: gemma4-12b, u: google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf, s: 93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b}
+          - {n: kanana-8b, u: mradermacher/kanana-1.5-8b-instruct-2505-GGUF/resolve/70384c5e9c98046f835b7693bfd65ad5f25c0d3e/kanana-1.5-8b-instruct-2505.Q4_K_M.gguf, s: 81c75556562d83bae5ed417eb7a345c2c78c3fc8dce10d9880e8abbeb55edb35}
+          - {n: qwen35-9b, u: unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf, s: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8}
+          - {n: qwen3-4b, u: unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf, s: 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: "3.12"}
+      - run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/judge"; mkdir -p "$base"
+          curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz -o "$base/server.tgz"
+          echo "2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a  $base/server.tgz" | sha256sum -c -
+          tar -xzf "$base/server.tgz" -C "$base" --strip-components=1
+          curl -fsSL --retry 3 "https://huggingface.co/${{ matrix.model.u }}" -o "$base/model.gguf"
+          echo "${{ matrix.model.s }}  $base/model.gguf" | sha256sum -c -
+          LD_LIBRARY_PATH="$base" "$base/llama-server" -m "$base/model.gguf" --host 127.0.0.1 --port 8091 -c 6144 -np 2 --cache-ram 512 > "$base/log" 2>&1 &
+          curl --retry 40 --retry-delay 5 --retry-connrefused --retry-all-errors -fsS -o /dev/null http://127.0.0.1:8091/health || { tail -50 "$base/log"; exit 1; }
+          python lab/lab.py ${{ matrix.panel }} ${{ matrix.prompt }} result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: "lab-${{ matrix.model.n }}-${{ matrix.prompt }}-${{ matrix.panel }}", path: result.json, retention-days: 7}
