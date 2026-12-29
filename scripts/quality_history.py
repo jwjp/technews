@@ -12,7 +12,7 @@ in an artifact only documents a new measurement until somebody commits it.
 
   python scripts/quality_history.py fetch                  in Actions, before weekly_quality.py
   python scripts/quality_history.py store <review.json>    add a finished record to the branch
-  python scripts/quality_history.py status                 compare the copies, fails when one lost a round
+  python scripts/quality_history.py status                 compare the copies and all commits, fails when a round was lost, changed or moved
   python scripts/quality_history.py export <file>          write the best record there is
   python scripts/quality_history.py floor <review.json>    refresh the copy in the repository
 """
@@ -34,6 +34,8 @@ REF = f"refs/technews/{BRANCH}"
 FILE = "weekly-rounds.json"
 # The review runs every Monday. A longer silence means that a run failed or was not stored.
 SILENT_DAYS = 9
+# The first commit of the branch. A head that does not descend from it was rewritten.
+FIRST = "d714da2d03bf8fb99b78a241ad7d8f5f73442b3f"
 
 
 def read(folder):
@@ -210,12 +212,41 @@ def store(path, remote="origin", tries=5, wait=3):
     return True
 
 
-def status(remote="origin", now=None, folder=Path(".local/status")):
+def chain(first=FIRST):
+    """Check the commits that branch() fetched. Returns errors: the newest one must hold every earlier one, unchanged
+    and in order. A commit in between that was damaged and repaired since is only worth a warning."""
+    commits = [line.split() for line in git("rev-list", "--topo-order", "--parents", REF).decode().splitlines()]
+    root, errors, newest = commits[-1][0], [], None
+    if not root.startswith(first):
+        errors.append(f"{BRANCH} no longer descends from its first commit {first}")
+    for commit, *_ in commits:
+        try:
+            record = checked(json.loads(git("show", f"{commit}:{FILE}")))
+        except (ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+            if commit == commits[0][0]:
+                return [*errors, f"The newest record of {BRANCH} is damaged"]
+            continue
+        rows = {field: [json.dumps(entry, sort_keys=True) for entry in record[field]] for field in FIELDS}
+        newest = newest or rows
+        for field in FIELDS:
+            left = iter(newest[field])
+            if not all(entry in left for entry in rows[field]):
+                errors.append(f"{BRANCH} changed, moved or dropped a part of {field} since commit {commit[:7]}")
+    blind = [json.loads(entry) for entry in newest["blind"]]
+    drawn = Counter(i for batch in blind for pair in batch["pairs"] for i in pair["ids"])
+    if again := sum(n > 1 for n in drawn.values()):
+        print(f"::warning::{again} articles were drawn for more than one pair of the weekly evaluations")
+    print(f"{BRANCH}: {len(commits)} commits since {root[:7]}, {sum(len(b['pairs']) for b in blind)} pairs of {len(drawn)} articles, "
+          + ("nothing of an earlier commit changed" if not errors else f"{len(errors)} errors"))
+    return errors
+
+
+def status(remote="origin", now=None, first=FIRST, folder=Path(".local/status")):
     """Compare the copies. Returns the errors: rounds that the branch should have and does not."""
     floor, (stored, _) = checked(json.loads(FLOOR.read_bytes())), branch(remote)
     if not stored:
         return [f"The branch {BRANCH} does not exist"]
-    errors = [f"{BRANCH} lacks a round of reports/weekly-rounds.json: {date}" for date in lost(floor, stored)]
+    errors = chain(first) + [f"{BRANCH} lacks a round of reports/weekly-rounds.json: {date}" for date in lost(floor, stored)]
     ahead = lost(stored, floor)
     print(f"{BRANCH}: {len(stored['history'])} checks, {len(stored['blind'])} rounds. "
           f"reports/weekly-rounds.json: {len(floor['history'])} checks, {len(floor['blind'])} rounds, {len(ahead)} behind")

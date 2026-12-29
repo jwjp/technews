@@ -216,7 +216,7 @@ def strata(rows, keep, before, after):
 
 
 def used_ids():
-    """Every article of any labeled pair file and any weekly round."""
+    """Every article of any labeled pair file and any weekly round, and those set aside for the next rounds."""
     found = set()
     for path in sorted(Path("reports").glob("*.csv")):
         with path.open(encoding="utf-8-sig", newline="") as file:
@@ -225,11 +225,13 @@ def used_ids():
                 found.update(row[k] for row in reader for k in ("left", "right"))
     if __package__:
         from .quality_history import known
+        from .reserve import held, load
     else:
         from quality_history import known
+        from reserve import held, load
     # The branch is ahead of the copy on `main` by the weeks since its last refresh.
     rounds = known()["blind"]
-    return found | {i for batch in rounds for pair in batch["pairs"] for i in pair["ids"]}
+    return found | held(load()[0]) | {i for batch in rounds for pair in batch["pairs"] for i in pair["ids"]}
 
 
 def draw(data, frozen, before, after, folder, seed="1"):

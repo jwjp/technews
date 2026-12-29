@@ -112,7 +112,7 @@ class WeeklySampleTests(unittest.TestCase):
         self.assertEqual(len(list(blind_audit.sample(rows, now, {"0a", "00"}, "seed", bands={"high": 9}, log=log))), 4)
         self.assertEqual((log["high"]["drawn"], log["high"]["days"]), (4, 28))
         blind_audit.coverage(log)
-        self.assertTrue(any("::warning::Sample short: high 4/9 after 28 days, 4 of 5" in str(call) for call in shown.call_args_list))
+        self.assertTrue(any("(high) 4/9쌍. 28일을 살펴 후보 5쌍 가운데 쓰지 않은 기사로만 된 것은 4쌍" in str(call) for call in shown.call_args_list))
 
     def test_no_outlet_decides_a_band_while_others_are_left(self):
         now = datetime(2026, 12, 29, tzinfo=timezone.utc)

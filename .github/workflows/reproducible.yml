@@ -104,7 +104,7 @@ jobs:
       - uses: ./.github/actions/event-vectors
       - run: python scripts/evaluation_archive.py reproduce ${{ matrix.sample }}
       # What the present code changes on the same articles. Differences are information here, damage is not.
-      - run: python scripts/evaluation_archive.py check ${{ matrix.sample }} --compare | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python scripts/evaluation_archive.py check ${{ matrix.sample }} --compare | python3 scripts/summary.py
         shell: bash
 
   compare:
@@ -120,5 +120,5 @@ jobs:
           pattern: groups-*
           merge-multiple: true
           path: results
-      - run: python3 scripts/fingerprint.py compare results/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python3 scripts/fingerprint.py compare results/*.json | python3 scripts/summary.py
         shell: bash

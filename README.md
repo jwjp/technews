@@ -157,7 +157,7 @@ node --test tests/*.cjs
 python scripts/build_site.py
 ```
 
-`tests/test_reproducible.py`는 입력 순서, 반복 실행, 손상된 캐시에도 묶음이 같은지 확인합니다. numpy가 없으면 일부를 건너뜁니다. 매주 월요일 `Weekly editorial review`는 새 기사로 묶기의 정밀도와 재현율을 다시 재고, 모델을 끈 규칙 묶기와 비교합니다. 한 회차는 최대 84쌍이며, 누적한 같은 사건이 100쌍이 될 때까지는 참고용입니다. 새 기사가 모자란 방법만 기간을 최대 28일까지 늘리고, 그래도 모자라면 목표와 실제 수를 적어 경고합니다. 평가에 쓴 수집본은 `reports/archives`에 있습니다. `python scripts/evaluation_archive.py reproduce <표본>`은 평가 당시의 커밋으로 같은 예측이 나오는지 확인하고, `check <표본> --compare`는 지금 코드가 무엇을 바꾸는지 보여 줍니다. 종료 코드는 0 일치, 3 입력 손상, 4 모델이나 규칙이 다름, 5 예측이 다름입니다. `Same groups on every computer`는 Linux와 Windows에서, 캐시가 있을 때와 없을 때 묶음이 같은지 확인합니다.
+`tests/test_reproducible.py`는 입력 순서, 반복 실행, 손상된 캐시에도 묶음이 같은지 확인합니다. numpy가 없으면 일부를 건너뜁니다. 매주 월요일 `Weekly editorial review`는 새 기사로 묶기의 정밀도와 재현율을 다시 재고, 모델을 끈 규칙 묶기와 비교합니다. 한 회차는 최대 84쌍이며, 누적한 같은 사건이 100쌍이 될 때까지는 참고용입니다. 새 기사가 모자란 방법만 기간을 최대 28일까지 늘리고, 그래도 모자라면 목표와 실제 수를 적어 경고합니다. 제목이 비슷한 쌍은 빌드할 때마다 두 쌍까지 미리 떼어 둔 대기열(`evaluation-queue` 브랜치, `scripts/reserve.py`)에서 먼저 뽑습니다. 경고는 실행 화면의 주석(annotation)과 실행 요약 맨 위에 함께 나옵니다. 요약에 쓸 출력은 파일로 바로 보내지 말고 `scripts/summary.py`를 거쳐야 경고가 사라지지 않습니다. 평가에 쓴 수집본은 `reports/archives`에 있습니다. `python scripts/evaluation_archive.py reproduce <표본>`은 평가 당시의 커밋으로 같은 예측이 나오는지 확인하고, `check <표본> --compare`는 지금 코드가 무엇을 바꾸는지 보여 줍니다. 종료 코드는 0 일치, 3 입력 손상, 4 모델이나 규칙이 다름, 5 예측이 다름입니다. `Same groups on every computer`는 Linux와 Windows에서, 캐시가 있을 때와 없을 때 묶음이 같은지 확인합니다.
 
 빌드 후 Node.js 22.12 이상과 Windows Edge 또는 Linux Chrome이 설치된 환경에서 아래 명령으로 브라우저 테스트를 실행할 수 있습니다. **Browser integration**은 main 대상 PR에서 실행되고, 모든 배포 작업에서도 함께 실행되어 통과해야만 게시됩니다. 실패해도 수집한 글은 `feed-data`에 저장됩니다. CSP 위반이나 외부 서버 요청이 있어도 실패합니다. 저장소의 샘플을 사용해 네 목록, 주요 소식, 묶음 읽음 처리, 설정 유지, 오프라인 전환, 부분 갱신 실패와 복구를 확인합니다.
 
@@ -176,7 +176,8 @@ node tests/browser/run.cjs
 - 매일 첫 일반 갱신 전에 직전 원본을 `YYYY-MM-DD.json`으로 보관합니다. 날짜는 백업한 날을 뜻합니다. 같은 날의 이후 작업은 해당 파일을 교체하지 않습니다. 백업 저장 실패 시 갱신도 중단합니다.
 - 새 글 목록이 직전 원본보다 30% 이상 줄면 저장 및 배포를 중단합니다. 출처 정리 등으로 감소 원인이 확인된 경우에만 Actions에서 **Refresh feeds and publish Pages → Run workflow → allow_large_drop**을 선택합니다. 수집 전체 실패와 빈 목록은 예외를 허용하지 않습니다.
 - 주간 평가 이력은 네 곳에 있습니다. Actions 아티팩트(90일), `quality-history` 브랜치(평가가 끝날 때마다 커밋 하나를 더하고 다시 쓰지 않음), `reports/weekly-rounds.json`, 비공개 저장소의 `quality/`입니다. 다음 평가는 이 가운데 앞의 셋을 합쳐 이어 갑니다. `quality-history`에는 강제 푸시하지 말고 지우지 마세요. 이 브랜치의 푸시는 사이트를 다시 배포하지 않습니다.
-- `Independent feed backup`이 매일 `python scripts/quality_history.py status`로 복사본끼리 비교하고, 브랜치에 빠진 회차가 있으면 실패합니다. 손상된 커밋은 건너뛰고 그 앞의 커밋을 읽습니다. 직접 복구할 때는 남은 기록 파일로 `quality_history.py store <파일>`을 실행합니다. 없는 회차만 더해집니다.
+- `Independent feed backup`이 매일 `python scripts/quality_history.py status`로 복사본끼리 비교합니다. 브랜치에 빠진 회차가 있거나, 브랜치가 첫 커밋에서 이어지지 않거나, 앞 커밋의 기록이 바뀌거나 순서가 달라지면 실패합니다. 주간 평가가 끝날 때도 같은 검사를 합니다. 손상된 커밋은 건너뛰고 그 앞의 커밋을 읽습니다. 직접 복구할 때는 남은 기록 파일로 `quality_history.py store <파일>`을 실행합니다. 없는 회차만 더해집니다.
+- `evaluation-queue`는 다음 주간 평가에 쓸 쌍을 커밋 하나로 보관합니다. 제목, 시각, 링크, 출처와 마지막 묶기 결과만 있고 소개 문장은 없습니다. 지워지면 다음 빌드부터 다시 쌓이며, 이미 잰 평가에는 영향이 없습니다.
 - `main`의 기사 파일은 개발용 예시입니다. `feed-data`를 읽지 못하면 자동으로 예시를 게시하지 않습니다.
 
 ### 날짜별 복구

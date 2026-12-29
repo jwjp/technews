@@ -44,7 +44,7 @@ jobs:
       - name: Build compact Pages artifact
         run: python scripts/build_site.py --local
       - name: Check editorial quality
-        run: python scripts/quality_gate.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python scripts/quality_gate.py | python scripts/summary.py
         shell: bash
       - name: Test published collection in a browser
         run: |

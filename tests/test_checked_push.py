@@ -10,6 +10,8 @@ import tempfile
 import textwrap
 import unittest
 
+# With core.fsmonitor in the user's settings every temporary repository would leave a git process behind.
+os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false")
 ROOT = Path(__file__).resolve().parents[1]
 BASH = shutil.which("bash") if os.name != "nt" else next(
     (str(path) for path in [Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe"] if path.exists()), None)

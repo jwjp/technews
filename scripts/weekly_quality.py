@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 from html import escape
 from ipaddress import ip_address
 import json
-import sys
 from pathlib import Path
 import random
 import socket
@@ -72,21 +71,27 @@ def main():
     from event_score import report_pairs
     current["events"] = report_pairs(articles)
     for error in errors:
-        print("::warning::" + error, file=sys.stderr)
+        print("::warning::" + error)
     from blind_audit import audit
     from quality_history import load, lost
     past = load()
     history = past["history"]
     from evidence import collect
-    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect, kinds=kinds)
+    from pair_model import version
+    from reserve import LOCAL, checked, usable
+    queue = checked(json.loads(LOCAL.read_bytes())) if LOCAL.exists() else {"pairs": []}
+    ready = usable(queue, {a["id"] for a in articles}, version())
+    if len(ready) < len(queue["pairs"]):
+        print(f"::notice::대기열 {len(queue['pairs'])}쌍 가운데 {len(queue['pairs']) - len(ready)}쌍은 기사가 보관본에서 빠졌고 지금 모델의 예측이 없어 쓰지 않음")
+    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect, kinds=kinds, reserve=ready)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):
             for key, value in current[field].items():
                 change = value - last[field].get(key, value)
                 if (change > threshold if threshold > 0 else change < threshold):
-                    print(f"::warning::{key} {field} {change:+.1%}", file=sys.stderr)
-                    print("주의", escape(key), field, f"{change:+.1%}")
+                    name = {"other": "분야가 기타인 글", "sources": "수집 성공률"}[field]
+                    print(f"::warning::지난 점검보다 달라짐: {key} {name} {change:+.1%}")
     history = history + [dict(current, date=data["generatedAt"])]
     if missing := lost(past, {"history": history, "blind": blind}):
         raise SystemExit("::error::Earlier rounds are missing from the new record: " + ", ".join(missing))
