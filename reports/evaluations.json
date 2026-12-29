@@ -163,5 +163,34 @@
    "commit": "1df1627f78c9d533d90e463539805ed690ef72ac",
    "source": "fe16f01e35692d6f1d0ff4569677a14d0ff5167037bf4ca60a7c85cd6cba7bea"
   }
+ },
+ "forward-2026-12-29.csv": {
+  "sha256": "3001ae694dbc55efca0ee46584c0840f286facea9ea32d753d3e955524fd2cf3",
+  "use": "독립 평가. 규칙을 고정한 커밋이 공개된 뒤 처음 수집된 기사만 썼고, 결과를 본 뒤 묶기 규칙을 바꾸지 않았다. 다음 개발에 쓰면 회귀 확인용이 된다",
+  "articles": "2026-12-28 13:18:57 UTC 이후 처음 수집된 기사 (2026-12-29 03:31 UTC 수집본까지)",
+  "detectors": {
+   "before": {
+    "commit": "fcc341c",
+    "model": "두 단계 모델, 문장 공유와 특징주 규칙 (PR #29, 배포본)"
+   },
+   "after": {
+    "commit": "e60fb6d",
+    "model": "소개 단어, 증시 마감, 사진 기사, 이전 제목, 직전 묶음의 기억 추가 (PR #31)"
+   }
+  },
+  "frozen": {
+   "commit": "e60fb6d",
+   "at": "2026-12-28T13:18:56Z",
+   "public": "2026-12-28T13:18:57Z",
+   "model": "4a90a890"
+  },
+  "archive": {
+   "file": "forward-2026-12-29.json.xz",
+   "sha256": "5ac456baebc96cecf0611a98a97f50765b0d9bdac6a7ab7fa14c0511bd237e1a",
+   "rows": 9188,
+   "collectedAt": "2026-12-29T03:31:43Z",
+   "commit": "c3e13a3e1eefe7466fa973780f3bbeb3fa93395d",
+   "source": "6beaf8a478fcf13db4ace5457cf60ff2d963a05bf9c0d1e9bc3d646997b41df5"
+  }
  }
 }
