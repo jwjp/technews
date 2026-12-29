@@ -2,7 +2,8 @@
 name: Train the pair reader
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [exp/reader]
 
 permissions:
   contents: read
