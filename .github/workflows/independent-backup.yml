@@ -49,5 +49,5 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/quality_history.py status | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python scripts/quality_history.py status | python scripts/summary.py
         shell: bash

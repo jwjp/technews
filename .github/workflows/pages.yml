@@ -95,7 +95,7 @@ jobs:
       - name: Build compact Pages artifact
         run: python scripts/build_site.py --local
       - name: Check editorial quality
-        run: python scripts/quality_gate.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python scripts/quality_gate.py | python scripts/summary.py
         shell: bash
       - name: Test published collection in a browser
         run: |
@@ -107,6 +107,11 @@ jobs:
           if ! { python scripts/remember_groups.py && python scripts/checkpoint.py save; }; then
             echo "::warning::The groups of this build were not saved"
           fi
+      # A failure costs only a few candidates of the weekly evaluation.
+      - name: Reserve pairs for the weekly evaluation
+        timeout-minutes: 3
+        continue-on-error: true
+        run: python scripts/reserve.py collect || echo "::warning::No pairs were reserved for the weekly evaluation"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

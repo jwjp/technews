@@ -12,6 +12,9 @@ from unittest.mock import patch
 
 from scripts import blind_audit, quality_history as history
 
+# With core.fsmonitor in the user's settings every temporary repository would leave a git process behind.
+os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false")
+
 
 def round_(date, *ids, protocol=7):
     return dict(date=date, protocol=protocol, metrics={}, pairs=[dict(ids=list(pair), label="A", prediction="A") for pair in ids])
@@ -210,20 +213,44 @@ class BranchTests(unittest.TestCase):
     def test_status_names_what_the_branch_lacks(self):
         now = datetime(2026, 12, 29, tzinfo=timezone.utc)
         with patch.dict(os.environ, GITHUB_REPOSITORY=""):
-            self.assertEqual(len(history.status(now=now)), 1, "No branch")
+            self.assertEqual(len(history.status(first="", now=now)), 1, "No branch")
             history.store(self.finished(OLD))
-            self.assertEqual(history.status(now=now), [])
+            self.assertEqual(history.status(first="", now=now), [])
             (self.root / "floor.json").write_text(json.dumps(record(OLD, NEW)), encoding="utf8")
-            self.assertEqual(len(history.status(now=now)), 2)
+            self.assertEqual(len(history.status(first="", now=now)), 2)
         third = round_("2027-01-04T02:15:00Z", ("g", "h"))
         folder = self.root / "status"
         (folder / "7").mkdir(parents=True)
         history.store(self.finished(OLD, NEW))
         (folder / "7" / "review.json").write_text(json.dumps(record(OLD, NEW, third)), encoding="utf8")
         with patch.dict(os.environ, GITHUB_REPOSITORY="a/b"), patch.object(history, "runs", return_value=[7]):
-            found = history.status(now=now, folder=folder)
+            found = history.status(first="", now=now, folder=folder)
         self.assertEqual(len(found), 2)
         self.assertIn("run 7", found[0])
+
+    def test_every_commit_is_held_by_the_newest(self):
+        history.store(self.finished(OLD, NEW))
+        _, first = history.branch()
+        history.store(self.finished(round_("2027-01-04T02:15:00Z", ("g", "h"))))
+        history.branch()
+        self.assertEqual(history.chain(first), [])
+        self.assertEqual(len(history.chain("0000000")), 1, "Another root means a rewritten branch")
+        # Lost, changed and moved rounds. Each has the right commit before it.
+        third = json.loads(self.git("show", f"{history.REF}:{history.FILE}"))["blind"][2]
+        changed = dict(NEW, pairs=[dict(NEW["pairs"][0], label="B")])
+        head = history.branch()[1]
+        for rounds in ((OLD, NEW), (OLD, changed, third), (NEW, OLD, third)):
+            self.git("push", "-q", "-f", "origin", f"{head}:refs/heads/{history.BRANCH}")
+            self.put(json.dumps(dict(record(*rounds), history=history.known()["history"])).encode(), head)
+            history.branch()
+            self.assertTrue(history.chain(first), rounds)
+        # Repaired by the next run: the commit in between is no error.
+        self.git("push", "-q", "-f", "origin", f"{head}:refs/heads/{history.BRANCH}")
+        self.put(b"{", head)
+        history.branch()
+        self.assertEqual(len(history.chain(first)), 1)
+        history.store(self.finished(round_("2027-01-11T02:15:00Z", ("i", "j"))))
+        self.assertEqual(history.chain(first), [])
 
     def test_workflow_stores_on_main_only_and_never_forces(self):
         text = (ROOT / ".github/workflows/quality.yml").read_text(encoding="utf8")

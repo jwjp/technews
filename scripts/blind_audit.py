@@ -153,10 +153,11 @@ def candidates(rows, since):
     return found
 
 
-def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: ()):
+def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: (), reserved=None):
     """Yield (band, older, newer, days, pool) and write to `log` how well each band could be filled.
 
     `traits` names the outlet and the lists of an article. They only spread the sample. Every article is used once.
+    `reserved` holds pairs by band that reserve.py set aside. They come first, and no other band may take them.
     """
     rng, used = random.Random(seed), set()
     log = {} if log is None else log
@@ -164,6 +165,26 @@ def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: ()
     end = datetime.fromisoformat(end) if isinstance(end, str) else end
     taken = {band: [] for band in bands}
     spread = {band: Counter() for band in bands}
+    reserved = {band: list(pairs) for band, pairs in (reserved or {}).items() if band in bands}
+
+    def take(band, pool, days):
+        # First under the limit for one outlet or list, then whatever is left.
+        for limit in (max(1, math.ceil(bands[band] * SHARE)), math.inf):
+            for a, b in pool:
+                if len(taken[band]) == bands[band]:
+                    return
+                marks = {mark for i in (a, b) for mark in traits(i)}
+                if a in used or b in used or any(spread[band][mark] >= limit for mark in marks):
+                    continue
+                used.update((a, b))
+                spread[band].update(marks)
+                taken[band].append((band, a, b, days, len(pool)))
+    for band, pool in reserved.items():
+        rng.shuffle(pool)
+        take(band, pool, 0)
+        log[band].update(reserved=len(pool), fromReserve=len(taken[band]))
+    # What was not taken stays in store for the next round.
+    excluded = excluded | {i for pool in reserved.values() for pair in pool for i in pair}
     for days in WINDOWS:
         short = [band for band in bands if len(taken[band]) < bands[band]]
         if not short:
@@ -177,17 +198,7 @@ def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: ()
             pool = left[band]
             entry["windows"].append(dict(days=days, candidates=len(everything[band]), unused=len(pool)))
             rng.shuffle(pool)
-            # First under the limit for one outlet or list, then whatever is left.
-            for limit in (max(1, math.ceil(bands[band] * SHARE)), math.inf):
-                for a, b in pool:
-                    if len(taken[band]) == bands[band]:
-                        break
-                    marks = {mark for i in (a, b) for mark in traits(i)}
-                    if a in used or b in used or any(spread[band][mark] >= limit for mark in marks):
-                        continue
-                    used.update((a, b))
-                    spread[band].update(marks)
-                    taken[band].append((band, a, b, days, len(pool)))
+            take(band, pool, days)
     for band in bands:
         log[band].update(drawn=len(taken[band]), days=max((w["days"] for w in log[band]["windows"]), default=0))
         yield from taken[band]
@@ -196,18 +207,22 @@ def sample(rows, end, excluded, seed, bands=BANDS, log=None, traits=lambda i: ()
 def coverage(log):
     """How far each band reached its target, and a warning for every band that did not."""
     print("\n### 표본 확보율\n")
-    print("| 찾은 방법 | 목표 | 뽑음 | 확보율 | 찾은 후보 | 쓰지 않은 기사만 남긴 후보 | 살펴본 기간 |\n|---|---:|---:|---:|---:|---:|---:|")
+    print("| 찾은 방법 | 목표 | 뽑음 | 확보율 | 대기열에서 | 찾은 후보 | 쓰지 않은 기사만 남긴 후보 | 살펴본 기간 |\n|---|---:|---:|---:|---:|---:|---:|---:|")
     for band, e in log.items():
-        last = e["windows"][-1]
-        print(f"| {BAND_NAMES[band]} (`{band}`) | {e['target']} | {e['drawn']} | {e['drawn'] / e['target']:.0%} | {last['candidates']} | {last['unused']} | {e['days']}일 |")
+        # A band filled from the reserve alone never looked at the archive.
+        last = e["windows"][-1] if e["windows"] else dict(candidates="-", unused="-")
+        store = f"{e['fromReserve']}/{e['reserved']}" if "reserved" in e else "-"
+        print(f"| {BAND_NAMES[band]} (`{band}`) | {e['target']} | {e['drawn']} | {e['drawn'] / e['target']:.0%} | {store} | {last['candidates']} | {last['unused']} | {e['days']}일 |")
+    print("\n대기열은 새 글이 나올 때마다 제목만 보고 미리 떼어 둔 쌍입니다. 보관 기간이 지난 기사도 들어 있습니다.", end="")
     print("\n한 주로 모자란 방법만 기간을 한 주씩 최대 28일까지 늘립니다. 학습, 개발, 이전 평가에 쓴 기사와 제목이 거의 같은 기사는 기간과 관계없이 뺍니다.")
     for band, e in log.items():
         if e["drawn"] < e["target"]:
-            print(f"::warning::Sample short: {band} {e['drawn']}/{e['target']} after {e['days']} days, "
-                  f"{e['windows'][-1]['unused']} of {e['windows'][-1]['candidates']} candidates unused")
+            print(f"::warning::표본 부족: {BAND_NAMES[band]} ({band}) {e['drawn']}/{e['target']}쌍. {e['days']}일을 살펴 "
+                  f"후보 {e['windows'][-1]['candidates']}쌍 가운데 쓰지 않은 기사로만 된 것은 {e['windows'][-1]['unused']}쌍")
 
 
-def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None, kinds=None):
+def used(prior):
+    """IDs and titles of every article that was labeled, trained on or drawn in an earlier round."""
     excluded = {i for batch in prior for pair in batch["pairs"] for i in pair["ids"]}
     titles = {title for batch in prior for pair in batch["pairs"] for _, title in pair.get("inputs", ())}
     excluded.update(Path("reports/calibration-ids.txt").read_text().splitlines())
@@ -223,6 +238,17 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
                 for pair in reader:
                     excluded.update((pair["left"], pair["right"]))
                     titles.update(pair[k] for k in ("left_title", "right_title") if pair.get(k))
+    return excluded, titles
+
+
+def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None, kinds=None, reserve=()):
+    """Add a round to `prior`. `reserve` holds pairs of reserve.py that still have a prediction of this detector."""
+    excluded, titles = used(prior)
+    present = {x["id"] for x in rows}
+    # Articles that left the archive since they were set aside. Nothing but the judge and the sample sees them.
+    gone = {i: dict(id=i, title=title, publishedAt=when, url=url, sourceIds=sources) for p in reserve
+            for i, (when, title), url, sources in zip(p["ids"], p["inputs"], p["urls"], p["sources"]) if i not in present}
+    archive, rows = rows, [*rows, *gone.values()]
     titles.update(x["title"] for x in rows if x["id"] in excluded)
     excluded |= copies(rows, titles)
     # Nothing from the detector is copied here: no story, no topic, no score.
@@ -233,9 +259,12 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
 
     def lists(i):
         return sorted({(kinds or {}).get(s) or "reading" for s in origin[i]})
-    log = {}
-    drawn = list(sample([dict(x, contentSketch=marks.get(i)) for i, x in known.items()], generated, excluded, generated, log=log,
-                        traits=lambda i: origin[i]))
+    log, store = {}, defaultdict(list)
+    for p in reserve:
+        if not excluded & set(p["ids"]):
+            store[p["band"]].append(tuple(p["ids"]))
+    drawn = list(sample([dict(x, contentSketch=marks.get(i)) for i, x in known.items() if i in present], generated, excluded, generated,
+                        log=log, traits=lambda i: origin[i], reserved=store))
     found = look_up([known[i] for _, a, b, *_ in drawn for i in (a, b)]) if look_up else {}
     pairs = []
     for band, a, b, days, pool in drawn:
@@ -247,12 +276,16 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
                           urls=[known[i].get("url") for i in (a, b)], evidence=[found.get(i, {}).get("kinds", []) for i in (a, b)],
                           votes=votes, label=label, reason=reason))
     # Freeze both judgments before looking up either event ID.
-    groups = {r["id"]: r.get("story", r["id"]) for r in rows}
+    groups = {r["id"]: r.get("story", r["id"]) for r in archive}
+    noted = {tuple(p["ids"]): p for p in reserve}
     for p in pairs:
         a,b = p["ids"]
-        p["prediction"] = "A" if groups[a] == groups[b] else "B"
+        if found := noted.get((a, b)):
+            p["queued"] = found["queued"]
+        # The last build that had both articles speaks for a pair that is no longer complete.
+        p["events"] = [groups[a], groups[b]] if present.issuperset(p["ids"]) else found["seen"]["stories"]
+        p["prediction"] = "A" if p["events"][0] == p["events"][1] else "B"
         # For the balance of the sample: which events, lists and sources it consists of.
-        p["events"] = [groups[a], groups[b]]
         p["sources"] = [origin[a], origin[b]]
         p["sections"] = [lists(i) for i in (a, b)]
     if pairs:
@@ -261,10 +294,11 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
                      pairs=pairs, metrics=metrics(pairs))
         if baseline is not None:
             before = {r["id"]: r.get("story",r["id"]) for r in baseline}
-            for p in pairs:
+            both = [p for p in pairs if before.keys() >= set(p["ids"])]
+            for p in both:
                 a,b = p["ids"]
                 p["baseline"] = "A" if before[a] == before[b] else "B"
-            batch["baseline"] = metrics([dict(p,prediction=p["baseline"]) for p in pairs])
+            batch["baseline"] = metrics([dict(p,prediction=p["baseline"]) for p in both])
         prior = prior + [batch]
     current = metrics(pairs)
     print("## 이번 주 표본 · 한 회차")
@@ -298,9 +332,11 @@ def audit(rows, generated, prior, classify=judge, *, baseline=None, look_up=None
     print()
     print(judge_error())
     if current["scored"] >= 12 and current["accuracy"] < .80:
-        print("::warning::Independent headline agreement below 80%, inspect blind pairs")
+        print(f"::warning::판정과 묶기 결과의 일치율이 80%보다 낮음: {current['accuracy']:.1%}. 어긋난 쌍을 확인하세요")
     if len(pairs) < 24 or current["scored"] < len(pairs)/2:
-        print("::warning::Insufficient independent event labels")
+        print(f"::warning::독립 평가 불충분: {len(pairs)}쌍을 뽑아 {current['scored']}쌍만 판정함. 이번 회차로는 성능을 볼 수 없음")
+    elif current["tp"] + current["fn"] < FEW:
+        print(f"::notice::이번 회차의 같은 사건은 {current['tp'] + current['fn']}쌍. {FEW}쌍보다 적어 갑자기 나빠졌는지 보는 데만 씀")
     return prior
 
 

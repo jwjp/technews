@@ -13,6 +13,9 @@ from unittest.mock import patch
 from scripts import checkpoint as cp
 from scripts import fetch_feeds as feed
 
+# With core.fsmonitor in the user's settings every temporary repository would leave a git process behind.
+os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false")
+
 
 def document(identifier):
     item = {"id": identifier, "title": "Example", "summary": "", "url": "https://example.org/1", "sourceIds": ["s"],

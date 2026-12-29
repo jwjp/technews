@@ -28,11 +28,13 @@ jobs:
       - name: Load previous quality history
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/quality_history.py fetch
+        run: |
+          python scripts/quality_history.py fetch
+          python scripts/reserve.py fetch
       - name: Independent headline assessment
         shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           base="$RUNNER_TEMP/judge"
           mkdir -p "$base"
           curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz -o "$base/server.tgz"
@@ -47,15 +49,17 @@ jobs:
           if [[ "${{ inputs.replay }}" == "true" ]]; then
             python scripts/replay_judge.py
           fi
-          python scripts/weekly_quality.py >> "$GITHUB_STEP_SUMMARY"
+          # The filter shows the warnings on the page of the run. Redirecting the report hid them.
           {
+            python scripts/weekly_quality.py
             echo "## 저장된 독립 평가"
             echo "모델을 고정한 뒤 한 번 평가한 결과입니다. 이번 주에 새로 잰 값이 아닙니다."
             python scripts/evaluate_sample.py reports/independent-2026-12-28.csv
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | python scripts/summary.py
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data
-          python scripts/audit_current_topics.py >> "$GITHUB_STEP_SUMMARY"
+          python scripts/audit_current_topics.py | python scripts/summary.py
+        shell: bash
       # One folder, so that the names inside the artifact never depend on which files are uploaded.
       - run: |
           mkdir -p .local/editorial-review
@@ -90,7 +94,7 @@ jobs:
           name: editorial-review
           path: .local/finished
       - run: python scripts/quality_history.py store .local/finished/review.json
-      - run: python scripts/quality_history.py status | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python scripts/quality_history.py status | python scripts/summary.py
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
