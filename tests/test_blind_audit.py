@@ -25,8 +25,9 @@ class BlindTests(unittest.TestCase):
     @patch("builtins.print")
     def test_blind_reversed_and_no_reuse(self, _print):
         date = "2026-12-23T06:00:00Z"
-        rows = [dict(id=str(i), story="secret", title="기업 실적 발표 " + str(i), publishedAt=date)
-                for i in range(4)]
+        # Two events, because an event is drawn only once.
+        rows = [dict(id=str(i), story="secret", title=title, publishedAt=date) for i, title in enumerate(
+            ("가나전자 신형 로봇 공개", "가나전자 신형 로봇 공개 행사", "라임건설 아파트 분양 시작", "라임건설 아파트 분양 시작 소식"))]
         calls = []
         def label(a,b):
             self.assertNotIn("secret", str([a,b]))

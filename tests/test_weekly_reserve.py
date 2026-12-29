@@ -1,6 +1,7 @@
 """Warnings reach the page of the run, and fresh pairs wait for the weekly evaluation."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+import json
 import os
 from pathlib import Path
 import re
@@ -84,14 +85,39 @@ class SummaryTests(unittest.TestCase):
 class ReserveTests(unittest.TestCase):
     def test_a_few_new_pairs_per_build(self):
         first = build(EMPTY, rows())
-        self.assertEqual(len(first["pairs"]), reserve.PER_BUILD)
+        self.assertEqual(len(first["pairs"]), 3)
         second = build(first, rows(), hours=3)
-        self.assertEqual(second["pairs"][:2], first["pairs"])
-        self.assertEqual(len(reserve.held(second)), 4 * reserve.PER_BUILD)
+        self.assertEqual(second["pairs"][:3], first["pairs"])
+        self.assertEqual(len(reserve.held(second)), 12)
         self.assertEqual(build(EMPTY, rows()), first, "The same build draws the same pairs")
         for pair in second["pairs"]:
             self.assertEqual({i[0] for i in pair["ids"]}, {pair["ids"][0][0]})
             self.assertEqual(set(pair), {"ids", "band", "queued", "inputs", "urls", "sources"}, "No text of a publisher")
+
+    def test_a_day_has_a_limit_and_the_next_one_goes_on(self):
+        queue = EMPTY
+        for hours in range(0, 12, 3):
+            queue = build(queue, rows(), hours=hours)
+        self.assertEqual(len(queue["pairs"]), reserve.PER_DAY["high"])
+        # 02:15 UTC is 11:15 in Korea, so the next day begins thirteen hours later.
+        self.assertEqual(len(build(queue, rows(hours=-12), hours=13)["pairs"]), reserve.PER_DAY["high"] + 3)
+
+    def test_every_kind_is_kept_and_the_log_tells_the_trend(self):
+        when = (NOW - timedelta(hours=2)).isoformat()
+        items = rows(2) + [dict(id=i, title=t, contentSketch=m, publishedAt=when, url="https://a.kr/" + i, sourceIds=[i]) for i, t, m in (
+            ("x1", "구글, 3D 디지털 휴먼 기술 공개", ["m1", "m2", "x"]), ("x2", "얼굴을 복원하는 오픈소스 모델 GNM 선보여", ["m1", "m2", "y"]),
+            ("y1", "고팍스 52일 만에 매매 재시작", []), ("y2", "해킹 협박을 겪은 고팍스 입출금이 52일째 되는 날부터 차례로 정상화 수순", []))]
+        queue = build(EMPTY, items)
+        self.assertEqual({p["band"] for p in queue["pairs"]}, {"high", "body", "words"})
+        self.assertNotIn("m1", reserve.text(queue))
+        self.assertEqual(reserve.checked(json.loads(reserve.text(queue))), queue)
+        self.assertEqual(queue["log"][-1]["added"], {"high": 2, "body": 1, "words": 1})
+        later = build(queue, [], hours=24, taken={"0a"})
+        self.assertEqual((later["log"][-1]["dropped"], later["log"][-1]["gone"], len(later["log"])), ({"used": 1}, 3, 2))
+        self.assertEqual(len(build(later, [], hours=24 * 20)["log"]), 1)
+        with patch("builtins.print") as shown:
+            reserve.report(later)
+        self.assertTrue(any("(`body`) | 1 | 12 |" in str(call) for call in shown.call_args_list))
 
     def test_labeled_old_and_copied_articles_stay_out(self):
         self.assertEqual(build(EMPTY, rows(2), taken={"0a", "1b"})["pairs"], [])
@@ -111,7 +137,7 @@ class ReserveTests(unittest.TestCase):
             fresh = [dict(x, id=f"{n}-{x['id']}", title=x["title"] + f" {chr(0xac00 + 97 * n)}{chr(0xb098 + 89 * n)}{chr(0xb2e4 + 83 * n)}" * 3)
                      for x in rows(outlet="busy")]
             queue = build(queue, fresh, hours=n)
-        self.assertTrue(0 < len(queue["pairs"]) <= reserve.SHARE * reserve.STOCK + 1)
+        self.assertTrue(0 < len(queue["pairs"]) <= reserve.SHARE * reserve.PER_DAY["high"] * 7 + 1)
 
     def test_groups_are_noted_after_the_choice(self):
         plain = build(EMPTY, rows())
@@ -124,14 +150,13 @@ class ReserveTests(unittest.TestCase):
         self.assertEqual(build(apart, [], {}, hours=6)["pairs"][0], apart["pairs"][0])
         self.assertEqual(reserve.usable(apart, set(), "v1")[:2], apart["pairs"][:2])
         self.assertEqual(reserve.usable(apart, set(), "v2"), [], "A note of another model is no prediction of this one")
-        self.assertEqual(len(reserve.usable(plain, {x["id"] for x in rows()}, "v2")), 2)
+        self.assertEqual(len(reserve.usable(plain, {x["id"] for x in rows()}, "v2")), 3)
 
     @patch("builtins.print")
     def test_weekly_round_takes_the_reserve_first(self, _):
         groups = {x["id"]: x["id"][0] + "a" for x in rows()}
         queue = build(EMPTY, rows(), groups)
-        for hours in (3, 6):
-            queue = build(queue, rows(), groups, hours=hours)
+        queue = build(queue, rows(), groups, hours=3)
         gone = reserve.held(queue)
         self.assertEqual(len(gone), 12)
         left = [x for x in rows() if x["id"] not in gone]

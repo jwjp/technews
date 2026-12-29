@@ -3,11 +3,6 @@ on:
   schedule:
     - cron: "15 2 * * 1"
   workflow_dispatch:
-    inputs:
-      replay:
-        description: Measure the error rate of the judge again (about an hour)
-        type: boolean
-        default: false
 concurrency: weekly-event-audit-${{ github.ref }}
 permissions:
   contents: read
@@ -15,7 +10,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,30 +26,19 @@ jobs:
         run: |
           python scripts/quality_history.py fetch
           python scripts/reserve.py fetch
+      - uses: ./.github/actions/judges
       - name: Independent headline assessment
         shell: bash
         run: |
           set -euo pipefail
-          base="$RUNNER_TEMP/judge"
-          mkdir -p "$base"
-          curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz -o "$base/server.tgz"
-          echo "2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a  $base/server.tgz" | sha256sum -c -
-          tar -xzf "$base/server.tgz" -C "$base" --strip-components=1
-          curl -fsSL --retry 3 https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -o "$base/model.gguf"
-          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  $base/model.gguf" | sha256sum -c -
-          LD_LIBRARY_PATH="$base" "$base/llama-server" -m "$base/model.gguf" --host 127.0.0.1 --port 8091 -c 6144 -np 2 --cache-ram 512 > "$base/log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" || true' EXIT
-          curl --retry 12 --retry-delay 3 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8091/health || { tail "$base/log"; exit 1; }
-          if [[ "${{ inputs.replay }}" == "true" ]]; then
-            python scripts/replay_judge.py
-          fi
           # The filter shows the warnings on the page of the run. Redirecting the report hid them.
           {
             python scripts/weekly_quality.py
             echo "## 저장된 독립 평가"
             echo "모델을 고정한 뒤 한 번 평가한 결과입니다. 이번 주에 새로 잰 값이 아닙니다."
-            python scripts/evaluate_sample.py reports/independent-2026-12-28.csv
+            python scripts/evaluate_sample.py reports/forward-2026-12-29.csv
+            echo
+            python scripts/evaluation_detail.py reports/forward-2026-12-29.csv
           } | python scripts/summary.py
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data

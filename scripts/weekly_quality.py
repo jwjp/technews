@@ -72,18 +72,21 @@ def main():
     current["events"] = report_pairs(articles)
     for error in errors:
         print("::warning::" + error)
-    from blind_audit import audit
+    from blind_audit import GRAMMAR, PROMPT, audit
+    from judges import asker, serve
     from quality_history import load, lost
     past = load()
     history = past["history"]
     from evidence import collect
     from pair_model import version
-    from reserve import LOCAL, checked, usable
+    from reserve import LOCAL, checked, report, usable
     queue = checked(json.loads(LOCAL.read_bytes())) if LOCAL.exists() else {"pairs": []}
     ready = usable(queue, {a["id"] for a in articles}, version())
     if len(ready) < len(queue["pairs"]):
         print(f"::notice::대기열 {len(queue['pairs'])}쌍 가운데 {len(queue['pairs']) - len(ready)}쌍은 기사가 보관본에서 빠졌고 지금 모델의 예측이 없어 쓰지 않음")
-    blind = audit(articles, data["generatedAt"], past["blind"], baseline=baseline, look_up=collect, kinds=kinds, reserve=ready)
+    blind = audit(articles, data["generatedAt"], past["blind"], second=asker(PROMPT, GRAMMAR), third=asker(PROMPT, GRAMMAR),
+                  running=serve, workers=2, baseline=baseline, look_up=collect, kinds=kinds, reserve=ready)
+    report(queue)
     if history:
         last = history[-1]
         for field, threshold in (("other", .05), ("sources", -.15)):

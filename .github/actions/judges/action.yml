@@ -1,0 +1,13 @@
+name: Prepare the judges
+description: Unpack the pinned model server and name its folder in JUDGES. scripts/judges.py loads the models one by one
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        home="$RUNNER_TEMP/judges"
+        mkdir -p "$home"
+        curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz -o "$home/server.tgz"
+        echo "2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a  $home/server.tgz" | sha256sum -c -
+        tar -xzf "$home/server.tgz" -C "$home" --strip-components=1
+        echo "JUDGES=$home" >> "$GITHUB_ENV"
