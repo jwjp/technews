@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts import blind_audit, quality_history as history
+from scripts import blind_audit, history_backup as backup, quality_history as history
 
 # With core.fsmonitor in the user's settings every temporary repository would leave a git process behind.
 os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false")
@@ -133,8 +133,8 @@ class HistoryTests(unittest.TestCase):
         self.assertIn("          path: .local/editorial-review/\n", text)
 
 
-class BranchTests(unittest.TestCase):
-    """The durable copy, against a real repository."""
+class Repository(unittest.TestCase):
+    """A real repository with a remote, for the tests below."""
 
     def setUp(self):
         folder = TemporaryDirectory(ignore_cleanup_errors=True)
@@ -165,6 +165,10 @@ class BranchTests(unittest.TestCase):
         commit = self.git("-c", "user.name=x", "-c", "user.email=x@example.org", "commit-tree", tree, "-p", parent, "-m", "x")
         self.git("push", "-q", "origin", f"{commit}:refs/heads/{history.BRANCH}")
         return commit
+
+
+class BranchTests(Repository):
+    """The durable copy."""
 
     def test_every_run_adds_a_commit_and_nothing_is_rewritten(self):
         self.assertTrue(history.store(self.finished(OLD, NEW)))
@@ -261,6 +265,62 @@ class BranchTests(unittest.TestCase):
         self.assertNotIn("force", (ROOT / "scripts/quality_history.py").read_text(encoding="utf8").replace("Without force", ""))
         # No push to the branch may build the site.
         self.assertIn("branches: [main]", (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf8"))
+
+
+class RestoreTests(Repository):
+    """The private copy can replace the branch, and knows when the branch is not the one it was."""
+
+    def setUp(self):
+        super().setUp()
+        history.store(self.finished(OLD, NEW))
+        self.first = history.branch()[1]
+        self.third = round_("2027-01-04T02:15:00Z", ("g", "h"))
+        history.store(self.finished(self.third))
+        self.copy = self.root / "private"
+        self.save()
+
+    def save(self):
+        backup.export(self.copy, first=self.first)
+        (self.copy / backup.RECORD).write_bytes(gzip.compress(history.text(history.known()).encode()))
+
+    def test_drill_rebuilds_the_branch_and_finds_every_damage(self):
+        before = self.git("ls-remote", "origin")
+        lines = backup.drill(self.copy, first=self.first)
+        self.assertEqual(sum("이상 감지" in line for line in lines), len(backup.DAMAGE) + 2)
+        self.assertEqual(self.git("ls-remote", "origin"), before, "The real branch is only read")
+
+    def test_lost_branch_comes_back_with_the_same_commits(self):
+        head = history.branch()[1]
+        self.git("push", "-q", "origin", f":refs/heads/{history.BRANCH}")
+        self.assertEqual(backup.problems(self.copy, first=self.first), [f"The branch {history.BRANCH} does not exist"])
+        self.assertEqual(backup.rebuild(self.copy, self.root / "new.git"), [self.first, head])
+
+    def test_rewritten_branch_is_not_copied(self):
+        good = (self.copy / backup.BUNDLE).read_bytes()
+        # The same first commit and valid rounds, but another judgment in the second commit.
+        self.git("push", "-q", "-f", "origin", f"{self.first}:refs/heads/{history.BRANCH}")
+        changed = round_(self.third["date"], ("g", "x"))
+        history.store(self.finished(changed))
+        history.branch()
+        self.assertEqual(history.chain(self.first), [], "The commits alone do not show it")
+        with self.assertRaisesRegex(SystemExit, "rewritten"):
+            backup.export(self.copy, first=self.first)
+        self.assertEqual((self.copy / backup.BUNDLE).read_bytes(), good)
+
+    def test_numbers_may_not_go_down(self):
+        entry = dict(commit="a", sha256="x", totals=dict(checks=3, rounds=3, pairs=90))
+        less = dict(commit="b", sha256="y", totals=dict(checks=3, rounds=2, pairs=60))
+        self.assertEqual(len(backup.compare([entry], [entry, less])), 2)
+        self.assertEqual(backup.compare([entry], [entry]), [])
+
+    def test_damaged_private_copy_fails_the_drill(self):
+        ledger = json.loads((self.copy / backup.LEDGER).read_bytes())
+        (self.copy / backup.LEDGER).write_text(json.dumps(ledger[:1]), encoding="utf8")
+        with self.assertRaises(SystemExit):
+            backup.drill(self.copy, first=self.first)
+        (self.copy / backup.BUNDLE).write_bytes(b"broken")
+        with self.assertRaises(subprocess.CalledProcessError):
+            backup.rebuild(self.copy, self.root / "broken.git")
 
 
 class PrivateCopyTests(unittest.TestCase):
