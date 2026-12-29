@@ -1,0 +1,35 @@
+name: Rerank lab
+on:
+  push:
+    branches: [exp/rerank]
+permissions:
+  contents: read
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        run:
+          - kakaobank/kf-deberta-base 363b171d71443b0874b0bf9cea053eb5b1650633 plain 3
+          - Alibaba-NLP/gte-multilingual-reranker-base 9ba3cad4568fc0c9299265c963d1eb11df23840d plain 3
+          - kakaobank/kf-deberta-base 363b171d71443b0874b0bf9cea053eb5b1650633 time 3
+          - klue/roberta-base 02f94ba5e3fcb7e2a58a390b8639b0fac974a8da plain 3
+          - intfloat/multilingual-e5-base d128750597153bb5987e10b1c3493a34e5a4502a plain 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers==4.57.*" scikit-learn sentencepiece protobuf
+          python lab/tune.py ${{ matrix.run }}
+      - id: n
+        if: always()
+        run: echo "n=$(echo '${{ matrix.run }}' | tr '/ ' '__')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with: {name: "${{ steps.n.outputs.n }}", path: result.json, retention-days: 7}
