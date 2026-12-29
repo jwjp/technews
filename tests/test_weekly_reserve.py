@@ -43,7 +43,7 @@ class SummaryTests(unittest.TestCase):
 
     def test_warning_reaches_log_and_summary(self):
         log, page = self.run_filter("## 이번 주\n::warning::표본 부족: 3/24쌍, 12%\n| a | b |\n::warning::표본 부족: 3/24쌍, 12%\n::notice::참고\n")
-        self.assertIn("::warning::표본 부족: 3/24쌍, 12%25\n", log)
+        self.assertTrue(log.startswith("\n::warning::표본 부족: 3/24쌍, 12%25\n"), "Text before it without a line break must not hide it")
         self.assertEqual(log.count("::warning::"), 1)
         self.assertTrue(page.startswith("> **경고 1건**\n>\n> - 표본 부족: 3/24쌍, 12%\n"))
         self.assertIn("## 이번 주\n| a | b |", page)
