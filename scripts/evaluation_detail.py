@@ -13,9 +13,9 @@ import re
 import sys
 
 if __package__:
-    from .evaluate_sample import bootstrap, interval, read, wilson
+    from .evaluate_sample import VERSIONS, bootstrap, interval, read, wilson
 else:
-    from evaluate_sample import bootstrap, interval, read, wilson
+    from evaluate_sample import VERSIONS, bootstrap, interval, read, wilson
 
 FEW = 30
 LISTS = {"reading": "기술 글", "news": "기술 뉴스", "economy-blog": "경제 글", "economy": "경제 뉴스"}
@@ -36,14 +36,16 @@ def kind(titles):
     return next((name for name, pattern in KINDS if any(pattern.search(t) for t in titles)), "그 밖의 소식")
 
 
-def stages(rows, names):
-    """Add a column for every step that a pair has to pass. Pairs outside every step are in the strata `outside`."""
+def stages(rows, names, limit=.8):
+    """Add a column for every step that a pair has to pass. Pairs outside every step are in the strata `outside`.
+
+    `limit` is JOIN of the last detector."""
     last = names[-1]
     steps = {"후보로 찾음": lambda r: not r["stratum"].startswith("outside")}
     if all("probability" in r for r in rows):
         def reached(limit):
             return lambda r: r["probability"] != "" and float(r["probability"]) >= limit
-        steps.update({"확률 0.1 이상 (재순위 모델이 봄)": reached(.1), "확률 0.5 이상": reached(.5), "확률 0.8 이상 (묶기 후보)": reached(.8)})
+        steps.update({"확률 0.1 이상 (재순위 모델이 봄)": reached(.1), "확률 0.5 이상": reached(.5), f"확률 {limit:.2g} 이상 (묶기 후보)": reached(limit)})
     steps["한 묶음이 됨"] = lambda r: r[last] == "1"
     return [dict(r, **{name: str(int(r[last] == "1" or step(r))) for name, step in steps.items()}) for r in rows], list(steps)
 
@@ -51,9 +53,9 @@ def stages(rows, names):
 def origins(path):
     """List and outlets of every article, from the stored collection of the sample, or None."""
     if __package__:
-        from .evaluation_archive import FOLDER, VERSIONS, read as unpack
+        from .evaluation_archive import FOLDER, read as unpack
     else:
-        from evaluation_archive import FOLDER, VERSIONS, read as unpack
+        from evaluation_archive import FOLDER, read as unpack
     known = json.loads(VERSIONS.read_text(encoding="utf8")).get(Path(path).name, {}).get("archive")
     if not known:
         return None
@@ -101,7 +103,8 @@ def detail(path, rounds=2000):
     rows, pools = read(path)
     names = [n for n in ("before", "after") if n in rows[0]]
     lines = ["| 단계 | 여기까지 온 같은 사건 (95%) |", "|---|---:|"]
-    staged, steps = stages(rows, names)
+    recorded = json.loads(VERSIONS.read_text(encoding="utf8")).get(Path(path).name, {}).get("detectors", {})
+    staged, steps = stages(rows, names, recorded.get(names[-1], {}).get("join", .8))
     draws = bootstrap(staged, pools, steps, rounds)
     for step in steps:
         lines.append(f"| {step} | {percent(recall(staged, pools, step), interval([d[1] for d in draws[step]]))} |")
