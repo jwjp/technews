@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [fold 0, fold 1, fold 2, fold 3, fold 4, final]
+        part: [final]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +39,6 @@ jobs:
           name: ${{ steps.name.outputs.name }}
           path: |
             fold-*.json
-            reader/
+            weights/
             versions.txt
           retention-days: 30
