@@ -14,7 +14,7 @@ def batch(rows,flip):
     return tok([p for p,_ in x],[q for _,q in x],padding=True,truncation=True,max_length=128,return_tensors='pt')
 def fit(rows,seed,log=''):
     torch.manual_seed(seed);rng=random.Random(seed)
-    m=AutoModelForSequenceClassification.from_pretrained(name,revision=rev,num_labels=1,trust_remote_code=remote,torch_dtype=torch.float32)
+    m=AutoModelForSequenceClassification.from_pretrained(name,revision=rev,num_labels=1,dtype=torch.float32)
     # Old samples are plain, later ones hard. Each pair counts once per epoch, in a random order of its titles.
     opt=torch.optim.AdamW(m.parameters(),lr=2e-5,weight_decay=.01);B=16;steps=epochs*(len(rows)//B+1);sch=get_linear_schedule_with_warmup(opt,steps//10,steps)
     m.train();t=time.time()
