@@ -177,6 +177,8 @@ node tests/browser/run.cjs
 - 새 글 목록이 직전 원본보다 30% 이상 줄면 저장 및 배포를 중단합니다. 출처 정리 등으로 감소 원인이 확인된 경우에만 Actions에서 **Refresh feeds and publish Pages → Run workflow → allow_large_drop**을 선택합니다. 수집 전체 실패와 빈 목록은 예외를 허용하지 않습니다.
 - 주간 평가 이력은 네 곳에 있습니다. Actions 아티팩트(90일), `quality-history` 브랜치(평가가 끝날 때마다 커밋 하나를 더하고 다시 쓰지 않음), `reports/weekly-rounds.json`, 비공개 저장소의 `quality/`입니다. 다음 평가는 이 가운데 앞의 셋을 합쳐 이어 갑니다. `quality-history`에는 강제 푸시하지 말고 지우지 마세요. 이 브랜치의 푸시는 사이트를 다시 배포하지 않습니다.
 - `Independent feed backup`이 매일 `python scripts/quality_history.py status`로 복사본끼리 비교합니다. 브랜치에 빠진 회차가 있거나, 브랜치가 첫 커밋에서 이어지지 않거나, 앞 커밋의 기록이 바뀌거나 순서가 달라지면 실패합니다. 주간 평가가 끝날 때도 같은 검사를 합니다. 손상된 커밋은 건너뛰고 그 앞의 커밋을 읽습니다. 직접 복구할 때는 남은 기록 파일로 `quality_history.py store <파일>`을 실행합니다. 없는 회차만 더해집니다.
+- 비공개 저장소의 `quality/`에는 기록 파일과 함께 브랜치를 커밋 그대로 담은 `history.bundle`, 커밋마다 회차와 쌍의 수를 적은 `ledger.json`이 있습니다. 같은 작업이 매일 이 파일만으로 브랜치를 격리된 임시 저장소에 되살려 커밋 번호와 내용이 실제 브랜치와 같은지 확인하고, 삭제, 누락, 변조, 중복, 순서 바뀜, 수의 감소를 일부러 일으켜 모두 찾아내는지 시험합니다. 실제 브랜치는 읽기만 합니다. 브랜치에 문제가 있으면 비공개 복사본을 덮어쓰지 않고 실패합니다.
+- `quality-history`가 사라졌다면 `git fetch <비공개 저장소 폴더>/quality/history.bundle refs/technews/quality-history`를 실행한 뒤 `git push origin FETCH_HEAD:refs/heads/quality-history`로 같은 커밋을 되돌립니다. 이 푸시는 강제 푸시가 아니므로, 거절되면 원격에 다른 기록이 있다는 뜻입니다. 먼저 `python scripts/history_backup.py drill <비공개 저장소 폴더>`의 결과를 확인하세요.
 - `evaluation-queue`는 다음 주간 평가에 쓸 쌍을 커밋 하나로 보관합니다. 제목, 시각, 링크, 출처와 마지막 묶기 결과만 있고 소개 문장은 없습니다. 지워지면 다음 빌드부터 다시 쌓이며, 이미 잰 평가에는 영향이 없습니다.
 - `main`의 기사 파일은 개발용 예시입니다. `feed-data`를 읽지 못하면 자동으로 예시를 게시하지 않습니다.
 
