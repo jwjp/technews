@@ -145,21 +145,23 @@ class RememberTests(unittest.TestCase):
 
 @unittest.skipUnless(np, "Needs numpy, which the vector step installs")
 class MemoryTests(unittest.TestCase):
-    def pair(self, p, titles=("중소조선 보증 확대", "조선업 일감 지원"), scores=None, **more):
+    def pair(self, p, titles=("중소조선 보증 확대", "조선업 일감 지원"), scores=None, hours=1, **more):
         """The value of a pair whose first stage always says `p`, or p of the title of the newer article."""
         rows = [row(str(i), t, i, source=str(i), **more) for i, t in enumerate(titles)]
         vec = {i: np.ones(384, dtype=np.float32) / 384 ** .5 for i in range(4)}
         with patch.object(pair_model, "probabilities", lambda model, table: [p] * len(table)), contextlib.redirect_stdout(io.StringIO()):
-            return pair_model.score_pairs(rows, vec, [0, 1], scores or {})[1][1, 0][0]
+            return pair_model.score_pairs(rows, vec, [0, hours], scores or {})[1][1, 0][0]
 
     def test_memory_lowers_the_limit_and_does_not_replace_it(self):
-        mark = pair_model.version() + ":s"
-        self.assertEqual(self.pair(.65), .65)
-        self.assertEqual(self.pair(.65, grouped=mark), pair_model.KEPT_VALUE)
+        mark, near = pair_model.version() + ":s", pair_model.KEEP + .01
+        self.assertEqual(self.pair(near), near)
+        self.assertEqual(self.pair(near, grouped=mark), pair_model.KEPT_VALUE)
         self.assertGreaterEqual(pair_model.KEPT_VALUE, pair_model.JOIN)
         # Clear evidence ends it, and so does another version of the rules.
         self.assertEqual(self.pair(.5, grouped=mark), .5)
-        self.assertEqual(self.pair(.65, grouped="00000000:s"), .65)
+        self.assertEqual(self.pair(near, grouped="00000000:s"), near)
+        # A report of the next day is usually the next step of the story.
+        self.assertEqual(self.pair(near, grouped=mark, hours=pair_model.KEEP_HOURS + 1), near)
         self.assertEqual(self.pair(.95, grouped=mark), .95)
 
     def test_a_rule_still_separates_a_remembered_pair(self):

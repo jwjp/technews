@@ -9,9 +9,9 @@ runs:
         path: |
           .local/events/e5-model.onnx
           .local/events/e5-tokenizer.json
-          .local/events/gte-model.onnx
-          .local/events/gte-tokenizer.json
-        key: event-models-fp32-e5-761b726-gte-ee64367
+          .local/events/reader-model.onnx
+          .local/events/reader-tokenizer.json
+        key: event-models-fp32-e5-761b726-pair-reader-1
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       continue-on-error: true
       with:

@@ -1,6 +1,7 @@
 """Score the pairs of titles that the first stage did not rule out, reusing earlier scores.
 
-The model (gte-multilingual-reranker-base, Apache-2.0) reads both titles together. It runs once per pair.
+The model reads both titles together and runs once per pair. It is gte-multilingual-reranker-base (Apache-2.0), trained
+further by train_reader.py on the reviewed pairs in reports/. Its files are a release of this repository.
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -19,11 +20,12 @@ else:
 
 ROOT = Path(".local/events")
 CACHE = "rerank.npz"
-REPOSITORY = "onnx-community/gte-multilingual-reranker-base"
-REV = "ee64367e35a2db0da46bb6497e13a18f8bd585cb"
+REPOSITORY = "jwjp/technews"
+REV = "pair-reader-1"
+URL = "https://github.com/{repository}/releases/download/{revision}/{name}"
 # Full precision for the same reason as in embed.py. The 8-bit file moves scores by up to 0.9.
-FILES = {"onnx/model.onnx": "4712afa6eed2ba8c3f00bf5b90f37fa2c58e60f4f22cf37763d4a48f523ffcc9",
-         "tokenizer.json": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98"}
+FILES = {"model.onnx": "MODELSHA",
+         "tokenizer.json": "TOKENSHA"}
 # Stop before the job's own limit, and keep the finished scores for the next run.
 MAX_SECONDS = int(os.getenv("EVENT_SECONDS", "240"))
 
@@ -60,13 +62,13 @@ def score(pairs, seconds=MAX_SECONDS):
         from embed import asset
     start = time.monotonic()
     ROOT.mkdir(parents=True, exist_ok=True)
-    source = dict(repository=REPOSITORY, revision=REV, files=FILES, prefix="gte-")
+    source = dict(repository=REPOSITORY, revision=REV, files=FILES, prefix="reader-", url=URL)
     tokenizer = Tokenizer.from_file(asset("tokenizer.json", **source))
     tokenizer.enable_truncation(max_length=192)
     tokenizer.no_padding()
     options = ort.SessionOptions()
     options.intra_op_num_threads = 1
-    model = ort.InferenceSession(asset("onnx/model.onnx", **source), sess_options=options,
+    model = ort.InferenceSession(asset("model.onnx", **source), sess_options=options,
                                  providers=["CPUExecutionProvider"])
 
     def one(pair):
@@ -74,8 +76,7 @@ def score(pairs, seconds=MAX_SECONDS):
             return None
         text = tokenizer.encode(*pair)
         ids = np.array([text.ids], dtype=np.int64)
-        logits = model.run(None, dict(input_ids=ids, attention_mask=np.ones_like(ids),
-                                      token_type_ids=np.array([text.type_ids], dtype=np.int64)))[0]
+        logits = model.run(None, dict(input_ids=ids, attention_mask=np.ones_like(ids)))[0]
         # Processors differ in the last digits. Rounding keeps them out of the decision trees.
         return round(float(logits[0][0]), 3)
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:

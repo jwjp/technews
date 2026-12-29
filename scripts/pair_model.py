@@ -42,6 +42,9 @@ SAME_WORDS_VALUE = 0.8
 # A pair that the last build linked stays linked down to this probability, see `remembered`.
 KEEP = 0.65
 KEPT_VALUE = 0.8
+# Of the reviewed pairs that only the memory held, 37 of 43 published within an hour were one event, but 4 of 15
+# published more than a day apart. Those are the next step of a running story.
+KEEP_HOURS = 24
 # Two captions with this many of 24 phrases in common describe one photo call.
 SAME_CAPTION = 12
 CAPTION_HOURS = 3
@@ -354,8 +357,9 @@ def remembered(rows):
     """Pairs (newer, older) that the last build with these rules put into one story.
 
     New and expired articles move every probability a little. Without a memory, pairs near the limit are joined and
-    separated again from build to build. The memory only lowers the limit from JOIN to KEEP. It cannot hold a pair
-    against a rule or against clear evidence, and it ends with every change of the model or a rule.
+    separated again from build to build. The memory only lowers the limit from JOIN to KEEP, for reports published
+    within KEEP_HOURS of each other. It cannot hold a pair against a rule or against clear evidence, and it ends with
+    every change of the model or a rule.
     """
     current, members = version(), defaultdict(list)
     for i, row in enumerate(rows):
@@ -440,7 +444,7 @@ def score_pairs(rows, vec, times, scores=None, blogs=frozenset()):
     for pair in captions(rows[:count], times, phrases):
         best[pair] = max(best.get(pair, 0.0), CLOSING_VALUE)
     for pair in kept & best.keys():
-        if KEEP <= best[pair] < KEPT_VALUE:
+        if KEEP <= best[pair] < KEPT_VALUE and abs(times[pair[0]] - times[pair[1]]) <= KEEP_HOURS:
             best[pair] = KEPT_VALUE
     return archive, {pair: (p, pair in shared and p >= .3) for pair, p in sorted(best.items())}
 

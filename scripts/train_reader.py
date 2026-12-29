@@ -1,7 +1,8 @@
 """Teach the reranker what this archive calls one event. Needs torch and transformers, which publishing does not.
 
   python scripts/train_reader.py fold <0-4>   train without a fifth of the events and score them, fold-<n>.json
-  python scripts/train_reader.py final        train on every reviewed pair and write reader/model.onnx
+  python scripts/train_reader.py final        train on every reviewed pair and write weights/
+  python scripts/train_reader.py export       turn weights/ into reader/model.onnx and compare the two
   python scripts/train_reader.py join <fold.json> [...]   put the held-out scores into reports/pair-training.csv
 
 The base model is the reranker that was used before. The second stage of the pair model must learn from the scores of
@@ -172,8 +173,13 @@ if __name__ == "__main__":
         Path(f"fold-{number}.json").write_text(json.dumps(dict(scores=[[r["left"], r["right"], s] for r, s in zip(held, found)])), encoding="utf8")
     elif sys.argv[1:] == ["final"]:
         rows = pairs()
-        model, tokenizer = train(rows, "final")
-        export(model, tokenizer, rows)
+        for part in train(rows, "final"):
+            part.save_pretrained("weights")
+    elif sys.argv[1:] == ["export"]:
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        # The usual attention fixes the length of the example in the exported file, and other lengths get other answers.
+        model = AutoModelForSequenceClassification.from_pretrained("weights", attn_implementation="eager").eval()
+        export(model, AutoTokenizer.from_pretrained("weights"), pairs())
     elif len(sys.argv) > 2 and sys.argv[1] == "join":
         join(sys.argv[2:])
     else:

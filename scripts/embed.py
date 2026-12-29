@@ -23,10 +23,10 @@ FILES = {"onnx/model.onnx": "4aa845c27760e06e9a686b9d8b5d440eae4b6612cd09e5b522b
 MAX_SECONDS = 150
 
 
-def asset(name, repository=REPOSITORY, revision=REV, files=FILES, prefix="e5-"):
+def asset(name, repository=REPOSITORY, revision=REV, files=FILES, prefix="e5-", url="https://huggingface.co/{repository}/resolve/{revision}/{name}"):
     path = ROOT / (prefix + Path(name).name)
     if not path.exists() or file_digest(path) != files[name]:
-        url = f"https://huggingface.co/{repository}/resolve/{revision}/{name}"
+        url = url.format(repository=repository, revision=revision, name=name)
         partial = path.with_suffix(".part")
         with urllib.request.urlopen(url, timeout=45) as response, partial.open("wb") as file:
             shutil.copyfileobj(response, file, 1 << 20)
