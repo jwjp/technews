@@ -1,6 +1,7 @@
 """The weekly judge: evidence, one rule for events, deferral, review history and its own error rate."""
 from contextlib import nullcontext
 import csv
+from importlib.util import find_spec
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -191,6 +192,17 @@ class TrendTests(unittest.TestCase):
     def test_chance_of_a_difference(self):
         self.assertAlmostEqual(evaluation_detail.fisher(3, 3, 0, 3), 1 / 20)
         self.assertEqual(evaluation_detail.fisher(0, 5, 0, 5), 1)
+
+    @unittest.skipUnless(find_spec("numpy"), "needs numpy")
+    def test_parts_of_a_stored_sample(self):
+        text = evaluation_detail.detail("reports/forward-2026-12-29.csv", rounds=20)
+        self.assertIn("| 후보로 찾음 | 100.0%", text)
+        self.assertRegex(text, r"\| 한 묶음이 됨 \| 66\.3%")
+        self.assertRegex(text, r"\| 목록: 기술 뉴스 \| 9 \|.*표본 부족")
+        # The parts of one division add up to the whole.
+        whole = 134
+        for axis in ("목록", "유형"):
+            self.assertEqual(sum(int(line.split("|")[2]) for line in text.splitlines() if line.startswith(f"| {axis}:")), whole)
 
     def test_kinds(self):
         self.assertEqual(evaluation_detail.kind(["Show HN: A tool", "도구 공개"]), "원문과 번역")
