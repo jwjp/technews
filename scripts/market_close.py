@@ -1,7 +1,8 @@
-"""Recognize reports of one market close. Their titles share little, but the market, day and figures are the same.
+"""Recognize reports of one market close or opening. Their titles share little, but the market, day and figures are the same.
 
 A close is an event with a name: the market and the trading day. A title belongs to it when it was published in the
 hours after the close, speaks of the index itself, and its figures agree with those of the other reports.
+The first 45 minutes of a Korean trading day are such an event too, but there only the direction has to agree.
 """
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -15,6 +16,9 @@ MARKETS = (("kospi", re.compile("코스피|kospi", re.I), 15.5, 19), ("kosdaq", 
 # Without the word for a close only an early report with a figure counts. Later ones explain or comment.
 IMPLIED_HOURS = 1.5
 _CLOSE = re.compile(r"마감|거래를? ?마[쳐쳤]|종가")
+# The first reports of a Korean trading day. By ten o'clock they are followed by reports of the morning.
+OPENING = 9, 9.75
+_OPENED = re.compile("개장|출발|장 ?초반|시초가|거래를? ?시작")
 # An earlier moment of the day, unless the title goes on to the close.
 _EARLIER = re.compile("장중|장 ?초반|개장|출발|오전시황|오후시황")
 # Another span of time, another subject, or a question.
@@ -41,26 +45,33 @@ def report(title, published):
         return None
     # Of two markets in one title the first is the subject, and what is said of the others does not count.
     (_, name, start, end), *others = sorted(names)
-    if not start <= hour <= end:
+    opening = OPENING[0] <= hour <= OPENING[1] and start > 12
+    if not opening and not start <= hour <= end:
         return None
     closed = _CLOSE.search(text)
     for place, *_ in reversed(others):
         text = text[:place] + _CLAUSE.sub("", text[place:], count=1)
     percent = [float(p) for p in _PERCENT.findall(text)]
     level = [float(p) for p in _LEVEL.findall(text)]
-    if not closed and _EARLIER.search(text):
+    if opening:
+        if closed or not (_OPENED.search(text) or (percent or level) and _MOVE.search(text)):
+            return None
+    elif not closed and _EARLIER.search(text):
         return None
-    if not closed and not (hour <= start + IMPLIED_HOURS and (percent or level) and _MOVE.search(text)):
+    elif not closed and not (hour <= start + IMPLIED_HOURS and (percent or level) and _MOVE.search(text)):
         return None
     down, up = _DOWN.search(text), _UP.search(text)
     direction = 0 if bool(down) == bool(up) else -1 if down else 1
-    return dict(key=(name, when.date().isoformat()), percent=percent[:1], level=level[:2], direction=direction)
+    return dict(key=(name, when.date().isoformat(), "open" if opening else "close"), percent=percent[:1], level=level[:2], direction=direction)
 
 
 def agree(a, b):
     """Two reports of one close may round a figure or leave it out, but not contradict each other."""
     if a["key"] != b["key"]:
         return False
+    if a["key"][2] == "open":
+        # The index moves fast in these minutes, and titles add the figures of single shares.
+        return a["direction"] * b["direction"] >= 0
     if a["percent"] and b["percent"] and abs(a["percent"][0] - b["percent"][0]) >= PERCENT_ROOM:
         return False
     if a["level"] and b["level"] and min(abs(x - y) / max(x, y) for x in a["level"] for y in b["level"]) > LEVEL_ROOM:

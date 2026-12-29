@@ -51,6 +51,30 @@ class CloseTests(unittest.TestCase):
         self.assertEqual(market_close.closing(rows, {"n"}), {(1, 0)})
 
 
+class OpenTests(unittest.TestCase):
+    """The first reports of a Korean trading day, 09:00 to 09:45. START is 15:40."""
+    EARLY = -(6 * 60 + 40)
+
+    def test_joins_the_reports_of_one_opening(self):
+        at = self.EARLY
+        rows = [row("a", "[속보] 코스피, 32.15p(0.62%) 오른 5,214.30 출발", at), row("b", "코스피 상승 출발…반도체 강세", at + 12),
+                row("c", "코스피, 장 초반 1%대 하락", at + 20), row("d", "코스닥 0.8% 오른 912 개장", at + 5),
+                row("e", "코스피 1% 상승 출발", at + 24 * 60), row("f", "코스피 상승 출발", at + 6, source="blog"),
+                row("g", "코스피 1% 상승 마감", 10)]
+        # Not the fall, the other market, the next day, a blog or the close.
+        self.assertEqual(market_close.closing(rows, {"n"}), {(1, 0)})
+
+    def test_later_in_the_morning_is_another_report(self):
+        for minutes, wanted in ((0, True), (45, True), (50, False), (120, False)):
+            title = "코스피 1% 상승 출발"
+            self.assertEqual(bool(market_close.report(title, row("a", title, self.EARLY + minutes)["publishedAt"])), wanted, minutes)
+
+    def test_other_subjects_in_the_same_minutes(self):
+        for title in ("코스피 상승 출발 전망", "가나전자, 장 초반 5% 급등", "코스피 어제 2% 하락 마감", "코스피 투자자가 알아둘 점",
+                      "코스피200 선물 상승 출발", "뉴욕증시 상승 출발"):
+            self.assertIsNone(market_close.report(title, row("a", title, self.EARLY + 5)["publishedAt"]), title)
+
+
 class FormerTitleTests(unittest.TestCase):
     def test_first_headline_and_words_are_carried(self):
         old = row("a", "해약준비금 39조 풀린다", contentWords="abcd", grouped="v:s")
