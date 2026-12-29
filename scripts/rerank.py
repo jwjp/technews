@@ -24,8 +24,8 @@ REPOSITORY = "jwjp/technews"
 REV = "pair-reader-1"
 URL = "https://github.com/{repository}/releases/download/{revision}/{name}"
 # Full precision for the same reason as in embed.py. The 8-bit file moves scores by up to 0.9.
-FILES = {"model.onnx": "MODELSHA",
-         "tokenizer.json": "TOKENSHA"}
+FILES = {"model.onnx": "5fe998d966005b88ce7fa65c4a9923790100568f9b497df74077e33a10bfdd63",
+         "tokenizer.json": "3a56def25aa40facc030ea8b0b87f3688e4b3c39eb8b45d5702b3a1300fe2a20"}
 # Stop before the job's own limit, and keep the finished scores for the next run.
 MAX_SECONDS = int(os.getenv("EVENT_SECONDS", "240"))
 

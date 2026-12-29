@@ -130,7 +130,8 @@ def export(model, tokenizer, rows, folder=Path("reader")):
 
         def forward(self, *values):
             return self.model(**dict(zip(names, values))).logits
-    torch.onnx.export(Plain(), tuple(text[n] for n in names), str(folder / "model.onnx"), input_names=names, output_names=["logits"],
+    # eval() also on the wrapper: the exporter puts back the mode it found, and training mode would blur the check below.
+    torch.onnx.export(Plain().eval(), tuple(text[n] for n in names), str(folder / "model.onnx"), input_names=names, output_names=["logits"],
                       dynamic_axes={n: {0: "batch", 1: "length"} for n in names}, opset_version=17, dynamo=False)
     tokenizer.save_pretrained(folder)
     session = ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
@@ -177,7 +178,7 @@ if __name__ == "__main__":
             part.save_pretrained("weights")
     elif sys.argv[1:] == ["export"]:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
-        # The usual attention fixes the length of the example in the exported file, and other lengths get other answers.
+        # The published release was exported with this attention.
         model = AutoModelForSequenceClassification.from_pretrained("weights", attn_implementation="eager").eval()
         export(model, AutoTokenizer.from_pretrained("weights"), pairs())
     elif len(sys.argv) > 2 and sys.argv[1] == "join":

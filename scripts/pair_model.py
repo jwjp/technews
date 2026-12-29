@@ -19,7 +19,7 @@ MARKET = re.compile("코스피|코스닥|환율|나스닥|증시|시황")
 WINDOW_HOURS = 72
 NEIGHBOURS = 20
 # A pair needs this probability to propose a join. All pairs of the joined group are then checked.
-JOIN = 0.8
+JOIN = 0.85
 AVERAGE = 0.7
 FLOOR = 0.15
 # The first stage sees the titles separately. It is cheap enough for every candidate.
@@ -38,13 +38,13 @@ STRONG = 0.9
 # Of 56 reviewed pairs with a shared phrase 54 were one event. Blogs repeat phrases between parts of a series,
 # and a visit to a show flat or a product test quotes the announcement without being a report of it.
 SAME_WORDS = 0.5
-SAME_WORDS_VALUE = 0.8
+SAME_WORDS_VALUE = JOIN
 # A pair that the last build linked stays linked down to this probability, see `remembered`.
 KEEP = 0.65
-KEPT_VALUE = 0.8
-# Of the reviewed pairs that only the memory held, 37 of 43 published within an hour were one event, but 4 of 15
-# published more than a day apart. Those are the next step of a running story.
-KEEP_HOURS = 24
+KEPT_VALUE = JOIN
+# Of the pairs that only the memory held, 103 of 114 published within twelve hours were one event, but 9 of 18 published
+# further apart. Those are often the next step of a running story.
+KEEP_HOURS = 12
 # Two captions with this many of 24 phrases in common describe one photo call.
 SAME_CAPTION = 12
 CAPTION_HOURS = 3
