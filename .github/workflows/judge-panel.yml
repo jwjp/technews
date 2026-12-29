@@ -1,7 +1,8 @@
 name: Measure the judges
 # Only after a change of a model or the prompt. The weekly report warns until reports/judge-panel.json is measured again.
 on:
-  workflow_dispatch:
+  push:
+    branches: [exp/panel]
 concurrency: judge-panel-${{ github.ref }}
 permissions:
   contents: read
