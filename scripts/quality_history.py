@@ -6,7 +6,8 @@ scores and reuse old samples, so a record that exists but cannot be read stops t
 
 Three copies stand behind each other. The artifacts expire after 90 days. The branch `quality-history` gets every
 finished run as one more commit and is never rewritten, so an earlier state can always be read again. The file
-reports/weekly-rounds.json on `main` is the floor under both and is refreshed by hand. A push of the Actions token
+reports/weekly-rounds.json on `main` is the floor under both and is refreshed by hand. A fourth copy with every commit
+lies in the private backup, see history_backup.py. A push of the Actions token
 to that branch starts no workflow, and the site is only built from `main`. reports/judge-panel.json is not carried over: the committed file is the only one in use, and the copy
 in an artifact only documents a new measurement until somebody commits it.
 
@@ -96,6 +97,11 @@ def load(previous=PREVIOUS, floor=FLOOR):
     elif os.getenv("GITHUB_ACTIONS") == "true":
         raise SystemExit("::error::The history of earlier weekly evaluations was not fetched")
     return merge(*records)
+
+
+def totals(record):
+    """The numbers that may only grow."""
+    return dict(checks=len(record["history"]), rounds=len(record["blind"]), pairs=sum(len(b["pairs"]) for b in record["blind"]))
 
 
 def lost(before, after):
@@ -235,7 +241,8 @@ def chain(first=FIRST):
     blind = [json.loads(entry) for entry in newest["blind"]]
     drawn = Counter(i for batch in blind for pair in batch["pairs"] for i in pair["ids"])
     if again := sum(n > 1 for n in drawn.values()):
-        print(f"::warning::{again} articles were drawn for more than one pair of the weekly evaluations")
+        # A round that was stored twice, or an article that decided two pairs.
+        errors.append(f"{BRANCH}: {again} articles stand in more than one pair of the weekly evaluations")
     print(f"{BRANCH}: {len(commits)} commits since {root[:7]}, {sum(len(b['pairs']) for b in blind)} pairs of {len(drawn)} articles, "
           + ("nothing of an earlier commit changed" if not errors else f"{len(errors)} errors"))
     return errors

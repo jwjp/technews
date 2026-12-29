@@ -1,0 +1,22 @@
+name: Open an issue once
+description: Name a failed run in an issue, unless an open one with this title is there already
+inputs:
+  title:
+    description: Title of the issue
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TITLE: ${{ inputs.title }}
+        RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        body="[실패한 실행]($RUN)의 오류를 확인하세요. 같은 문제가 이어지는 동안 새 이슈를 만들지 않습니다. 고친 뒤 직접 닫습니다."
+        number=$(gh issue list --state open --limit 1000 --json number,title --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+        if [ -z "$number" ]; then
+          gh issue create --title "$TITLE" --body "$body"
+        else
+          gh issue comment "$number" --body "다시 실패했습니다: $RUN"
+        fi

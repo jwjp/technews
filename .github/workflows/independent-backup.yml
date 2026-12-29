@@ -33,6 +33,9 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/backup_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts"
           git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/backup"
           python scripts/export_backup.py "$RUNNER_TEMP/backup"
+          # A branch that lost or changed something is not copied. The feeds are, and the error ends the job below.
+          refused=0
+          python scripts/history_backup.py export "$RUNNER_TEMP/backup" || refused=1
           git -C "$RUNNER_TEMP/backup" add daily latest.json.gz quality
           if ! git -C "$RUNNER_TEMP/backup" diff --cached --quiet; then
             (
@@ -45,9 +48,30 @@ jobs:
           fi
           git clone --depth=1 --quiet git@github.com:jwjp/technews-backup.git "$RUNNER_TEMP/restored"
           python scripts/export_backup.py --verify "$RUNNER_TEMP/restored"
+          # What was just downloaded again must be able to replace the public branch.
+          python scripts/history_backup.py drill "$RUNNER_TEMP/restored" | python scripts/summary.py
+          exit "$refused"
+        shell: bash
       - name: Compare the copies of the weekly evaluations
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/quality_history.py status | python scripts/summary.py
         shell: bash
+
+  # A failed run is only visible to whoever opens the list of runs.
+  alert:
+    needs: backup
+    if: failure() && github.ref == 'refs/heads/main' && vars.FEED_ISSUES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/open-issue
+        with:
+          title: 백업 또는 평가 이력 복구 시험 실패
