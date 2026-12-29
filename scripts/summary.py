@@ -61,6 +61,9 @@ def main():
     for stream in (sys.stdin, sys.stdout):
         stream.reconfigure(encoding="utf-8", errors="replace")
     found, body = split(sys.stdin.read().splitlines())
+    # A command counts only at the start of a line, and the program before this one may have left its line open:
+    # in run 52458387940 the first warning stood behind `{"status":"ok"}` and was lost.
+    print()
     for command in commands(found):
         print(command)
     mark = secrets.token_hex(16)

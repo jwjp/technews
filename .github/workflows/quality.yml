@@ -45,7 +45,7 @@ jobs:
           LD_LIBRARY_PATH="$base" "$base/llama-server" -m "$base/model.gguf" --host 127.0.0.1 --port 8091 -c 6144 -np 2 --cache-ram 512 > "$base/log" 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
-          curl --retry 12 --retry-delay 3 --retry-connrefused -fsS http://127.0.0.1:8091/health || { tail "$base/log"; exit 1; }
+          curl --retry 12 --retry-delay 3 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8091/health || { tail "$base/log"; exit 1; }
           if [[ "${{ inputs.replay }}" == "true" ]]; then
             python scripts/replay_judge.py
           fi
