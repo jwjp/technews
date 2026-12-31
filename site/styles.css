@@ -613,7 +613,7 @@ body[data-size="large"] .is-lead .top-title { font-size:29px; }
 #settings .interest-toggle, #settings .collection-details { margin-block:14px; }
 [data-theme="dark"] .segmented button[aria-pressed="true"] { background:#465047; }
 #folder-bar { grid-column:1; display:flex; align-items:center; gap:10px; margin:0 0 14px; color:var(--muted); font-size:13px; }
-.article-bottom .folder-action { width:auto; min-height:36px; align-items:center; }
-.folder-action { max-width:36%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.article-bottom .folder-action { width:auto; align-items:center; }
+.folder-action { min-height:36px; max-width:36%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .top-meta { flex-wrap:wrap; }
 .top-reports a b { white-space:normal; }
