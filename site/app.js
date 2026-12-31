@@ -1,4 +1,4 @@
-import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE } from "./state.js";
+import { $, state, topicKeys, STORAGE_KEY, REPOSITORY_URL, PAGE_SIZE, HOME } from "./state.js";
 import { followOtherTabs, restoreState, saveState, savedArticles, validSavedArticle } from "./storage.js";
 import { make, applyTheme, showToast, formatDate, relativeTime, monogram } from "./ui.js";
 import { interests, keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
@@ -10,11 +10,14 @@ import { registerWorker } from "./pwa.js";
 import { icon, setupReader, showPanel, openSearch, closeSearch } from "./reader.js";
 import { openMenu } from "./menu.js";
 import { createTopViews } from "./top.js";
+import { awaited, enter, followHistory, replaceView, settle, visit } from "./place.js";
+import { setupKeeping, renderKeeping, saveFile } from "./keeping.js";
 
 let companions = new Map();
 const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, itemActions });
 let filtersOpen = false;
 let dataStatus = null;
+let phase = "loading";
 
 let eventMembers = new Map();
 
@@ -205,14 +208,11 @@ function articleCard(article, related) {
   const bottom = make("div", "article-bottom");
   if (state.view === "saved") {
     const folder = make("button", "text-action folder-action", state.folders[article.id] || "폴더 지정");
-    folder.onclick = () => {
-      const name = window.prompt("저장 폴더 이름 · 비우면 폴더에서 제외", state.folders[article.id] || "");
-      if (name === null) return;
-      if (name.trim()) state.folders[article.id] = name.trim().slice(0, 40);
-      else delete state.folders[article.id];
-      saveState();
-      render();
-    };
+    folder.type = "button";
+    folder.setAttribute("aria-haspopup", "dialog");
+    folder.setAttribute("aria-label", `${state.folders[article.id] ? `폴더 ${state.folders[article.id]}` : "폴더 지정"} · ${article.title}`);
+    folder.prepend(icon("folder"));
+    folder.onclick = () => chooseFolder(folder, article);
     bottom.append(folder);
   }
   if (others.length || related.length) {
@@ -247,6 +247,26 @@ function articleCard(article, related) {
   body.append(bottom);
   card.append(body);
   return card;
+}
+
+const folderNames = () => [...new Set(state.savedIds.map(id => state.folders[id]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+
+function moveToFolder(id, name, notify = true) {
+  const before = state.folders[id] || "";
+  if (name === before) return;
+  if (name) state.folders[id] = name;
+  else delete state.folders[id];
+  saveState();
+  render();
+  if (notify) showToast(name ? `‘${name}’ 폴더에 넣었습니다` : "폴더에서 뺐습니다", () => moveToFolder(id, before, false));
+  focusItem(id, ".folder-action");
+}
+
+function chooseFolder(anchor, { id, title }) {
+  const current = state.folders[id] || "";
+  const items = folderNames().map(name => ({ symbol: "folder", label: name, checked: name === current, run: () => moveToFolder(id, name) }));
+  if (current) items.push({ symbol: "close", label: "폴더에서 빼기", run: () => moveToFolder(id, "") });
+  openMenu(anchor, title, items, { label: "새 폴더 이름", action: "만들기", run: name => moveToFolder(id, name) });
 }
 
 function candidateInterest(candidate) {
@@ -321,7 +341,7 @@ function renderDiscovery() {
 }
 
 function render() {
-  indexEvents();
+  if (phase === "ready") indexEvents();
   const titles = {
     following: ["구독한 소식", "이 브라우저에서 구독한 사건과 후속 보도를 모았어요."],
     muted: ["숨긴 소식", "숨김을 해제하면 목록에 다시 나타나요."],
@@ -336,6 +356,7 @@ function render() {
     saved: ["저장한 글", "다시 읽고 싶은 글을 모았어요."],
     discover: ["새 소스 발견", "기술·경제 RSS를 매주 살펴보고 새 구독 후보를 추천해요."],
   };
+  document.title = state.view === HOME ? "모아읽기 — 기술·경제 글과 뉴스" : `${titles[state.view][0]} — 모아읽기`;
   $("#view-title").textContent = titles[state.view][0];
   $("#view-description").textContent = titles[state.view][1];
   document.querySelectorAll(".nav-item").forEach((item) => { item.classList.toggle("active", item.dataset.view === state.view); item.setAttribute("aria-current", item.dataset.view === state.view ? "page" : "false"); });
@@ -347,13 +368,15 @@ function render() {
   $("#sort-order").hidden = $("#filters-toggle").hidden = discovering || ranking;
   $("#view-description").hidden = !["new","discover","top"].includes(state.view);
   for (const btn of document.querySelectorAll(".mobile-bar button")) {
-    const current = btn.dataset.go === "reading" ? ranking || !!topicKeys[state.view]
+    const current = btn.dataset.go === HOME ? ranking || !!topicKeys[state.view]
       : btn.dataset.panel === "library" ? ["all","new","unread","following","muted"].includes(state.view) : btn.dataset.go === state.view;
     btn.classList.toggle("current", current);
   }
-  $("#top-panel").hidden = !ranking;
-  $("#discover-panel").hidden = !discovering;
-  $("#articles").hidden = discovering || ranking;
+  // Saved articles live in this browser, so they show even when the lists do not arrive.
+  const waiting = phase === "loading" || (phase === "failed" && !discovering && state.view !== "saved");
+  $("#top-panel").hidden = !ranking || waiting;
+  $("#discover-panel").hidden = !discovering || waiting;
+  $("#articles").hidden = (discovering || ranking) && !waiting;
   for (const group of $("#section-topics").children) {
     group.hidden = group.dataset.section !== state.view;
     if (group.hidden) continue;
@@ -380,22 +403,29 @@ function render() {
   $("#count-new").textContent = available.filter((article) => state.previousVisit && (article.firstSeenAt || article.publishedAt) > state.previousVisit).length.toLocaleString("ko-KR");
   const top = topStories();
   $("#count-top").textContent = (top.news.length + top.economy.length).toLocaleString("ko-KR");
-  for (const button of document.querySelectorAll('[data-view="top"],#library [data-go="top"]')) button.hidden = !state.highlights.length;
+  for (const button of document.querySelectorAll('[data-view="top"],#library [data-go="top"]')) button.hidden = phase === "ready" && !state.highlights.length;
   $("#count-discover").textContent = state.candidates.length.toLocaleString("ko-KR");
   for (const node of document.querySelectorAll("#library [data-count]")) node.textContent = $(`#count-${node.dataset.count}`)?.textContent || "";
   $("#folder-bar").hidden = state.view !== "saved";
   if (state.view === "saved") {
-    const names = [...new Set(state.savedIds.map(id => state.folders[id]).filter(Boolean))].sort();
+    const names = folderNames();
     if (!names.includes(state.folder)) state.folder = "";
     $("#folder-filter").replaceChildren(new Option("전체", ""), ...names.map(n => new Option(n, n)));
     $("#folder-filter").value = state.folder;
   }
+  renderKeeping();
   $("#advanced").hidden = discovering || ranking || !filtersOpen;
   $("#filters-toggle").setAttribute("aria-expanded", String(filtersOpen));
   const filtering = !!(state.days || state.originFilter || state.company || state.interestOnly);
   $("#filters-toggle").classList.toggle("has-filters", filtering);
   $("#filters-toggle").setAttribute("aria-label", `보기 설정과 필터${filtering ? " · 적용 중" : ""}`);
   renderBrief();
+  if (waiting) {
+    $("#filter-summary").hidden = $("#load-more").hidden = true;
+    $("#result-count").textContent = "—";
+    if (phase === "failed") $("#articles").replaceChildren(loadError());
+    return;
+  }
   if (discovering || ranking) {
     $("#filter-summary").hidden = true;
     $("#load-more").hidden = true;
@@ -411,6 +441,8 @@ function render() {
   company.parentElement.hidden = !names.length;
   const matches = filteredArticles();
   const articles = visibleStories(matches);
+  const target = awaited() ? articles.findIndex(article => article.id === awaited()) : -1;
+  if (target >= state.visibleCount) state.visibleCount = Math.ceil((target + 1) / PAGE_SIZE) * PAGE_SIZE;
   $("#result-count").textContent = `${matches.length.toLocaleString("ko-KR")}개의 글${articles.length < matches.length ? ` · 소식 ${articles.length.toLocaleString("ko-KR")}건` : ""}`;
   const summary = $("#filter-summary");
   const filters = [];
@@ -444,6 +476,14 @@ function render() {
     appendArticleBatch(articles, 0, state.visibleCount);
   }
   $("#load-more").hidden = articles.length <= state.visibleCount;
+}
+
+function loadError() {
+  const error = make("div", "empty-state");
+  const retry = make("button", "", "다시 불러오기");
+  retry.onclick = () => window.location.reload();
+  error.append(make("h2", "", "글을 불러오지 못했습니다."), make("p", "", "연결을 확인한 뒤 다시 시도해 주세요. 저장한 글은 계속 볼 수 있어요."), retry);
+  return error;
 }
 
 // Saved articles were chosen one by one, so they stay separate.
@@ -562,12 +602,33 @@ function setupTopics(options) {
   }
 }
 
+/** Fields that mirror the filters of the list, after those came from the history. */
+function syncFields() {
+  $("#days").value = state.days || "";
+  $("#origin-filter").value = state.originFilter || "";
+  // The sources arrive with the lists. One that left since then must not hide everything.
+  if (phase === "ready") state.originFilter = $("#origin-filter").value;
+  $("#interest-only").checked = state.interestOnly;
+  $("#search-input").value = state.query;
+  $(".site-header").classList.toggle("searching", !!state.query);
+}
+
+function showPlace() {
+  $("dialog[open]")?.close();
+  syncFields();
+  if (!awaited()) window.scrollTo({ top: 0, behavior: "instant" });
+  render();
+  reveal($(".nav-item.active"));
+  if (phase === "ready") settle(true);
+}
+
 function bindEvents() {
+  followHistory(showPlace);
   document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => {
-    state.view = item.dataset.view;
-    state.visibleCount = PAGE_SIZE;
+    const { view } = item.dataset;
+    visit(view === HOME && phase === "ready" && !state.highlights.length ? "reading" : view);
     render();
-    reveal(item);
+    reveal($(".nav-item.active"));
     window.scrollTo({ top: 0, behavior: "instant" });
   }));
   document.querySelectorAll(".discover-tab").forEach((button) => button.addEventListener("click", () => {
@@ -649,7 +710,7 @@ function bindEvents() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       // Candidates are not searchable; look through the articles instead.
-      if (state.view === "discover" && state.query.trim()) state.view = "all";
+      if (state.view === "discover" && state.query.trim()) visit("all");
       render();
       window.scrollTo({ top: 0, behavior: "instant" });
     }, 150);
@@ -657,9 +718,8 @@ function bindEvents() {
   $("#sort-order").addEventListener("change", (event) => { state.sort = event.target.value; state.visibleCount = PAGE_SIZE; saveState(); render(); });
   $("#group-stories").addEventListener("change", (event) => { state.groupStories = event.target.checked; state.visibleCount = PAGE_SIZE; saveState(); render(); });
   $("#brief").addEventListener("toggle", (event) => {
-    const key = matchMedia("(max-width: 1080px)").matches ? "mobileBriefOpen" : "briefOpen";
-    if (state[key] === event.target.open) return;
-    state[key] = event.target.open;
+    if (state.briefOpen === event.target.open) return;
+    state.briefOpen = event.target.open;
     saveState();
   });
   $("#interest-only").addEventListener("change", (event) => {
@@ -689,12 +749,7 @@ function bindEvents() {
   $("#load-more").addEventListener("click", loadMoreArticles);
   $("#export-settings").addEventListener("click", () => {
     const data = localStorage.getItem(STORAGE_KEY) || "{}";
-    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    const link = make("a");
-    link.href = url;
-    link.download = "moaread-settings.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveFile("moaread-settings.json", data);
   });
   $("#import-settings").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
@@ -725,6 +780,7 @@ async function loadArchive() {
     status.hidden = false;
     $("#archive-message").textContent = "최근 글만 표시 중입니다. 다시 시도해도 지난 글이 보이지 않으면 페이지를 새로고침하세요.";
     console.warn(error);
+    settle(true);
     return;
   } finally {
     retry.disabled = false;
@@ -740,6 +796,7 @@ async function loadArchive() {
   saveState();
   showArticleCount();
   render();
+  settle(true);
 }
 
 function showArticleCount() {
@@ -749,15 +806,13 @@ function showArticleCount() {
 async function init() {
   registerWorker();
   restoreState();
-  try {
-    if (sessionStorage.getItem("moaread-refresh-top") === "1") {
-      sessionStorage.removeItem("moaread-refresh-top");
-      state.view = "top";
-    }
-  } catch { /* Storage may be unavailable. */ }
+  enter();
   expireReads(state);
   setupReader();
+  setupKeeping();
   bindEvents();
+  syncFields();
+  render();
   $("#today-date").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date());
   try {
     const response = await fetch("./data/articles.json", { cache: "no-cache" });
@@ -808,14 +863,21 @@ async function init() {
     startLiveWatch();
     followOtherTabs(() => { renderSources(); render(); });
     renderSources();
+    phase = "ready";
+    if (state.view === HOME && !state.highlights.length) replaceView("reading");
+    syncFields();
     render();
+    reveal($(".nav-item.active"));
+    settle(!data.hasArchive);
+    // Text changes height once the web font replaces the system one.
+    document.fonts?.ready.then(() => settle());
     if (data.hasArchive) {
       $("#archive-retry").addEventListener("click", loadArchive);
       if (window.requestIdleCallback) window.requestIdleCallback(() => loadArchive(), {timeout: 500});
       else setTimeout(loadArchive, 0);
     }
   } catch (error) {
-    $("#articles").replaceChildren(make("p", "load-error", "글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요."));
+    phase = "failed";
     $("#article-count").textContent = "피드를 불러오지 못했습니다";
     $("#updated-at").textContent = "";
     console.error(error);
@@ -832,6 +894,7 @@ async function init() {
     console.error(error);
   }
   render();
+  if (phase === "ready") settle();
 }
 
 init();
