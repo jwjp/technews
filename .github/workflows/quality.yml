@@ -36,9 +36,9 @@ jobs:
             python scripts/weekly_quality.py
             echo "## 저장된 독립 평가"
             echo "모델을 고정한 뒤 한 번 평가한 결과입니다. 이번 주에 새로 잰 값이 아닙니다."
-            python scripts/evaluate_sample.py reports/forward-2026-12-29.csv
+            python scripts/evaluate_sample.py reports/forward-2026-12-31.csv
             echo
-            python scripts/evaluation_detail.py reports/forward-2026-12-29.csv
+            python scripts/evaluation_detail.py reports/forward-2026-12-31.csv
           } | python scripts/summary.py
       - run: |
           git update-ref refs/remotes/origin/feed-data refs/technews/feed-data

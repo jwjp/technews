@@ -192,5 +192,34 @@
    "commit": "c3e13a3e1eefe7466fa973780f3bbeb3fa93395d",
    "source": "6beaf8a478fcf13db4ace5457cf60ff2d963a05bf9c0d1e9bc3d646997b41df5"
   }
+ },
+ "forward-2026-12-31.csv": {
+  "sha256": "6a206fedf29185798ca9e4a2e593a6535f83711e909c6cf36b89199c31cdb780",
+  "use": "독립 평가. 학습에 쓰지 않는다. 규칙을 고정한 커밋이 공개된 뒤 처음 수집된 기사만 썼다",
+  "articles": "2026-12-29 23:59:39 UTC 이후 처음 수집된 기사 (2026-12-31 03:24 UTC 수집본까지)",
+  "detectors": {
+   "before": {
+    "commit": "c504194",
+    "model": "넷째 배포 (PR #31의 규칙, 배포본)"
+   },
+   "after": {
+    "commit": "eb690f2",
+    "model": "판독 모델 재학습, 증시 개장 규칙, 기억 12시간 (다섯째 배포)"
+   }
+  },
+  "frozen": {
+   "commit": "eb690f2",
+   "at": "2026-12-29T23:59:34Z",
+   "public": "2026-12-29T23:59:39Z",
+   "model": "c70a1c4b"
+  },
+  "archive": {
+   "file": "forward-2026-12-31.json.xz",
+   "sha256": "1cc8b33fec8a1794b5b8fb3f8f6a109e476cd5a3d8128e7819683a787667d4d8",
+   "rows": 9755,
+   "collectedAt": "2026-12-31T03:24:18Z",
+   "commit": "a6326f4c6de8054e8aa5062691fa497cb1962c55",
+   "source": "8ab43e771357144355e134f3362bfe0722608b2233d0d788a8f0e070df5c34ed"
+  }
  }
 }
