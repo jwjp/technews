@@ -7,11 +7,14 @@ import { bindSync, expireReads, recordChange } from "./sync.js";
 import { fetchArchive } from "./archive.js";
 import { registerWorker } from "./pwa.js";
 
-import { icon, setupReader, showPanel } from "./reader.js";
+import { icon, setupReader, showPanel, openSearch, closeSearch } from "./reader.js";
+import { openMenu } from "./menu.js";
 import { createTopViews } from "./top.js";
 
 let companions = new Map();
-const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, toggleId, eventActions });
+const { renderBrief, renderTop, startLiveWatch } = createTopViews({ articleLink, markRead, itemActions });
+let filtersOpen = false;
+let dataStatus = null;
 
 let eventMembers = new Map();
 
@@ -33,26 +36,64 @@ function indexEvents() {
   }
 }
 
-function eventActions(key, top = false) {
-  const bar = make("div", "event-actions");
-  const rows = eventMembers.get(key) || [];
-  const ids = new Set([key, ...rows.map(a => a.id)]);
-  for (const [field, on, off] of [["followedEvents", "소식 구독", "구독 해제"], ["hiddenEvents", "소식 숨기기", "숨김 해제"]]) {
-    const active = state[field].includes(key);
-    const button = make("button", "subtle-action", active ? off : on);
-    button.type = "button";
-    button.onclick = () => {
-      state[field] = active ? state[field].filter(id => !ids.has(id)) : [...new Set([...state[field], ...ids])];
-      saveState();
-      render();
-    };
-    bar.append(button);
-  }
-  if (top && rows.some(a => !state.readIds.includes(a.id))) {
-    const read = make("button", "subtle-action", "소식 전체 읽음");
-    read.onclick = () => markRead(rows);
-    bar.append(read);
-  }
+const eventActions = {
+  followedEvents: ["소식을 구독했습니다", "구독을 해제했습니다"],
+  hiddenEvents: ["소식을 숨겼습니다", "숨김을 해제했습니다"],
+};
+
+function toggleEvent(field, key, id, notify = true) {
+  const ids = new Set([key, ...(eventMembers.get(key) || []).map(a => a.id)]);
+  const active = state[field].includes(key);
+  state[field] = active ? state[field].filter(item => !ids.has(item)) : [...new Set([...state[field], ...ids])];
+  saveState();
+  render();
+  if (notify) showToast(eventActions[field][Number(active)], () => toggleEvent(field, key, id, false));
+  focusItem(id);
+}
+
+// The list is drawn again after every change. Put the focus back on the same article if it is still there.
+function focusItem(id, ...names) {
+  const card = document.querySelector(`[data-article-id="${CSS.escape(id)}"]`);
+  const target = [...names, ".more-action"].map(name => card?.querySelector(name)).find(node => node?.offsetParent);
+  (target || $("#view-title")).focus({ preventScroll: true });
+}
+
+/** Save, plus everything that is not reading: those choices wait in a menu, so the list stays about the news. */
+function itemActions(article, { key, savable = true, top = false, members = [article] }) {
+  const { id, title } = article;
+  const bar = make("div", "item-actions");
+  const button = (className, symbol, label, run) => {
+    const node = make("button", className);
+    node.type = "button";
+    node.title = label;
+    node.setAttribute("aria-label", `${label} · ${title}`);
+    node.append(icon(symbol));
+    node.onclick = run;
+    bar.append(node);
+    return node;
+  };
+  const read = state.readIds.includes(id);
+  const saved = state.savedIds.includes(id);
+  if (!top) button("read-action", read ? "check" : "circle", read ? "읽지 않음으로 표시" : "읽음으로 표시", () => toggleId("readIds", id));
+  if (savable) button(`save-action${saved ? " saved" : ""}`, "saved", saved ? "저장 취소" : "저장", () => toggleId("savedIds", id));
+  const more = button("more-action", "more", "더 보기", () => {
+    const followed = state.followedEvents.includes(key);
+    const hidden = state.hiddenEvents.includes(key);
+    const rows = top ? eventMembers.get(key) || members : members;
+    const items = [];
+    if (!top) items.push({ symbol: read ? "circle" : "check", label: read ? "읽지 않음으로 표시" : "읽음으로 표시", run: () => toggleId("readIds", id) });
+    if ((top || rows.length > 1) && rows.some(a => !state.readIds.includes(a.id))) {
+      items.push({ symbol: "check", label: rows.length > 1 ? `이 소식 ${rows.length}건 모두 읽음` : "읽음으로 표시",
+        run: () => { markRead(rows, true); focusItem(id); } });
+    }
+    if (state.compact && savable && !top) items.push({ symbol: "saved", label: saved ? "저장 취소" : "저장", run: () => toggleId("savedIds", id) });
+    items.push({ symbol: "bell", label: followed ? "구독 해제" : "소식 구독",
+      hint: followed ? "" : "후속 보도를 ‘구독한 소식’에 모아요", run: () => toggleEvent("followedEvents", key, id) });
+    items.push({ symbol: "hide", label: hidden ? "숨김 해제" : "소식 숨기기",
+      hint: hidden ? "" : "‘숨긴 소식’에서 되돌릴 수 있어요", run: () => toggleEvent("hiddenEvents", key, id) });
+    openMenu(more, title, items);
+  });
+  more.setAttribute("aria-haspopup", "dialog");
   return bar;
 }
 
@@ -108,11 +149,10 @@ function toggleId(key, id, notify = true) {
       toggleId(key, id, false);
     });
   }
-  const replacement = document.querySelector(`[data-article-id="${CSS.escape(id)}"] .${key === "savedIds" ? "save-action" : "read-action"}`);
-  (replacement || $("#view-title")).focus({ preventScroll: true });
+  focusItem(id, key === "savedIds" ? ".save-action" : ".read-action");
 }
 
-function markRead(articles) {
+function markRead(articles, now = false) {
   const unread = articles.filter((article) => !state.readIds.includes(article.id));
   if (!unread.length) return;
   for (const { id } of unread) {
@@ -120,7 +160,8 @@ function markRead(articles) {
     recordChange(state, "readIds", id);
   }
   saveState();
-  setTimeout(render, 100);
+  if (now) render();
+  else setTimeout(render, 100);
 }
 
 function articleLink(article, text, onOpen) {
@@ -162,17 +203,6 @@ function articleCard(article, related) {
   body.append(top, title);
   if (article.summary) body.append(make("p", "article-summary", article.summary));
   const bottom = make("div", "article-bottom");
-  const readButton = make("button", "subtle-action read-action", state.readIds.includes(article.id) ? "읽음" : "읽음 표시");
-  readButton.type = "button";
-  readButton.setAttribute("aria-label", state.readIds.includes(article.id)
-    ? `읽음 · ${article.title}, 읽지 않음으로 표시` : `읽음 표시 · ${article.title}`);
-  readButton.addEventListener("click", () => toggleId("readIds", article.id));
-  const saveButton = make("button", `save-action${state.savedIds.includes(article.id) ? " saved" : ""}`, state.savedIds.includes(article.id) ? "저장됨" : "저장");
-  saveButton.type = "button";
-  saveButton.setAttribute("aria-label", state.savedIds.includes(article.id) ? `${article.title} 저장 취소` : `${article.title} 저장`);
-  saveButton.addEventListener("click", () => toggleId("savedIds", article.id));
-  readButton.prepend(icon(state.readIds.includes(article.id) ? "check" : "circle"));
-  saveButton.prepend(icon("saved"));
   if (state.view === "saved") {
     const folder = make("button", "text-action folder-action", state.folders[article.id] || "폴더 지정");
     folder.onclick = () => {
@@ -185,38 +215,36 @@ function articleCard(article, related) {
     };
     bottom.append(folder);
   }
-  bottom.append(readButton, saveButton);
-  if (others.length) {
-    const group = make("details", "related story");
-    group.append(make("summary", "", `같은 소식 ${others.length}개 더 보기`));
-    for (const item of others) {
-      group.append(articleLink(item, `${publisher(item.sourceIds[0])} · ${item.title}`, () => markRead([item])));
-      if (state.readIds.includes(item.id)) group.lastChild.classList.add("is-read");
+  if (others.length || related.length) {
+    const group = make("details", "more-articles");
+    const label = [others.length && `같은 소식 ${others.length}개`, related.length && `관련 글 ${related.length}개`].filter(Boolean).join(" · ");
+    const summary = make("summary", "", label);
+    summary.append(icon("down"));
+    group.append(summary);
+    if (others.length) {
+      const story = make("div", "story");
+      if (related.length) story.append(make("h3", "", "같은 소식"));
+      for (const item of others) {
+        const link = articleLink(item, `${publisher(item.sourceIds[0])} · ${item.title}`, () => markRead([item]));
+        if (state.readIds.includes(item.id)) link.classList.add("is-read");
+        story.append(link);
+      }
+      group.append(story);
     }
-    if ([article, ...others].some(({ id }) => !state.readIds.includes(id))) {
-      const all = make("button", "subtle-action", "모두 읽음으로 표시");
-      all.type = "button";
-      all.addEventListener("click", () => {
-        markRead([article, ...others]);
-        $("#view-title").focus({ preventScroll: true });
-      });
-      group.append(all);
+    if (related.length) {
+      const list = make("div", "related");
+      if (others.length) list.append(make("h3", "", "관련 글"));
+      for (const item of related) list.append(articleLink(item, item.title, () => markRead([item])));
+      group.append(list);
     }
-    body.append(group);
-  }
-  if (related.length) {
-    const group = make("details", "related");
-    group.append(make("summary", "", "관련 글 " + related.length + "개"));
-    for (const item of related) {
-      group.append(articleLink(item, item.title, () => markRead([item])));
-    }
-    body.append(group);
+    bottom.append(group);
   }
   if (state.sort === "recommended" && article.recommendation)
     body.append(make("small", "field-help", "추천 이유 · " + article.recommendation));
+  const key = article.story || article.id;
+  if (state.followedEvents.includes(key) && state.view !== "following") sources.prepend(make("span", "top-fresh", "구독 중"));
+  bottom.append(itemActions(article, { key, members: [article, ...others] }));
   body.append(bottom);
-  if (article.story || ["muted", "following"].includes(state.view))
-    body.append(eventActions(article.story || article.id));
   card.append(body);
   return card;
 }
@@ -314,14 +342,15 @@ function render() {
   const discovering = state.view === "discover";
   const ranking = state.view === "top";
   $("#main-content").classList.toggle("is-top", ranking);
-  $("#density").hidden = discovering || ranking;
+  // The tabs already name these lists, so phones do not repeat the title.
+  $("#main-content").classList.toggle("has-tab", ranking || !!topicKeys[state.view]);
+  $("#sort-order").hidden = $("#filters-toggle").hidden = discovering || ranking;
   $("#view-description").hidden = !["new","discover","top"].includes(state.view);
   for (const btn of document.querySelectorAll(".mobile-bar button")) {
     const current = btn.dataset.go === "reading" ? ranking || !!topicKeys[state.view]
-      : btn.dataset.panel === "library" ? ["all","new","unread"].includes(state.view) : btn.dataset.go === state.view;
+      : btn.dataset.panel === "library" ? ["all","new","unread","following","muted"].includes(state.view) : btn.dataset.go === state.view;
     btn.classList.toggle("current", current);
   }
-  $("#article-toolbar").hidden = discovering || ranking;
   $("#top-panel").hidden = !ranking;
   $("#discover-panel").hidden = !discovering;
   $("#articles").hidden = discovering || ranking;
@@ -333,6 +362,7 @@ function render() {
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     }
+    reveal(group.querySelector(".topic-button.active"));
     const feed = group.querySelector(".topic-feed");
     const slug = state.feedSlugs?.[state[topicKeys[state.view]]];
     feed.hidden = !state.feedSlugs || state[topicKeys[state.view]] === "기타";
@@ -352,6 +382,7 @@ function render() {
   $("#count-top").textContent = (top.news.length + top.economy.length).toLocaleString("ko-KR");
   for (const button of document.querySelectorAll('[data-view="top"],#library [data-go="top"]')) button.hidden = !state.highlights.length;
   $("#count-discover").textContent = state.candidates.length.toLocaleString("ko-KR");
+  for (const node of document.querySelectorAll("#library [data-count]")) node.textContent = $(`#count-${node.dataset.count}`)?.textContent || "";
   $("#folder-bar").hidden = state.view !== "saved";
   if (state.view === "saved") {
     const names = [...new Set(state.savedIds.map(id => state.folders[id]).filter(Boolean))].sort();
@@ -359,8 +390,11 @@ function render() {
     $("#folder-filter").replaceChildren(new Option("전체", ""), ...names.map(n => new Option(n, n)));
     $("#folder-filter").value = state.folder;
   }
-  $("#advanced").hidden = discovering || ranking;
-  $("#advanced summary").textContent = state.days || state.originFilter || state.company ? "상세 검색 · 필터 적용 중" : "상세 검색";
+  $("#advanced").hidden = discovering || ranking || !filtersOpen;
+  $("#filters-toggle").setAttribute("aria-expanded", String(filtersOpen));
+  const filtering = !!(state.days || state.originFilter || state.company || state.interestOnly);
+  $("#filters-toggle").classList.toggle("has-filters", filtering);
+  $("#filters-toggle").setAttribute("aria-label", `보기 설정과 필터${filtering ? " · 적용 중" : ""}`);
   renderBrief();
   if (discovering || ranking) {
     $("#filter-summary").hidden = true;
@@ -374,6 +408,7 @@ function render() {
   if (!names.includes(state.company)) state.company = "";
   company.replaceChildren(new Option("전체 기업", ""), ...names.map(name => new Option(name, name)));
   company.value = state.company;
+  company.parentElement.hidden = !names.length;
   const matches = filteredArticles();
   const articles = visibleStories(matches);
   $("#result-count").textContent = `${matches.length.toLocaleString("ko-KR")}개의 글${articles.length < matches.length ? ` · 소식 ${articles.length.toLocaleString("ko-KR")}건` : ""}`;
@@ -388,7 +423,6 @@ function render() {
   if (state.days) filters.push($("#days").selectedOptions[0].textContent);
   if (state.originFilter) filters.push($("#origin-filter").selectedOptions[0].textContent);
   if (state.sort === "recommended") filters.push("관심 키워드, 저장한 분야, 읽지 않은 글 순으로 우선 표시");
-  if (state.query.trim()) filters.push(`검색: ${state.query.trim()}`);
   const selected = state[topicKeys[state.view]];
   if (selected) filters.push(`분야: ${selected}`);
   if (state.interestOnly) filters.push("관심 키워드");
@@ -399,7 +433,7 @@ function render() {
   container.replaceChildren();
   if (!articles.length) {
     const empty = make("div", "empty-state");
-    empty.append(make("div", "empty-symbol", "✳"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
+    empty.append(make("div", "empty-symbol", "✻"), make("h2", "", "여기엔 아직 글이 없어요."), make("p", "", "검색어나 구독 소스, 키워드 설정을 바꿔보세요."));
     if (state.query || state.days || state.originFilter || state.company || state.interestOnly) {
       const clear = make("button", "", "검색 지우기");
       clear.onclick = () => $("#reset-search").click();
@@ -452,6 +486,27 @@ function loadMoreArticles(event) {
   }
   window.scrollTo({ top, left, behavior: "instant" });
   requestAnimationFrame(() => window.scrollTo({ top, left, behavior: "instant" }));
+}
+
+// Scroll a horizontal strip just enough to show its active button.
+function reveal(button) {
+  const strip = button?.parentElement;
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+  const outer = strip.getBoundingClientRect();
+  const inner = button.getBoundingClientRect();
+  if (inner.left < outer.left || inner.right > outer.right) {
+    strip.scrollTo({ left: strip.scrollLeft + inner.left - outer.left - (outer.width - inner.width) / 2, behavior: "instant" });
+  }
+}
+
+/** The full status sits in the header or the library; phones get a line above the list only when something is off. */
+function renderStatus() {
+  if (!dataStatus) return;
+  const offline = navigator.onLine === false;
+  $("#updated-at").textContent = dataStatus.text + (offline ? " · 오프라인" : dataStatus.cached ? " · 저장된 목록" : "");
+  $("#library-status").textContent = $("#updated-at").textContent;
+  $("#notice").hidden = !offline && !dataStatus.cached;
+  $("#notice").textContent = offline ? "오프라인입니다. 마지막으로 받은 목록을 보여드려요." : "새 목록을 받지 못해 저장된 목록을 보여드려요.";
 }
 
 function setupTopics(options) {
@@ -512,7 +567,8 @@ function bindEvents() {
     state.view = item.dataset.view;
     state.visibleCount = PAGE_SIZE;
     render();
-    window.scrollTo(0, 0);
+    reveal(item);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }));
   document.querySelectorAll(".discover-tab").forEach((button) => button.addEventListener("click", () => {
     state.discoverySection = button.dataset.discoverSection;
@@ -531,7 +587,9 @@ function bindEvents() {
       render();
     };
   }
+  $("#filters-toggle").onclick = () => { filtersOpen = !filtersOpen; render(); };
   $("#reset-search").onclick = () => {
+    closeSearch();
     $("#days").value = state.days = "";
     state.company = "";
     $("#origin-filter").value = state.originFilter = "";
@@ -544,7 +602,7 @@ function bindEvents() {
   };
   $("#follow-query").onclick = () => {
     const words = keywords(state.query);
-    if (!words.length) { $("#search-input").focus(); return showToast("먼저 검색어를 입력해 주세요."); }
+    if (!words.length) { openSearch(); return showToast("먼저 검색어를 입력해 주세요."); }
     const field = $("#favorite-keywords");
     field.value = [...new Set([...keywords(field.value), ...words])].join(", ");
     field.dispatchEvent(new Event("input"));
@@ -566,11 +624,35 @@ function bindEvents() {
       most(rows.flatMap(a => a.topics || [])) + " · 출처 " + most(rows.flatMap(a => [...new Set(a.sourceIds.map(publisher))]));
   };
   let searchTimer;
+  $("#search-cancel").onclick = () => {
+    clearTimeout(searchTimer);
+    $("#search-input").value = "";
+    closeSearch();
+    if (!state.query) return;
+    state.query = "";
+    state.visibleCount = PAGE_SIZE;
+    render();
+  };
+  $("#search-input").addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    // Enter puts the phone keyboard away, so the results are visible.
+    if (event.key === "Enter") event.target.blur();
+    if (event.key === "Escape") { $("#search-cancel").click(); event.target.blur(); }
+  });
+  // An empty field left open would only hide the title and the theme button.
+  $("#search-input").addEventListener("blur", () => setTimeout(() => {
+    if (!state.query && document.activeElement !== $("#search-input")) closeSearch();
+  }, 150));
   $("#search-input").addEventListener("input", (event) => {
     state.query = event.target.value;
     state.visibleCount = PAGE_SIZE;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(render, 150);
+    searchTimer = setTimeout(() => {
+      // Candidates are not searchable; look through the articles instead.
+      if (state.view === "discover" && state.query.trim()) state.view = "all";
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, 150);
   });
   $("#sort-order").addEventListener("change", (event) => { state.sort = event.target.value; state.visibleCount = PAGE_SIZE; saveState(); render(); });
   $("#group-stories").addEventListener("change", (event) => { state.groupStories = event.target.checked; state.visibleCount = PAGE_SIZE; saveState(); render(); });
@@ -716,7 +798,12 @@ async function init() {
     state.generatedAt = data.generatedAt;
     showArticleCount();
     $("#health").classList.toggle("warning", failed.length > 0);
-    $("#updated-at").textContent = `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상${quiet.length ? ` · ${quiet.length}개 새 글 없음` : ""}` : "수집 상태 확인 중"}${navigator.onLine === false ? " · 오프라인" : response.headers?.get("X-Moaread-Cache") ? " · 저장된 목록" : ""}`;
+    dataStatus = {
+      text: `확인 ${new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(state.generatedAt))} · ${data.sourceHealth ? `${data.sourceHealth.filter((source) => source.ok).length}/${data.sources.length}개 소스 정상${quiet.length ? ` · ${quiet.length}개 새 글 없음` : ""}` : "수집 상태 확인 중"}`,
+      cached: !!response.headers?.get("X-Moaread-Cache"),
+    };
+    renderStatus();
+    for (const type of ["online", "offline"]) window.addEventListener(type, renderStatus);
     bindSync(state, validSavedArticle, saveState, render);
     startLiveWatch();
     followOtherTabs(() => { renderSources(); render(); });
