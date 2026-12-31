@@ -3,9 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const {chromium} = require("playwright-core");
+const {chromium, webkit} = require("playwright-core");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+// BROWSER=webkit runs the same checks in the engine of Safari.
+const safari = process.env.BROWSER === "webkit";
 const root = path.resolve(process.argv[2] || "_pages");
 const read = name => JSON.parse(fs.readFileSync(path.join(root, "data", name + ".json")));
 const recent = read("articles");
@@ -51,8 +53,15 @@ async function check(browser) {
       id:item.id, count:item.nodes.length, targets:item.nodes.slice(0, 3).map(node => node.target),
     })), [], view + " accessibility violations");
   };
-  await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
+  const home = "http://127.0.0.1:" + server.address().port + "/technews/";
+  await page.goto(home);
   await ready();
+  assert.equal(await page.locator("#view-title").textContent(), "주요 소식");
+  assert.ok(await page.locator(".top-story").first().evaluate(
+    element => element.getBoundingClientRect().top < 340), "The first story should appear on the first mobile screen");
+  await accessible("home");
+  await page.goto(home + "#reading");
+  await page.locator(".article-card").first().waitFor();
   await accessible("reading");
   const bytes = require("node:zlib").gzipSync(JSON.stringify(recent)).length;
   const fonts = await page.evaluate(() => performance.getEntriesByType("resource")
@@ -87,13 +96,7 @@ async function check(browser) {
   }), "Self-hosted fonts should load");
   assert.ok(await page.locator(".article-card").first().evaluate(
     element => element.getBoundingClientRect().top < 300), "First article should appear on the first mobile screen");
-  assert.equal(await page.locator("#brief").evaluate(element => element.open), false);
-  await page.locator("#brief summary").click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem("moaread-state-v1")).mobileBriefOpen);
-  await page.reload();
-  await ready();
-  assert.equal(await page.locator("#brief").evaluate(element => element.open), true);
-  await page.locator("#brief summary").click();
+  assert.equal(await page.locator("#brief").isVisible(), false, "Phones already start with the top stories");
   await page.locator(".article-card .save-action").first().click();
   assert.equal(await page.locator("#count-saved").innerText(), "1");
   await page.locator("#toast button").click();
@@ -168,14 +171,11 @@ async function check(browser) {
   assert.ok(await reports.locator("a").count() >= 2);
   await page.reload();
   await ready();
-  await page.locator("#brief summary").click();
-  await page.locator("#brief-more").click();
   assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
   assert.equal(await page.locator('[data-top-period="168"]').getAttribute("aria-pressed"), "true");
   await page.locator('[data-top-section="economy"]').click();
   assert.equal(await page.locator('.top-column[data-column="news"]').count(), 0);
   await page.locator('[data-view="news"]').click();
-  await page.locator("#brief summary").click();
   const grouped = page.locator("article:has(.story)").first();
   const more = page.locator("#load-more");
   while (!await grouped.count() && await more.isVisible()) {
@@ -229,10 +229,13 @@ async function check(browser) {
 server.listen(0, "127.0.0.1", async () => {
   let browser;
   try {
-    browser = await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
+    browser = safari ? await webkit.launch()
+      : await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
     await check(browser);
     mode = "normal";
-    await require("./insights.cjs")(browser, "http://127.0.0.1:" + server.address().port + "/technews/");
+    const home = "http://127.0.0.1:" + server.address().port + "/technews/";
+    await require("./insights.cjs")(browser, home);
+    await require("./place.cjs")(browser, home, total);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

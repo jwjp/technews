@@ -6,10 +6,14 @@ module.exports = async function checkInsights(browser, url) {
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
-    await page.goto(url);
+    await page.goto(url + "#reading");
     const first = page.locator(".article-card").first();
     await first.waitFor();
     await page.waitForSelector("#archive-status", {state:"hidden"});
+    await page.click("#brief-more");
+    assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
+    await page.goBack();
+    await first.waitFor();
     await first.locator(".read-action").click();
     await first.locator(".save-action").click();
     await page.locator('[data-panel="settings"]:visible').first().click();
@@ -21,8 +25,17 @@ module.exports = async function checkInsights(browser, url) {
     await page.waitForFunction(() => document.querySelector("#read-stats").textContent.includes("1건"));
     await page.click("#settings .close");
     await page.click('[data-view="saved"]');
-    page.once("dialog", dialog => dialog.accept("검토"));
     await page.click(".folder-action");
+    await page.fill(".menu-field input", "검토");
+    await page.press(".menu-field input", "Enter");
+    await page.click("#toast button");
+    assert.equal(await page.locator(".folder-action").innerText(), "폴더 지정");
+    await page.click(".folder-action");
+    await page.fill(".menu-field input", "검토");
+    await page.click(".menu-field button");
+    await page.click(".folder-action");
+    assert.equal(await page.locator("#story-menu [aria-current]").innerText(), "검토");
+    await page.keyboard.press("Escape");
     await page.selectOption("#folder-filter","검토");
     assert.equal(await page.locator(".article-card").count(),1);
     await page.reload();

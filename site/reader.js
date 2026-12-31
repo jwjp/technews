@@ -19,6 +19,7 @@ const paths = {
   discover:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-3 5-5 3 3-5Z",
   home:"M3 10l9-7 9 7v11h-6v-7H9v7H3Z", rss:"M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 19h.1",
   down:"M6 9l6 6 6-6", up:"M5 11l7-7 7 7M12 4v16",
+  folder:"M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z",
   close:"M5 5l14 14M5 19L19 5", pulse:"M2 12h5l4-9 3 18 4-9h4",
   check:"M4 12l5 5L20 6", circle:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"
 };
@@ -38,13 +39,6 @@ export function showPanel(id) {
   const panel = document.getElementById(id);
   panel.showModal();
   panel.scrollTop = 0;
-}
-
-export function chooseBrief(section) {
-  $("#brief").dataset.tab = section;
-  for (const tab of document.querySelectorAll("[data-brief]")) {
-    tab.setAttribute("aria-pressed", String(tab.dataset.brief === section));
-  }
 }
 
 function appearance() {
@@ -90,7 +84,6 @@ export function setupReader() {
     $("dialog[open]")?.close();
     $('[data-view="' + btn.dataset.go + '"]').click();
   };
-  for (const btn of document.querySelectorAll("[data-brief]")) btn.onclick = () => chooseBrief(btn.dataset.brief);
   $("#density").onchange = event => { state.compact = event.target.checked; appearance(); saveState(); };
   $("#collapse").onclick = () => { state.collapsed = !state.collapsed; appearance(); saveState(); };
   $("#font-size").onchange = event => { state.fontSize = event.target.value; appearance(); saveState(); };
