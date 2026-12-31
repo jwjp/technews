@@ -145,18 +145,21 @@ class ReproducibleTests(unittest.TestCase):
 
 
 class EvaluationTests(unittest.TestCase):
-    def test_release_sample_stays_out_of_training(self):
+    def test_independent_samples_stay_out_of_training(self):
+        """A sample may only leave this rule by being called training data where its result is recorded."""
         import csv
+        import json
+        from scripts.train_reader import SOURCES
 
-        def pairs(name):
-            with Path("reports", name + ".csv").open(encoding="utf8", newline="") as file:
-                return {tuple(sorted((r["left"], r["right"]))) for r in csv.DictReader(file)}
-        release = pairs("independent-release")
-        seen = {article for name in ("pair-training", "independent-2026-12", "independent-2026-12b",
-                                     "independent-2026-12c", "joint-boundary") for pair in pairs(name) for article in pair}
-        self.assertFalse({article for pair in release for article in pair} & seen)
-        fresh = {article for pair in pairs("independent-2026-12-28") for article in pair}
-        self.assertFalse(fresh & (seen | {article for pair in release for article in pair}))
+        def articles(name):
+            with Path("reports", name).open(encoding="utf-8-sig", newline="") as file:
+                return {article for row in csv.DictReader(file) for article in (row["left"], row["right"])}
+        recorded = json.loads(Path("reports/evaluations.json").read_text(encoding="utf8"))
+        learned = articles("pair-training.csv").union(*(articles(f"{name}.csv") for name in SOURCES))
+        for name, entry in recorded.items():
+            if "독립 평가" in entry["use"] and not entry["use"].startswith("학습용"):
+                with self.subTest(name):
+                    self.assertFalse(articles(name) & learned)
 
     def test_different_events_do_not_hang_together(self):
         from scripts.evaluate_sample import by_event, events

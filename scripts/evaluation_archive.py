@@ -41,8 +41,8 @@ FOLDER = Path("reports/archives")
 VERSIONS = Path("reports/evaluations.json")
 COLUMNS = ("id", "title", "publishedAt", "firstSeenAt", "sourceIds", "marks", "contentWords", "formerTitle", "grouped")
 # How many pairs to label from each stratum. What both versions link or only one links decides precision.
-QUOTAS = {"both": 130, "old only": 70, "new only": 90, "p>=0.5": 60, "p 0.2-0.5": 60, "p 0.1-0.2": 40, "p 0.05-0.1": 30,
-          "p<0.05": 30, "outside, shared words": 40, "outside, similar titles": 40, "outside, other": 40}
+QUOTAS = {"both": 200, "old only": 90, "new only": 150, "p>=0.5": 90, "p 0.2-0.5": 90, "p 0.1-0.2": 60, "p 0.05-0.1": 60,
+          "p<0.05": 90, "outside, shared words": 60, "outside, similar titles": 40, "outside, other": 60}
 HOURS = 72
 # An article with this chance of continuing an older story is no new event.
 CONTINUES = 0.5

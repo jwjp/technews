@@ -6,7 +6,9 @@
 `fit second` keeps the first stage, so the reranker scores and the support of other reports stay the same.
 
 Features depend on the whole archive, so they are stored with the labels and training
-can be repeated after the articles have left it. Never collect reports/independent-release.csv.
+can be repeated after the articles have left it. Never collect the newest independent evaluation in
+reports/evaluations.json, or it stops being one. Collected pairs need a reranker score of a fold that did not contain
+their event, so run train_reader.py again afterwards.
 """
 import csv
 from datetime import datetime
