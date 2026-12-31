@@ -4,6 +4,7 @@ import { make, applyTheme, showToast, formatDate, relativeTime, monogram } from 
 import { interests, keywords, hasSource, isNews, isTechBlog, isEconomy, isEconomyBlog,
   filteredArticles, visibleTopics, relatedIndex, groupStories, publisher, reconnect, topStories } from "./filters.js";
 import { bindSync, expireReads, recordChange } from "./sync.js";
+import { bindCloud } from "./cloud.js";
 import { fetchArchive } from "./archive.js";
 import { registerWorker } from "./pwa.js";
 
@@ -34,7 +35,7 @@ function indexEvents() {
     const ids = reconnect(state[field], eventMembers);
     if (ids.size !== state[field].length) {
       state[field] = [...ids];
-      saveState();
+      saveState(true);
     }
   }
 }
@@ -554,6 +555,7 @@ function setupTopics(options) {
     const label = make("label", "", name);
     const select = make("select", "sort-select");
     ["기본", "관심", "높음", "최우선"].forEach((text, i) => select.add(new Option(text, String(i))));
+    select.dataset.topic = name;
     select.value = String(state.weights[name] || 0);
     select.onchange = () => {
       if (+select.value) state.weights[name] = +select.value;
@@ -611,6 +613,17 @@ function syncFields() {
   $("#interest-only").checked = state.interestOnly;
   $("#search-input").value = state.query;
   $(".site-header").classList.toggle("searching", !!state.query);
+}
+
+/** Show what another tab or device changed. A field being typed in stays as it is. */
+function refresh() {
+  for (const [id, key] of [["#favorite-keywords", "favoriteKeywords"], ["#hidden-keywords", "hiddenKeywords"], ["#companies", "companies"]]) {
+    if (document.activeElement !== $(id)) $(id).value = state[key];
+  }
+  $("#personal").checked = state.personal;
+  for (const select of document.querySelectorAll("#weights select")) select.value = String(state.weights[select.dataset.topic] || 0);
+  renderSources();
+  render();
 }
 
 function showPlace() {
@@ -859,9 +872,8 @@ async function init() {
     };
     renderStatus();
     for (const type of ["online", "offline"]) window.addEventListener(type, renderStatus);
-    bindSync(state, validSavedArticle, saveState, render);
     startLiveWatch();
-    followOtherTabs(() => { renderSources(); render(); });
+    followOtherTabs(refresh);
     renderSources();
     phase = "ready";
     if (state.view === HOME && !state.highlights.length) replaceView("reading");
@@ -869,6 +881,8 @@ async function init() {
     render();
     reveal($(".nav-item.active"));
     settle(!data.hasArchive);
+    bindSync(state, validSavedArticle, saveState, refresh);
+    bindCloud(validSavedArticle, saveState, refresh);
     // Text changes height once the web font replaces the system one.
     document.fonts?.ready.then(() => settle());
     if (data.hasArchive) {

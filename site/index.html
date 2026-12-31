@@ -2,7 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f6f2" />
     <meta name="description" content="광고 없이 읽는 기술·경제 블로그와 뉴스. 관심 있는 글을 골라 읽고 저장하세요." />
@@ -189,9 +189,35 @@
           <div class="sidebar-section backup-section">
             <details class="collection-details">
               <summary>기기 간 동기화</summary>
-              <p class="field-help">각 기기에서 같은 개인 클라우드 폴더를 선택하세요. 탭을 연 동안 30초마다 읽음 기록과 저장한 글을 평문 JSON으로 공유합니다. 새로 열면 다시 연결하세요.</p>
-              <button id="sync-folder" type="button" class="text-action">동기화 폴더 연결</button>
-              <p class="field-help" id="sync-status" role="status"></p>
+              <p class="field-help">읽음 기록, 저장한 글과 폴더, 구독·숨김, 키워드 설정을 내 비공개 GitHub 저장소로 주고받습니다. 기기마다 한 번씩 연결하세요.</p>
+              <form id="cloud-form" class="cloud-form">
+                <label class="input-label" for="cloud-repository">비공개 저장소</label>
+                <input id="cloud-repository" class="text-input" type="text" placeholder="계정/저장소" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+                <label class="input-label" for="cloud-token">접근 토큰</label>
+                <input id="cloud-token" class="text-input" type="password" placeholder="github_pat_…" autocomplete="off" />
+                <button type="submit">연결</button>
+                <details class="collection-details">
+                  <summary>토큰 만드는 방법</summary>
+                  <ol class="field-help">
+                    <li>GitHub에 <a href="https://github.com/new" target="_blank" rel="noopener noreferrer">비공개 저장소</a>를 하나 만듭니다. 이미 있으면 그대로 씁니다.</li>
+                    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">새 토큰</a>에서 <b>Only select repositories</b>를 고르고 그 저장소만 지정합니다.</li>
+                    <li>권한은 <b>Contents</b>의 <b>Read and write</b>만 추가합니다.</li>
+                    <li>만든 토큰을 위에 붙여 넣습니다. 토큰은 이 브라우저에만 저장됩니다.</li>
+                  </ol>
+                </details>
+              </form>
+              <div id="cloud-linked" class="cloud-linked" hidden>
+                <p class="field-help"><b id="cloud-name"></b>에 연결됨</p>
+                <button id="cloud-now" type="button">지금 동기화</button>
+                <button id="cloud-leave" type="button">연결 끊기</button>
+              </div>
+              <p class="field-help" id="cloud-status" role="status"></p>
+              <details class="collection-details" id="folder-sync">
+                <summary>PC의 폴더로 동기화</summary>
+                <p class="field-help">각 PC의 Edge나 Chrome에서 같은 개인 클라우드 폴더를 선택하세요. 탭을 연 동안 30초마다 평문 JSON으로 공유합니다. 새로 열면 다시 연결하세요.</p>
+                <button id="sync-folder" type="button" class="text-action">동기화 폴더 연결</button>
+                <p class="field-help" id="sync-status" role="status"></p>
+              </details>
             </details>
             <details class="collection-details" id="keeping-guide">
               <summary>저장한 글 지키기</summary>

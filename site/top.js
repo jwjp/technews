@@ -11,6 +11,7 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
   let lastCheck = 0;
   let checking = false;
   let availableAt = null;
+  let freshCount = 0;
 
   function collectionTime(iso) {
     const date = new Date(iso);
@@ -26,7 +27,7 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
     dot.classList.toggle("has-update", !!availableAt && !offline);
     $("#top-live-text").textContent = availableAt && !offline
       ? `${collectionTime(availableAt)} 새 목록이 준비됐어요`
-      : `${offline ? "오프라인 저장본" : "마지막 수집"} ${collectionTime(state.generatedAt)} · 약 3시간마다 갱신`;
+      : `${offline ? "오프라인 저장본" : "마지막 수집"} ${collectionTime(state.generatedAt)} · ${freshCount ? `새 소식 ${freshCount}건` : "약 3시간마다 갱신"}`;
     $("#top-refresh").hidden = !availableAt || offline;
   }
 
@@ -87,7 +88,6 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
   }
 
   function renderTop() {
-    renderLiveStatus();
     checkLiveUpdates();
     const period = topPeriods[state.topPeriod];
     for (const button of document.querySelectorAll("[data-top-period],[data-top-section]")) {
@@ -96,6 +96,11 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
     }
     const stories = topStories(period.limit, state.query, state.topPeriod, state.personal);
     const shown = topSections.filter(([key]) => (!state.topSection || state.topSection === key) && stories[key].length);
+    const visible = shown.flatMap(([key]) => stories[key]);
+    freshCount = visible.filter(story => story.fresh).length;
+    renderLiveStatus();
+    // After a longer break nearly everything is new, and a mark on every story would say nothing.
+    if (freshCount > visible.length / 2) for (const story of visible) story.fresh = false;
     $("#result-count").textContent = `소식 ${shown.reduce((sum, [key]) => sum + stories[key].length, 0)}건`;
     const columns = $("#top-columns");
     columns.dataset.count = shown.length;
@@ -119,7 +124,7 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
     columns.append(empty);
   }
 
-  function topStory({ event, articles, publishers, topic, latestAt, coverage, seen, follow, rising }, index, known) {
+  function topStory({ event, articles, publishers, topic, latestAt, coverage, seen, follow, rising, fresh }, index, known) {
     const lead = articles[0];
     const full = known.get(lead.id);
     const item = make("li", `top-story${index ? "" : " is-lead"}${seen ? " is-read" : ""}`);
@@ -130,11 +135,10 @@ export function createTopViews({ articleLink, markRead, itemActions }) {
     const time = make("time", "", relativeTime(latestAt));
     time.dateTime = latestAt;
     time.title = `최근 보도 ${formatDate(latestAt)}`;
-    const age = Date.now() - Date.parse(latestAt);
     if (event && state.followedEvents.includes(event)) meta.append(make("span", "top-fresh", "구독 중"));
-    if (follow) meta.append(make("span", "top-fresh", "후속 보도"));
+    if (fresh) meta.append(make("span", "top-fresh is-new", "새 소식"));
+    else if (follow) meta.append(make("span", "top-fresh", "후속 보도"));
     if (rising && !seen) meta.append(make("span", "top-fresh", "보도 급증"));
-    if (!seen && age >= 0 && age <= 3 * 60 * 60 * 1000) meta.append(make("span", "top-fresh", "최근 3시간"));
     if (topic) meta.append(make("span", "top-topic", topic));
     meta.append(time);
     const title = make("h3", "top-title");
