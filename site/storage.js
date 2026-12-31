@@ -24,7 +24,7 @@ export function restoreState() {
     }
     if (Object.hasOwn(topPeriods, saved.topPeriod)) state.topPeriod = saved.topPeriod;
     if (["", "news", "economy"].includes(saved.topSection)) state.topSection = saved.topSection;
-    for (const key of ["groupStories", "briefOpen", "mobileBriefOpen", "compact", "collapsed"]) {
+    for (const key of ["groupStories", "briefOpen", "compact", "collapsed"]) {
       if (typeof saved[key] === "boolean") state[key] = saved[key];
     }
   } catch {
@@ -72,7 +72,6 @@ export function saveState() {
       lastVisit: state.lastVisit || state.previousVisit,
       compact: state.compact, collapsed: state.collapsed, fontSize: state.fontSize,
       theme: state.theme,
-      mobileBriefOpen: state.mobileBriefOpen,
       sort: state.sort,
       readingTopic: state.readingTopic,
       newsTopic: state.newsTopic,

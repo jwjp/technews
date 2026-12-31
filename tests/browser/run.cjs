@@ -3,9 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const {chromium} = require("playwright-core");
+const {chromium, webkit} = require("playwright-core");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+// BROWSER=webkit runs the same checks in the engine of Safari.
+const safari = process.env.BROWSER === "webkit";
 const root = path.resolve(process.argv[2] || "_pages");
 const read = name => JSON.parse(fs.readFileSync(path.join(root, "data", name + ".json")));
 const recent = read("articles");
@@ -51,39 +53,60 @@ async function check(browser) {
       id:item.id, count:item.nodes.length, targets:item.nodes.slice(0, 3).map(node => node.target),
     })), [], view + " accessibility violations");
   };
-  await page.goto("http://127.0.0.1:" + server.address().port + "/technews/");
+  const home = "http://127.0.0.1:" + server.address().port + "/technews/";
+  await page.goto(home);
   await ready();
+  assert.equal(await page.locator("#view-title").textContent(), "주요 소식");
+  assert.ok(await page.locator(".top-story").first().evaluate(
+    element => element.getBoundingClientRect().top < 340), "The first story should appear on the first mobile screen");
+  await accessible("home");
+  await page.goto(home + "#reading");
+  await page.locator(".article-card").first().waitFor();
   await accessible("reading");
   const bytes = require("node:zlib").gzipSync(JSON.stringify(recent)).length;
   const fonts = await page.evaluate(() => performance.getEntriesByType("resource")
     .filter(entry => entry.name.endsWith(".woff2")).reduce((sum, entry) => sum + entry.encodedBodySize, 0));
   console.log("Initial JSON gzip bytes", bytes, "font bytes", fonts);
   assert.ok(bytes < 400000 && fonts < 600000, "Initial transfer budget exceeded");
-  await page.locator("#advanced summary").click();
+  // Safari zooms into smaller fields and leaves the page off to one side.
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("input:not([type=checkbox],[type=file]),select,textarea")]
+    .filter(field => parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id)), [], "Fields under 16px");
+  // The pinned bar is one solid block across the screen, so no headline shows through or beside it.
+  await page.evaluate(() => window.scrollTo({top:900, behavior:"instant"}));
+  assert.deepEqual(await page.evaluate(() => {
+    const bar = document.querySelector(".site-header");
+    const {left, right, top, bottom} = bar.getBoundingClientRect();
+    const outside = [...bar.querySelectorAll("*")].filter(node => {
+      const box = node.getBoundingClientRect();
+      return box.height > 1 && (box.bottom > bottom || box.top < top);
+    }).length;
+    return [left, innerWidth - right, top, outside];
+  }), [0, 0, 0, 0], "The pinned header should have no gap");
+  await page.evaluate(() => window.scrollTo({top:0, behavior:"instant"}));
+  await page.locator("#filters-toggle").click();
   await page.locator("#days").selectOption("7");
   await page.locator("#origin-filter").selectOption({index:1});
   await accessible("advanced search");
   await page.locator("#reset-search").click();
-  await page.locator("#advanced summary").click();
+  await page.locator("#filters-toggle").click();
   assert.ok(await page.evaluate(async () => {
     await document.fonts.ready;
     return ["DM Sans Variable", "Noto Sans KR Variable"].every(name =>
       [...document.fonts].some(font => font.family.replaceAll('"', "") === name && font.status === "loaded"));
   }), "Self-hosted fonts should load");
   assert.ok(await page.locator(".article-card").first().evaluate(
-    element => element.getBoundingClientRect().top < 450), "First article should appear on the first mobile screen");
-  assert.equal(await page.locator("#brief").evaluate(element => element.open), false);
-  await page.locator("#brief summary").click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem("moaread-state-v1")).mobileBriefOpen);
-  await page.reload();
-  await ready();
-  assert.equal(await page.locator("#brief").evaluate(element => element.open), true);
-  await page.locator("#brief summary").click();
+    element => element.getBoundingClientRect().top < 300), "First article should appear on the first mobile screen");
+  assert.equal(await page.locator("#brief").isVisible(), false, "Phones already start with the top stories");
   await page.locator(".article-card .save-action").first().click();
   assert.equal(await page.locator("#count-saved").innerText(), "1");
   await page.locator("#toast button").click();
   assert.equal(await page.locator("#count-saved").innerText(), "0");
-  await page.locator(".search-box").click();
+  await page.locator("#search-open").click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "search-input");
+  await page.locator("#search-input").fill("a");
+  await page.locator("#search-cancel").click();
+  assert.equal(await page.locator("#search-input").inputValue(), "");
+  await page.locator("#search-open").click();
   await page.locator("#search-input").fill("zzzz-no-matching-article");
   await page.waitForFunction(() => document.querySelector("#result-count").textContent.startsWith("0개"));
   await page.locator(".empty-state button").click();
@@ -92,20 +115,27 @@ async function check(browser) {
   await accessible("settings");
   await page.locator("#font-size").selectOption("large");
   await page.locator("#settings .close").click();
-  await page.locator("#density").click();
+  await page.locator("#filters-toggle").click();
+  await page.locator("#density").check();
   await page.locator("#theme-toggle").click();
   await page.reload();
   await ready();
   assert.deepEqual(await page.evaluate(() => [
     document.body.dataset.size, document.body.classList.contains("compact"),
     document.documentElement.dataset.theme]), ["large", true, "dark"]);
-  await page.locator("#density").click();
+  await page.locator("#filters-toggle").click();
+  await page.locator("#density").uncheck();
+  await accessible("dark");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), "rgb(23, 27, 24)");
+  await page.locator("#filters-toggle").click();
   await page.locator("#theme-toggle").click();
   await page.locator(".mobile-bar [data-panel='library']").click();
   await page.locator("#library [data-go='saved']").click();
   assert.equal(await page.locator("#view-title").innerText(), "저장한 글");
   await page.locator("[data-view='reading']").click();
-  await page.locator("#health").click();
+  await page.locator(".mobile-bar [data-panel='library']").click();
+  await accessible("library");
+  await page.locator("#library [data-panel='sources']").click();
   assert.equal(await page.locator("#sources").evaluate(element => element.open), true);
   assert.ok(await page.locator("#source-list .source-row").count() > 0);
   await accessible("sources");
@@ -114,7 +144,8 @@ async function check(browser) {
   await context.setOffline(true);
   await page.reload();
   await ready();
-  assert.match(await page.locator("#updated-at").innerText(), /오프라인/);
+  assert.match(await page.locator("#updated-at").textContent(), /오프라인/);
+  assert.match(await page.locator("#notice").innerText(), /오프라인/);
   await context.setOffline(false);
   for (const section of ["reading", "economy-blog", "economy", "news"]) {
     await page.locator('[data-view="' + section + '"]').click();
@@ -140,14 +171,11 @@ async function check(browser) {
   assert.ok(await reports.locator("a").count() >= 2);
   await page.reload();
   await ready();
-  await page.locator("#brief summary").click();
-  await page.locator("#brief-more").click();
   assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
   assert.equal(await page.locator('[data-top-period="168"]').getAttribute("aria-pressed"), "true");
   await page.locator('[data-top-section="economy"]').click();
   assert.equal(await page.locator('.top-column[data-column="news"]').count(), 0);
   await page.locator('[data-view="news"]').click();
-  await page.locator("#brief summary").click();
   const grouped = page.locator("article:has(.story)").first();
   const more = page.locator("#load-more");
   while (!await grouped.count() && await more.isVisible()) {
@@ -158,11 +186,14 @@ async function check(browser) {
   const id = await grouped.getAttribute("data-article-id");
   const card = page.locator('[data-article-id="' + id + '"]');
   const size = await card.locator(".story a").count() + 1;
-  await card.locator(".article-bottom .subtle-action").click();
+  await card.locator(".more-action").click();
+  await accessible("story menu");
+  await page.locator("#story-menu").getByText("읽음으로 표시", {exact:true}).click();
   assert.equal(await reads(), 1);
-  await card.locator("summary").first().click();
-  await card.locator(".story button").click();
+  await card.locator(".more-action").click();
+  await page.locator("#story-menu").getByText(/모두 읽음/).click();
   assert.equal(await reads(), size);
+  await page.locator("#filters-toggle").click();
   await page.locator("#group-stories").uncheck();
   mode = "partial";
   await page.reload();
@@ -173,11 +204,11 @@ async function check(browser) {
   mode = "error";
   await page.reload();
   await ready();
-  assert.match(await page.locator("#updated-at").innerText(), /저장된 목록/);
+  assert.match(await page.locator("#notice").innerText(), /저장된 목록/);
   mode = "normal";
   await page.reload();
   await ready();
-  assert.doesNotMatch(await page.locator("#updated-at").innerText(), /저장된 목록/);
+  assert.equal(await page.locator("#notice").isVisible(), false);
   // Two open tabs must keep each other's changes.
   const other = await context.newPage();
   await other.goto(page.url());
@@ -198,10 +229,13 @@ async function check(browser) {
 server.listen(0, "127.0.0.1", async () => {
   let browser;
   try {
-    browser = await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
+    browser = safari ? await webkit.launch()
+      : await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
     await check(browser);
     mode = "normal";
-    await require("./insights.cjs")(browser, "http://127.0.0.1:" + server.address().port + "/technews/");
+    const home = "http://127.0.0.1:" + server.address().port + "/technews/";
+    await require("./insights.cjs")(browser, home);
+    await require("./place.cjs")(browser, home, total);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

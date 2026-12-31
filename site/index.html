@@ -14,6 +14,7 @@
     <link rel="alternate" type="application/rss+xml" title="모아읽기 · 기술 뉴스" href="./feeds/news.xml" />
     <link rel="alternate" type="application/rss+xml" title="모아읽기 · 경제 글" href="./feeds/economy-blog.xml" />
     <link rel="alternate" type="application/rss+xml" title="모아읽기 · 경제 뉴스" href="./feeds/economy.xml" />
+    <script src="./theme.js?v=20261231"></script>
     <link rel="stylesheet" href="./fonts.css?v=20261222" />
     <link rel="stylesheet" href="./styles.css?v=20261221" />
     <script type="module" src="./app.js?v=20261221"></script>
@@ -28,26 +29,28 @@
           <span>모아읽기</span>
         </a>
         </div>
-        <label class="search-box"><span data-icon="search"></span><input id="search-input" type="search" placeholder="제목, 출처, 내용 검색" aria-label="글 검색" /><kbd>/</kbd></label>
+        <label class="search-box" id="search-box"><span data-icon="search"></span><input id="search-input" type="search" placeholder="제목, 출처, 내용 검색" aria-label="글 검색" enterkeyhint="search" autocomplete="off" /><kbd>/</kbd></label>
+        <button id="search-cancel" type="button">취소</button>
         <div class="header-right">
+          <button id="search-open" type="button" data-icon="search" aria-label="검색 열기"></button>
           <button id="health" data-panel="sources" title="수집 상태 확인"><span id="updated-at">피드 확인 중</span></button>
-          <button id="theme-toggle" data-icon="moon" aria-label="다크 모드 전환"></button>
+          <button id="theme-toggle" aria-label="다크 모드 전환"><span data-icon="moon"></span><span data-icon="sun"></span></button>
           <button data-panel="settings" data-icon="settings" aria-label="환경설정"></button>
         </div>
       </header>
       <div class="workspace">
         <aside class="sidebar">
           <nav class="feed-nav" aria-label="읽기 목록">
-            <button class="nav-item" data-view="top" type="button"><span data-icon="pulse"></span><span>주요 소식</span><span class="nav-count" id="count-top">0</span></button>
+            <button class="nav-item active" data-view="top" type="button"><span data-icon="pulse"></span><span>주요 소식</span><span class="nav-count" id="count-top">0</span></button>
             <h2>라이브러리</h2>
-            <button class="nav-item" data-view="following" type="button"><span data-icon="news"></span><span>구독한 소식</span></button>
-            <button class="nav-item" data-view="muted" type="button"><span data-icon="all"></span><span>숨긴 소식</span></button>
+            <button class="nav-item" data-view="following" type="button"><span data-icon="bell"></span><span>구독한 소식</span></button>
+            <button class="nav-item" data-view="muted" type="button"><span data-icon="hide"></span><span>숨긴 소식</span></button>
             <button class="nav-item" data-view="new" type="button"><span data-icon="new"></span><span>새로 들어온 글</span><span class="nav-count" id="count-new">0</span></button>
             <button class="nav-item" data-view="all" type="button"><span data-icon="all"></span><span>전체 글</span><span class="nav-count" id="count-all">0</span></button>
             <button class="nav-item" data-view="unread" type="button"><span data-icon="unread"></span><span>읽지 않은 글</span><span class="nav-count" id="count-unread">0</span></button>
             <button class="nav-item" data-view="saved" type="button"><span data-icon="saved"></span><span>저장한 글</span><span class="nav-count" id="count-saved">0</span></button>
             <h2>기술</h2>
-            <button class="nav-item active" data-view="reading" type="button"><span data-icon="reading"></span><span>기술 글</span><span class="nav-count" id="count-reading">0</span></button>
+            <button class="nav-item" data-view="reading" type="button"><span data-icon="reading"></span><span>기술 글</span><span class="nav-count" id="count-reading">0</span></button>
             <button class="nav-item" data-view="news" type="button"><span data-icon="news"></span><span>기술 뉴스</span><span class="nav-count" id="count-news">0</span></button>
             <h2>경제</h2>
             <button class="nav-item" data-view="economy-blog" type="button"><span data-icon="economy-blog"></span><span>경제 글</span><span class="nav-count" id="count-economy-blog">0</span></button>
@@ -59,38 +62,37 @@
           </nav>
           <div class="stats"><span id="article-count">글을 불러오는 중</span><span id="today-date"></span></div>
         </aside>
-        <main class="main-content" id="main-content">
+        <main class="main-content is-top has-tab" id="main-content">
+          <p id="notice" role="status" hidden></p>
           <div class="content-title-row">
-            <h1 id="view-title" tabindex="-1">기술 글</h1>
+            <h1 id="view-title" tabindex="-1">주요 소식</h1>
             <span id="result-count">—</span>
-            <button id="density" data-icon="compact" aria-label="간편형 목록" aria-pressed="false"></button>
+            <select id="sort-order" class="sort-select" aria-label="정렬 순서" hidden><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
+            <button id="filters-toggle" type="button" data-icon="settings" aria-label="보기 설정과 필터" aria-expanded="false" aria-controls="advanced" hidden></button>
           </div>
           <p id="view-description"></p>
+          <div id="advanced" class="advanced" role="group" aria-label="보기 설정과 필터" hidden>
+            <div class="advanced-toggles">
+              <label class="interest-toggle"><input id="group-stories" type="checkbox" checked /><span>같은 소식 묶기</span></label>
+              <label class="interest-toggle"><input id="interest-only" type="checkbox" /><span>관심 글만</span></label>
+              <label class="interest-toggle"><input id="density" type="checkbox" /><span>제목만 간편하게</span></label>
+            </div>
+            <div class="advanced-fields">
+              <label>기간 <select id="days" class="sort-select"><option value="">전체 기간</option><option value="1">24시간</option><option value="7">7일</option><option value="30">30일</option></select></label>
+              <label>출처 <select id="origin-filter" class="sort-select"><option value="">전체 출처</option></select></label>
+              <label>관심 기업 <select id="company-filter" class="sort-select"></select></label>
+            </div>
+            <div class="advanced-actions">
+              <button type="button" class="text-action" id="follow-query">검색어를 관심 키워드로 저장</button>
+              <button type="button" class="text-action" id="reset-search">필터 초기화</button>
+            </div>
+          </div>
           <details class="brief" id="brief" hidden>
             <summary><span data-icon="pulse"></span>오늘의 브리핑<small id="brief-period"></small><span data-icon="down"></span></summary>
-            <div class="brief-tabs"><button data-brief="news">기술</button><button data-brief="economy">경제</button></div>
             <div class="brief-columns" id="brief-columns"></div>
             <button id="brief-more" data-go="top" type="button">전체 보기 →</button>
           </details>
-          <div class="toolbar" id="article-toolbar">
-
-            <div class="toolbar-actions">
-              <label class="interest-toggle"><input id="group-stories" type="checkbox" checked /><span>같은 소식 묶기</span></label>
-              <label class="interest-toggle"><input id="interest-only" type="checkbox" /><span>관심 글만</span></label>
-              <select id="sort-order" class="sort-select" aria-label="정렬 순서"><option value="newest">최신순</option><option value="recommended">추천순</option><option value="balanced">출처 골고루</option><option value="oldest">오래된순</option></select>
-            </div>
-          </div>
           <label id="folder-bar" hidden>저장 폴더 <select id="folder-filter" class="sort-select"></select></label>
-          <details id="advanced" class="advanced">
-            <summary>상세 검색</summary>
-            <div>
-              <label>기간 <select id="days" class="sort-select"><option value="">전체 기간</option><option value="1">24시간</option><option value="7">7일</option><option value="30">30일</option></select></label>
-              <label>관심 기업 <select id="company-filter" class="sort-select"></select></label>
-              <label>출처 <select id="origin-filter" class="sort-select"><option value="">전체 출처</option></select></label>
-              <button type="button" class="text-action" id="follow-query">검색어를 관심 키워드로 저장</button>
-              <button type="button" class="text-action" id="reset-search">검색 초기화</button>
-            </div>
-          </details>
           <div id="archive-status" role="status" hidden>
             <span class="field-help" id="archive-message"></span>
             <button type="button" class="text-action" id="archive-retry">지난 글 다시 불러오기</button>
@@ -100,6 +102,11 @@
           <div class="filter-summary" id="filter-summary" hidden></div>
           <div id="articles" class="articles" aria-live="polite"><div class="loading-state"><span class="skeleton"></span><p>오늘의 글을 모으는 중...</p></div></div>
           <button id="load-more" class="load-more" type="button" hidden>글 더 보기 <span>↓</span></button>
+          <div id="keeping" class="keeping" hidden>
+            <p>Safari는 7일 동안 열지 않은 사이트의 저장한 글을 지울 수 있어요.</p>
+            <button id="keeping-open" type="button">지키는 방법</button>
+            <button id="keeping-close" type="button">닫기</button>
+          </div>
           <section id="top-panel" class="top-panel" aria-label="주요 소식" hidden>
             <div class="top-live" role="status">
               <span class="top-live-dot" aria-hidden="true"></span>
@@ -136,7 +143,7 @@
       </div>
 
       <nav class="mobile-bar" aria-label="빠른 이동">
-        <button data-go="reading"><span data-icon="home"></span>홈</button>
+        <button data-go="top"><span data-icon="home"></span>홈</button>
         <button data-panel="library"><span data-icon="all"></span>목록</button>
         <button data-go="discover"><span data-icon="discover"></span>탐색</button>
         <button data-go="saved"><span data-icon="saved"></span>저장</button>
@@ -145,18 +152,20 @@
       <button id="to-top" aria-label="맨 위로" data-icon="up" hidden></button>
       <dialog id="library" aria-label="라이브러리">
         <button class="close" data-icon="close" aria-label="닫기"></button>
-        <h2>라이브러리</h2>
-        <button data-go="top">주요 소식</button>
-        <button data-go="following">구독한 소식</button><button data-go="muted">숨긴 소식</button>
-        <button data-go="new">새로 들어온 글</button>
-        <button data-go="all">전체 글</button>
-        <button data-go="unread">읽지 않은 글</button>
-        <button data-go="saved">저장한 글</button>
-        <button data-panel="sources">소스 관리</button>
+        <h2 tabindex="-1" autofocus>라이브러리</h2>
+        <button data-go="top"><span data-icon="pulse"></span>주요 소식<span class="nav-count" data-count="top"></span></button>
+        <button data-go="following"><span data-icon="bell"></span>구독한 소식<span class="nav-count" data-count="following"></span></button>
+        <button data-go="new"><span data-icon="new"></span>새로 들어온 글<span class="nav-count" data-count="new"></span></button>
+        <button data-go="unread"><span data-icon="unread"></span>읽지 않은 글<span class="nav-count" data-count="unread"></span></button>
+        <button data-go="all"><span data-icon="all"></span>전체 글<span class="nav-count" data-count="all"></span></button>
+        <button data-go="saved"><span data-icon="saved"></span>저장한 글<span class="nav-count" data-count="saved"></span></button>
+        <button data-go="muted"><span data-icon="hide"></span>숨긴 소식<span class="nav-count" data-count="muted"></span></button>
+        <button data-panel="sources"><span data-icon="rss"></span>소스 관리</button>
+        <p class="field-help" id="library-status"></p>
       </dialog>
       <dialog id="settings" aria-label="환경설정">
         <button class="close" data-icon="close" aria-label="닫기"></button>
-        <h2>환경설정</h2>
+        <h2 tabindex="-1" autofocus>환경설정</h2>
         <label>글자 크기 <select id="font-size"><option value="small">작게</option><option value="normal">보통</option><option value="large">크게</option></select></label>
         <button data-panel="sources">소스 관리</button>
         <div class="sidebar-section preferences-section">
@@ -165,9 +174,9 @@
             <input id="favorite-keywords" class="text-input" type="text" placeholder="예: AI, 프론트엔드, 보안" autocomplete="off" />
             <label class="input-label second-label" for="companies">관심 기업</label>
             <input id="companies" class="text-input" placeholder="삼성전자, 엔비디아" />
-            <label class="interest-toggle"><input type="checkbox" id="personal" /> 나만의 브리핑 · 관심 소식 우선</label>
+            <label class="interest-toggle"><input type="checkbox" id="personal" /> 주요 소식에서 관심 소식 먼저 보기</label>
             <details class="collection-details"><summary>분야별 관심도</summary>
-              <p class="field-help">추천순과 나만의 브리핑에 반영합니다.</p>
+              <p class="field-help">추천순과 관심 소식 먼저 보기에 반영합니다.</p>
               <div id="weights"></div>
             </details>
             <details class="collection-details"><summary>읽기 통계</summary><p id="read-stats" class="field-help"></p></details>
@@ -184,6 +193,16 @@
               <button id="sync-folder" type="button" class="text-action">동기화 폴더 연결</button>
               <p class="field-help" id="sync-status" role="status"></p>
             </details>
+            <details class="collection-details" id="keeping-guide">
+              <summary>저장한 글 지키기</summary>
+              <p class="field-help">Safari는 7일 동안 쓰지 않은 사이트의 읽음 기록과 저장한 글을 지울 수 있습니다. 홈 화면에 추가한 앱에는 이 제한이 없습니다.</p>
+              <ol class="field-help">
+                <li>아래 <b>설정 내보내기</b>로 파일을 저장합니다.</li>
+                <li>Safari의 공유 메뉴에서 <b>홈 화면에 추가</b>를 누릅니다.</li>
+                <li>홈 화면의 모아읽기를 열고 <b>설정 가져오기</b>에서 그 파일을 고릅니다.</li>
+              </ol>
+              <p class="field-help">홈 화면 앱은 Safari와 저장 공간이 따로이므로, 그 뒤에는 홈 화면에서 열어 주세요.</p>
+            </details>
             <button id="export-settings" class="text-action" type="button">설정 내보내기 <span>↗</span></button>
             <label class="text-action import-action" for="import-settings">설정 가져오기 <span>↗</span></label>
             <input id="import-settings" type="file" accept="application/json,.json" hidden />
@@ -192,7 +211,7 @@
       </dialog>
       <dialog id="sources" aria-label="소스 관리">
         <button class="close" data-icon="close" aria-label="닫기"></button>
-        <h2>소스 관리</h2>
+        <h2 tabindex="-1" autofocus>소스 관리</h2>
         <p class="field-help">글은 최대 180일 동안 출처와 목록별 한도에 따라 보관합니다. 분야는 자동 분류됩니다.</p>
         <div class="sidebar-section sources-section">
             <div class="section-heading"><span>구독 소스</span><span hidden>02</span></div>
@@ -201,7 +220,11 @@
             <div id="source-list" class="source-list"><p class="muted">구독 목록을 불러오는 중...</p></div>
           </div>
       </dialog>
-      <footer class="site-footer"><span>모아읽기 <span class="footer-star">✳</span> 글은 원래 매체에, 발견은 여기서.</span><span>광고 없는 개인 뉴스·블로그 모음</span></footer>
+      <dialog id="story-menu" aria-labelledby="story-menu-title">
+        <p id="story-menu-title" tabindex="-1" autofocus></p>
+        <div id="story-menu-items"></div>
+      </dialog>
+      <footer class="site-footer"><span>모아읽기 <span class="footer-star">✻</span> 글은 원래 매체에, 발견은 여기서.</span><span>광고 없는 개인 뉴스·블로그 모음</span></footer>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </body>

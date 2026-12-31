@@ -6,10 +6,14 @@ module.exports = async function checkInsights(browser, url) {
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
-    await page.goto(url);
+    await page.goto(url + "#reading");
     const first = page.locator(".article-card").first();
     await first.waitFor();
     await page.waitForSelector("#archive-status", {state:"hidden"});
+    await page.click("#brief-more");
+    assert.equal(await page.locator("#view-title").innerText(), "주요 소식");
+    await page.goBack();
+    await first.waitFor();
     await first.locator(".read-action").click();
     await first.locator(".save-action").click();
     await page.locator('[data-panel="settings"]:visible').first().click();
@@ -21,8 +25,17 @@ module.exports = async function checkInsights(browser, url) {
     await page.waitForFunction(() => document.querySelector("#read-stats").textContent.includes("1건"));
     await page.click("#settings .close");
     await page.click('[data-view="saved"]');
-    page.once("dialog", dialog => dialog.accept("검토"));
     await page.click(".folder-action");
+    await page.fill(".menu-field input", "검토");
+    await page.press(".menu-field input", "Enter");
+    await page.click("#toast button");
+    assert.equal(await page.locator(".folder-action").innerText(), "폴더 지정");
+    await page.click(".folder-action");
+    await page.fill(".menu-field input", "검토");
+    await page.click(".menu-field button");
+    await page.click(".folder-action");
+    assert.equal(await page.locator("#story-menu [aria-current]").innerText(), "검토");
+    await page.keyboard.press("Escape");
     await page.selectOption("#folder-filter","검토");
     assert.equal(await page.locator(".article-card").count(),1);
     await page.reload();
@@ -45,16 +58,28 @@ module.exports = async function checkInsights(browser, url) {
       assert.match(await reports.first().innerText(), /시간순/);
     }
     if (count) {
-      const actions = page.locator(".top-story .event-actions").first();
-      await actions.getByText("소식 구독", {exact:true}).click();
+      // Subscribing and hiding wait in the menu; the list itself shows none of it.
+      const choose = async (item, name) => {
+        await item.locator(".more-action").click();
+        await page.locator("#story-menu button").filter({hasText:name}).click();
+      };
+      assert.equal(await page.getByText("소식 숨기기").count(), 0);
+      const story = page.locator(".top-story").first();
+      const id = await story.getAttribute("data-article-id");
+      const same = page.locator(`.top-story[data-article-id="${id}"]`);
+      await choose(story, "소식 숨기기");
+      assert.equal(await same.count(), 0);
+      await page.click("#toast button");
+      assert.equal(await same.count(), 1);
+      await choose(same, "소식 구독");
       await page.click('[data-view="following"]');
       await first.waitFor();
-      await first.getByText("소식 숨기기", {exact:true}).click();
+      await choose(first, "소식 숨기기");
       await page.reload();
       await page.click('[data-view="muted"]');
-      await first.getByText("숨김 해제", {exact:true}).click();
+      await choose(first, "숨김 해제");
       await page.click('[data-view="following"]');
-      await first.getByText("구독 해제", {exact:true}).click();
+      await choose(first, "구독 해제");
       assert.equal(await page.locator(".article-card").count(), 0);
       console.log("Event subscription, persistence, hide and restore passed");
     }

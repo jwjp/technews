@@ -1,5 +1,6 @@
 export const STORAGE_KEY = "moaread-state-v1";
 export const PAGE_SIZE = 24;
+export const HOME = "top";
 export const REPOSITORY_URL = "https://github.com/jwjp/technews";
 
 export const $ = (selector) => document.querySelector(selector);
@@ -12,7 +13,7 @@ export const state = {
   candidateWeek: "",
   discoveryError: "",
   discoverySection: "tech",
-  view: "reading",
+  view: HOME,
   disabledSources: [],
   favoriteKeywords: "",
   hiddenKeywords: "",
@@ -26,7 +27,7 @@ export const state = {
   sourceHealth: [],
   previousVisit: null,
   lastVisit: null,
-  theme: "light",
+  theme: globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   visibleCount: PAGE_SIZE,
   query: "",
   sort: "newest",
@@ -38,7 +39,6 @@ export const state = {
   topPeriod: "72",
   topSection: "",
   briefOpen: true,
-  mobileBriefOpen: false,
   compact: false,
   collapsed: false,
   fontSize: "normal",
