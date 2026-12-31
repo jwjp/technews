@@ -2,6 +2,7 @@ import { $, state } from "./state.js";
 export function applyTheme() {
   document.documentElement.dataset.theme = state.theme === "dark" ? "dark" : "light";
   $("#theme-toggle").setAttribute("aria-label", state.theme === "dark" ? "라이트 모드 전환" : "다크 모드 전환");
+  $('meta[name="theme-color"]').content = state.theme === "dark" ? "#171b18" : "#f7f6f2";
 }
 
 export function make(tag, className, text) {

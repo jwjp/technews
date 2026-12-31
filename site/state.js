@@ -26,7 +26,7 @@ export const state = {
   sourceHealth: [],
   previousVisit: null,
   lastVisit: null,
-  theme: "light",
+  theme: globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   visibleCount: PAGE_SIZE,
   query: "",
   sort: "newest",
