@@ -1,5 +1,12 @@
 import { $, state, topPeriods, STORAGE_KEY } from "./state.js";
 import { applyTheme, showToast } from "./ui.js";
+import { preferences } from "./sync.js";
+
+// Opening the page again within this time is still the same visit.
+const SAME_VISIT = 60 * 60 * 1000;
+// Each preference as it was last stored, to notice which one the reader changed.
+const stored = {};
+
 export function restoreState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -9,7 +16,12 @@ export function restoreState() {
         typeof pair[0] === "string" && Number.isSafeInteger(pair[1])));
     }
     if (Array.isArray(saved.savedArticles)) state.savedArticles = saved.savedArticles.filter(validSavedArticle);
-    if (typeof saved.lastVisit === "string" && Number.isFinite(Date.parse(saved.lastVisit))) state.previousVisit = saved.lastVisit;
+    if (typeof saved.lastVisit === "string" && Number.isFinite(Date.parse(saved.lastVisit))) {
+      const again = saved.previousVisit !== undefined && Date.now() - Date.parse(saved.lastVisit) < SAME_VISIT;
+      state.previousVisit = again ? saved.previousVisit : saved.lastVisit;
+    }
+    state.stamps = Object.fromEntries(Object.entries(saved.stamps || {}).filter(([key, stamp]) =>
+      Object.hasOwn(preferences, key) && Number.isSafeInteger(stamp) && stamp > 0));
     for (const key of ["disabledSources", "readIds", "savedIds", "followedEvents", "hiddenEvents"]) {
       if (Array.isArray(saved[key])) state[key] = saved[key].filter((value) => typeof value === "string");
     }
@@ -30,6 +42,7 @@ export function restoreState() {
   } catch {
     // A damaged browser setting should not prevent the feed from opening.
   }
+  for (const key of Object.keys(preferences)) stored[key] = JSON.stringify(state[key]);
   $("#sort-order").value = ["newest", "oldest", "balanced", "recommended"].includes(state.sort) ? state.sort : "newest";
   applyTheme();
   $("#group-stories").checked = state.groupStories;
@@ -57,7 +70,16 @@ export function followOtherTabs(render) {
 }
 
 let lastWritten = null;
-export function saveState() {
+/** `quiet` is for changes that no reader made here: those of another device, or a story that got a new ID. */
+export function saveState(quiet = false) {
+  for (const key of Object.keys(preferences)) {
+    const value = JSON.stringify(state[key]);
+    if (stored[key] === value) continue;
+    stored[key] = value;
+    if (quiet === true) continue;
+    state.stamps[key] = Math.max(Date.now(), (state.stamps[key] || 0) + 1);
+    if (typeof window !== "undefined") window.dispatchEvent?.(new Event("moaread-change"));
+  }
   try {
     lastWritten = JSON.stringify({
       companies: state.companies, weights: state.weights, folders: state.folders, personal: state.personal,
@@ -69,7 +91,8 @@ export function saveState() {
       readIds: state.readIds,
       savedIds: state.savedIds,
       savedArticles: state.savedArticles,
-      lastVisit: state.lastVisit || state.previousVisit,
+      lastVisit: state.lastVisit || state.previousVisit, previousVisit: state.previousVisit,
+      stamps: state.stamps,
       compact: state.compact, collapsed: state.collapsed, fontSize: state.fontSize,
       theme: state.theme,
       sort: state.sort,

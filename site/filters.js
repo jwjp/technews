@@ -182,6 +182,16 @@ export function topStories(limit = topPeriods[state.topPeriod].limit, query = ""
   const result = { news: [], economy: [] };
   const favorites = interests();
   const read = new Set(state.readIds);
+  const collected = new Map(state.previousVisit ? state.articles.map(a => [a.id, a.firstSeenAt]) : []);
+  // A story enters the list with its second outlet.
+  const enteredAt = rows => {
+    const outlets = new Set();
+    for (const [time, a] of rows.map(a => [collected.get(a.id) || a.publishedAt, a]).sort(([x], [y]) => x < y ? -1 : 1)) {
+      for (const id of a.sourceIds) if (!state.disabledSources.includes(id)) outlets.add(publisher(id));
+      if (outlets.size > 1) return time;
+    }
+    return "";
+  };
   for (const story of state.highlights) {
     const list = result[story.section];
     if (!list) continue;
@@ -202,7 +212,8 @@ export function topStories(limit = topPeriods[state.topPeriod].limit, query = ""
     const follow = publishers.length === 1 || (!!lastRead && Date.parse(articles[0].publishedAt) > Date.parse(lastRead.publishedAt));
     const score = (state.weights[story.topic] || 0) + (favorites.some(w => text.includes(w)) ? 4 : 0);
     list.push({ event: story.event, articles, publishers, topic: story.topic, latestAt: articles[0].publishedAt,
-      coverage: articles.length, rising, follow, seen: read.has(articles[0].id), score });
+      coverage: articles.length, rising, follow, seen: read.has(articles[0].id), score,
+      fresh: !!state.previousVisit && !read.has(articles[0].id) && enteredAt(history) > state.previousVisit });
   }
   for (const list of Object.values(result)) {
     if (personal) list.sort((a,b) => b.score - a.score || Number(a.seen) - Number(b.seen));
