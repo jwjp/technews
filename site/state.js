@@ -20,6 +20,7 @@ export const state = {
   companies: "", weights: {}, folders: {}, folder: "", personal: false,
   interestOnly: false,
   changes: new Map(),
+  stamps: {},
   followedEvents: [], hiddenEvents: [], company: "",
   readIds: [],
   savedIds: [],

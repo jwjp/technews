@@ -90,6 +90,57 @@ test("old read marks expire and other devices cannot restore them", async () => 
   assert.equal(merged.get("savedIds/kept"), old);
 });
 
+test("preferences follow the later change and settle on one value on every device", async () => {
+  const {mergeSnapshots, snapshot, applySnapshot, canonical} = await import("../site/sync.js");
+  const {validSavedArticle} = await import("../site/storage.js");
+  const device = more => ({changes:new Map(), readIds:[], savedIds:[], savedArticles:[], stamps:{}, folders:{}, companies:"",
+    personal:false, hiddenEvents:[], ...more});
+  const both = (a, b) => {
+    const one = mergeSnapshots(snapshot(a), JSON.parse(JSON.stringify(snapshot(b))), validSavedArticle);
+    const two = mergeSnapshots(snapshot(b), JSON.parse(JSON.stringify(snapshot(a))), validSavedArticle);
+    assert.equal(canonical(one), canonical(two));
+    return one;
+  };
+  const phone = device({companies:"삼성전자", stamps:{companies:2000, folders:1000}, folders:{a:"업무"}});
+  const computer = device({companies:"", stamps:{companies:1000, folders:3000}, folders:{a:"읽을 것", b:"업무"}, personal:true});
+  applySnapshot(computer, both(phone, computer));
+  assert.equal(computer.companies, "삼성전자");
+  assert.deepEqual(computer.folders, {a:"읽을 것", b:"업무"});
+  assert.equal(computer.personal, true, "A value without a time beats an empty one");
+  assert.equal(computer.stamps.companies, 2000);
+  // Values from before there were times differ on both sides and still settle.
+  both(device({hiddenEvents:["x", "y"]}), device({hiddenEvents:["z", "w"]}));
+  // Emptying a list later is a change like any other.
+  assert.deepEqual(both(device({hiddenEvents:[], stamps:{hiddenEvents:9}}), device({hiddenEvents:["x"], stamps:{hiddenEvents:8}}))
+    .preferences.hiddenEvents, [9, []]);
+  for (const broken of [{folders:[1, "x"]}, {weights:[1, {AI:9}]}, {companies:["now", ""]}, {hiddenEvents:[-1, []]}]) {
+    assert.throws(() => mergeSnapshots(snapshot(phone), {...snapshot(computer), preferences:broken}, validSavedArticle));
+  }
+});
+
+test("a story is new when its second outlet arrived after the last visit", async () => {
+  const {state} = await import("../site/state.js");
+  const {topStories} = await import("../site/filters.js");
+  const previous = {...state};
+  const row = (id, source, hour, seen) => ({...article, id, title:id, sourceIds:[source], publishedAt:`2026-10-05T${hour}:00:00Z`, firstSeenAt:seen});
+  const story = (...articles) => ({section:"news", topic:"AI", articles});
+  const late = row("b", "m", "04", "2026-10-05T09:00:00Z"), first = row("a", "k", "03"), old = [row("c", "k", "02"), row("d", "m", "03")];
+  try {
+    Object.assign(state, {generatedAt:"2026-10-05T10:00:00Z", disabledSources:[], hiddenKeywords:"", hiddenEvents:[], readIds:[],
+      sources:[{id:"k",name:"한국"}, {id:"m",name:"매일"}], articles:[late], highlights:[story(first, late), story(...old)]});
+    const fresh = () => topStories(5, "", 24).news.map(item => item.fresh);
+    state.previousVisit = "2026-10-05T06:00:00Z";
+    assert.deepEqual(fresh(), [true, false], "Collection time counts, not only the time of publication");
+    state.readIds = ["b"];
+    assert.deepEqual(fresh(), [false, false]);
+    state.readIds = [];
+    state.previousVisit = null;
+    assert.deepEqual(fresh(), [false, false]);
+  } finally {
+    Object.assign(state, previous);
+  }
+});
+
 test("stories group visible articles in the current order", async () => {
   const {groupStories} = await import("../site/filters.js");
   const item = (id, source, story, hour) => ({...article, id, story, sourceIds:[source],

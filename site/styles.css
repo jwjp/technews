@@ -616,3 +616,18 @@ body[data-size="large"] .is-lead .top-title { font-size:29px; }
 }
 .top-meta { flex-wrap:wrap; }
 .top-reports a b { white-space:normal; }
+
+.cloud-form { display:grid; gap:6px; margin:10px 0; }
+.cloud-form .text-input { margin:0; }
+.cloud-form button,.cloud-linked button { min-height:38px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:13px; font-weight:600; }
+.cloud-form button { margin-top:6px; border-color:transparent; background:var(--sage); color:var(--on-sage); }
+.cloud-form button:disabled { opacity:.6; }
+.cloud-form ol { padding-left:18px; }
+.cloud-form li { margin:5px 0; }
+.cloud-form a { color:var(--accent); }
+.cloud-linked { display:flex; flex-wrap:wrap; gap:8px; }
+.cloud-linked p { flex:1 1 100%; margin:4px 0; }
+.top-fresh.is-new { background:var(--accent); color:var(--card); }
+@media (max-width:760px) {
+ .cloud-form button,.cloud-linked button { min-height:44px; font-size:15px; }
+}

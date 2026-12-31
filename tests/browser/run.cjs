@@ -231,11 +231,18 @@ server.listen(0, "127.0.0.1", async () => {
   try {
     browser = safari ? await webkit.launch()
       : await chromium.launch({channel:process.platform === "win32" ? "msedge" : "chrome"});
-    await check(browser);
-    mode = "normal";
     const home = "http://127.0.0.1:" + server.address().port + "/technews/";
-    await require("./insights.cjs")(browser, home);
-    await require("./place.cjs")(browser, home, total);
+    const parts = {
+      reader: () => check(browser),
+      insights: () => require("./insights.cjs")(browser, home),
+      place: () => require("./place.cjs")(browser, home, total),
+      cloud: () => require("./cloud.cjs")(browser, home),
+    };
+    // PART=cloud runs one of them. Each starts from nothing, so separate processes can run at the same time.
+    for (const name of process.env.PART ? [process.env.PART] : Object.keys(parts)) {
+      mode = "normal";
+      await parts[name]();
+    }
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
